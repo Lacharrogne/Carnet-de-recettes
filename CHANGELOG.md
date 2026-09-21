@@ -10,6 +10,30 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-09-21
+
+### Une charte graphique écrite, et vérifiable
+
+- **Ce qui change** : `DESIGN.md` arrive à la racine. Il fixe six couleurs avec
+  leurs rôles et leurs paires, deux rôles typographiques, l'échelle
+  d'espacement, les rayons, les ombres, et les règles de ton tirées de vrais
+  titres du site. Chaque valeur est relevée telle quelle dans le CSS et le HTML
+  servis en production, et le document se termine par la liste des endroits où
+  chacune a été trouvée.
+- **Pourquoi** : la charte n'existait nulle part. Les valeurs vivaient
+  dispersées dans `src/index.css`, et il fallait les reconstituer à la main
+  chaque fois qu'on produisait quelque chose en dehors de l'application —
+  visuel, présentation, page de vente. Une couleur approchée finit toujours par
+  se voir.
+- **À savoir** : l'exercice a révélé trois écarts réels en production. Le `h1`
+  de l'accueil ne porte pas la classe `font-display`, donc il s'affiche en
+  Mulish et non en Fraunces. Ce même titre demande une graisse 900 que la
+  requête Google Fonts ne charge pas pour Mulish (400 à 800) : le navigateur
+  fabrique un faux gras. Et Caveat est téléchargée en trois graisses à chaque
+  visite sans qu'aucune règle ne l'emploie. S'y ajoute une incohérence de ton :
+  les titres vouvoient, la page Recettes tutoie. Rien n'est corrigé ici — le
+  document constate et propose, les arbitrages restent à faire.
+
 ## 2026-09-04
 
 ### Les erreurs rencontrées ne disparaissent plus dans le vide
