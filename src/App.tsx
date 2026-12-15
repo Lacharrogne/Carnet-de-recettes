@@ -30,6 +30,7 @@ const SocialPage = lazy(() => import('./pages/SocialPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const IdeasPage = lazy(() => import('./pages/IdeasPage'))
 const ToolsPage = lazy(() => import('./pages/ToolsPage'))
+const FeedbackPage = lazy(() => import('./pages/FeedbackPage'))
 const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage'))
 const CollectionsPage = lazy(() => import('./pages/CollectionsPage'))
 const CollectionDetailPage = lazy(() => import('./pages/CollectionDetailPage'))
@@ -131,6 +132,7 @@ export default function App() {
           />
           <Route path="/ideas" element={<IdeasPage />} />
           <Route path="/tools" element={<ToolsPage />} />
+          <Route path="/avis" element={<FeedbackPage />} />
           <Route path="/premium" element={<SubscriptionPage />} />
 
           <Route
