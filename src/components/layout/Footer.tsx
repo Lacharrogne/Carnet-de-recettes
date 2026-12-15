@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import { APP_NAME, LOGO_SRC } from '../../data/brand'
 import { VITRINE_URL, VITRINE_PRICING_URL } from '../../config/site'
@@ -35,6 +35,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'La suite', to: VITRINE_URL },
       { label: 'Tarifs', to: VITRINE_PRICING_URL },
+      { label: 'Donner mon avis', to: '/avis' },
       { label: 'Mon abonnement', to: `${VITRINE_URL}/#hub` },
     ],
   },
@@ -47,6 +48,8 @@ const TRUST_SIGNALS: { icon: string; label: string }[] = [
 ]
 
 export default function Footer() {
+  // La page « Avis » note d'où l'on vient, pour situer un « ça ne marche pas ».
+  const { pathname } = useLocation()
   return (
     <footer className="mt-16 border-t border-bark bg-cream-50 print:hidden">
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.2fr_2fr]">
@@ -111,6 +114,7 @@ export default function Footer() {
                     <li key={`${link.label}-${index}`}>
                       <Link
                         to={link.to}
+                        state={link.to === '/avis' ? { from: pathname } : undefined}
                         className="text-sm font-bold text-stone-600 transition hover:text-orange-600"
                       >
                         {link.label}
