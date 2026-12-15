@@ -15,6 +15,8 @@ import { useEntitlement } from '../lib/useEntitlement'
 import { useFavorites } from '../context/useFavorites'
 import { scaleIngredientText } from '../lib/ingredientScaling'
 import { useWakeLock } from '../lib/useWakeLock'
+import { signalAlarm } from '../lib/alarm'
+import { getStepIngredientIndexes } from '../lib/stepIngredients'
 import {
   useCookingHistory,
   getCookingEntry,
@@ -48,6 +50,11 @@ import { getRecipeNote, saveRecipeNote } from '../services/recipeNotes'
 import AddToCollectionMenu from '../components/recipes/AddToCollectionMenu'
 import RecipeNutritionCard from '../components/recipes/RecipeNutritionCard'
 import type { Recipe } from '../types/recipe'
+
+/** Horodatage de fin d'un minuteur lancé maintenant (appelé depuis un clic). */
+function deadlineIn(seconds: number) {
+  return Date.now() + seconds * 1000
+}
 
 export default function RecipeDetailsPage() {
   const { confirm } = useDialogs()
@@ -106,6 +113,12 @@ export default function RecipeDetailsPage() {
   const [activeTimerLabel, setActiveTimerLabel] = useState('')
   const [remainingTimerSeconds, setRemainingTimerSeconds] = useState(0)
   const [timerRunning, setTimerRunning] = useState(false)
+  const timerEndsAt = useRef<number | null>(null)
+  const [activeTimerStep, setActiveTimerStep] = useState<number | null>(null)
+  // Mise en place : ingrédients cochés « prêts » pendant le mode cuisine.
+  const [preparedIngredients, setPreparedIngredients] = useState<number[]>([])
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const stepCount = recipe?.steps.length ?? 0
 
   const successTimeoutRef = useRef<number | null>(null)
 
@@ -256,19 +269,42 @@ export default function RecipeDetailsPage() {
     }
   }, [invalidRecipeId, recipeId, viewerId])
 
+  // Flèches du clavier pour changer d'étape (sauf pendant une saisie).
+  useEffect(() => {
+    if (!guidedCookingOpen) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if (event.key === 'ArrowRight') {
+        setCurrentStepIndex((index) => Math.min(index + 1, Math.max(0, stepCount - 1)))
+      } else if (event.key === 'ArrowLeft') {
+        setCurrentStepIndex((index) => Math.max(index - 1, 0))
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [guidedCookingOpen, stepCount])
+
+  // Le minuteur se cale sur l'heure réelle (`timerEndsAt`) : il reste juste
+  // même quand le téléphone met la page en veille, et sonne à la fin.
   useEffect(() => {
     if (!guidedCookingOpen || !timerRunning) return
 
     const intervalId = window.setInterval(() => {
-      setRemainingTimerSeconds((currentSeconds) => {
-        if (currentSeconds <= 1) {
-          setTimerRunning(false)
-          return 0
-        }
+      const endsAt = timerEndsAt.current
+      if (endsAt === null) return
 
-        return currentSeconds - 1
-      })
-    }, 1000)
+      const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))
+      setRemainingTimerSeconds(left)
+
+      if (left === 0) {
+        timerEndsAt.current = null
+        setTimerRunning(false)
+        signalAlarm()
+      }
+    }, 500)
 
     return () => {
       window.clearInterval(intervalId)
@@ -558,6 +594,8 @@ export default function RecipeDetailsPage() {
   }
 
   function clearTimerState() {
+    timerEndsAt.current = null
+    setActiveTimerStep(null)
     setActiveTimerSeconds(null)
     setActiveTimerLabel('')
     setRemainingTimerSeconds(0)
@@ -568,6 +606,7 @@ export default function RecipeDetailsPage() {
     if (!recipe || recipe.steps.length === 0) return
 
     clearTimerState()
+    setPreparedIngredients([])
     setCurrentStepIndex(0)
     setGuidedCookingOpen(true)
   }
@@ -577,15 +616,15 @@ export default function RecipeDetailsPage() {
     setGuidedCookingOpen(false)
   }
 
+  // Le minuteur continue d'une étape à l'autre (« 30 min au four » pendant
+  // qu'on prépare la suite) : on ne l'efface pas en changeant d'étape.
   function goToPreviousStep() {
-    clearTimerState()
     setCurrentStepIndex((currentIndex) => Math.max(currentIndex - 1, 0))
   }
 
   function goToNextStep() {
     if (!recipe) return
 
-    clearTimerState()
     setCurrentStepIndex((currentIndex) =>
       Math.min(currentIndex + 1, recipe.steps.length - 1),
     )
@@ -595,6 +634,8 @@ export default function RecipeDetailsPage() {
     setActiveTimerSeconds(timer.seconds)
     setActiveTimerLabel(timer.label)
     setRemainingTimerSeconds(timer.seconds)
+    setActiveTimerStep(currentStepIndex)
+    timerEndsAt.current = deadlineIn(timer.seconds)
     setTimerRunning(true)
   }
 
@@ -603,16 +644,24 @@ export default function RecipeDetailsPage() {
 
     if (remainingTimerSeconds === 0) {
       setRemainingTimerSeconds(activeTimerSeconds)
+      timerEndsAt.current = deadlineIn(activeTimerSeconds)
       setTimerRunning(true)
       return
     }
 
-    setTimerRunning((currentValue) => !currentValue)
+    if (timerRunning) {
+      timerEndsAt.current = null
+      setTimerRunning(false)
+    } else {
+      timerEndsAt.current = deadlineIn(remainingTimerSeconds)
+      setTimerRunning(true)
+    }
   }
 
   function resetTimer() {
     if (activeTimerSeconds === null) return
 
+    timerEndsAt.current = null
     setRemainingTimerSeconds(activeTimerSeconds)
     setTimerRunning(false)
   }
@@ -721,6 +770,26 @@ export default function RecipeDetailsPage() {
   const cookEntry = getCookingEntry(cookingHistory, recipe.id)
 
   const currentStep = recipe.steps[currentStepIndex]
+  const currentStepIngredientIndexes = currentStep
+    ? getStepIngredientIndexes(currentStep, recipe.ingredients)
+    : []
+
+  function togglePrepared(index: number) {
+    setPreparedIngredients((current) =>
+      current.includes(index) ? current.filter((item) => item !== index) : [...current, index],
+    )
+  }
+
+  function handleSwipeEnd(x: number, y: number) {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start) return
+    const dx = x - start.x
+    const dy = y - start.y
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 50) return
+    if (dx < 0) goToNextStep()
+    else goToPreviousStep()
+  }
   const currentStepTimers = getStepTimers(currentStep || '')
 
   const guidedProgress =
@@ -774,22 +843,60 @@ export default function RecipeDetailsPage() {
 
                 <p className="mt-1 text-sm font-semibold text-stone-500">
                   Quantités pour {selectedServings} personne
-                  {selectedServings > 1 ? 's' : ''}
+                  {selectedServings > 1 ? 's' : ''} · touchez un ingrédient
+                  quand il est prêt
                 </p>
 
                 <ul className="mt-5 max-h-[320px] space-y-3 overflow-y-auto pr-1 lg:max-h-none lg:overflow-visible">
-                  {scaledIngredients.map((ingredient, index) => (
-                    <li
-                      key={`${ingredient}-${index}`}
-                      className="rounded-2xl bg-cream-50 px-4 py-3 text-sm font-semibold text-stone-700 sm:text-base"
-                    >
-                      {ingredient}
-                    </li>
-                  ))}
+                  {scaledIngredients.map((ingredient, index) => {
+                    const isPrepared = preparedIngredients.includes(index)
+                    const isInStep = currentStepIngredientIndexes.includes(index)
+                    return (
+                      <li key={`${ingredient}-${index}`}>
+                        <button
+                          type="button"
+                          onClick={() => togglePrepared(index)}
+                          aria-pressed={isPrepared}
+                          className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold transition sm:text-base ${
+                            isInStep
+                              ? 'bg-orange-50 text-stone-900 ring-2 ring-orange-400'
+                              : 'bg-cream-50 text-stone-700'
+                          } ${isPrepared ? 'opacity-50' : ''}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-xs font-black ${
+                              isPrepared ? 'bg-green-600 text-white' : 'ring-1 ring-stone-300'
+                            }`}
+                          >
+                            {isPrepared ? '✓' : ''}
+                          </span>
+                          <span className={`min-w-0 flex-1 ${isPrepared ? 'line-through' : ''}`}>
+                            {ingredient}
+                          </span>
+                          {isInStep && (
+                            <span className="shrink-0 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-black text-white">
+                              Étape
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               </aside>
 
-              <main className="flex flex-col justify-between rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-8 md:rounded-[2.5rem] md:p-10">
+              <main
+                className="flex flex-col justify-between rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-8 md:rounded-[2.5rem] md:p-10"
+                onTouchStart={(event) => {
+                  const touch = event.touches[0]
+                  swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null
+                }}
+                onTouchEnd={(event) => {
+                  const touch = event.changedTouches[0]
+                  if (touch) handleSwipeEnd(touch.clientX, touch.clientY)
+                }}
+              >
                 <div>
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
                     <span className="rounded-full bg-orange-100 px-4 py-2 text-sm font-black text-orange-700 sm:px-5">
@@ -812,8 +919,28 @@ export default function RecipeDetailsPage() {
                     </div>
                   </div>
 
+                  {currentStepIngredientIndexes.length > 0 && (
+                    <div className="mb-4 flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-black text-orange-600">
+                        Pour cette étape :
+                      </span>
+                      {currentStepIngredientIndexes.map((index) => (
+                        <span
+                          key={index}
+                          className="rounded-full bg-orange-50 px-3 py-1 text-sm font-bold text-stone-800 ring-1 ring-orange-200"
+                        >
+                          {scaledIngredients[index]}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   <p className="text-2xl font-black leading-relaxed text-stone-950 sm:text-3xl md:text-5xl md:leading-relaxed">
                     {currentStep}
+                  </p>
+
+                  <p className="mt-3 text-xs font-semibold text-stone-400 sm:hidden">
+                    Glissez vers la gauche ou la droite pour changer d’étape.
                   </p>
 
                   {currentStepTimers.length > 0 && (
@@ -841,6 +968,9 @@ export default function RecipeDetailsPage() {
                     <div className="mt-6 rounded-[1.75rem] bg-stone-950 p-5 text-white shadow-sm sm:mt-8 sm:rounded-[2rem] sm:p-6">
                       <p className="text-sm font-black uppercase tracking-wide text-orange-300">
                         Minuteur {activeTimerLabel}
+                        {activeTimerStep !== null && activeTimerStep !== currentStepIndex
+                          ? ` · étape ${activeTimerStep + 1}`
+                          : ''}
                       </p>
 
                       <p className="mt-3 text-4xl font-black sm:text-5xl">

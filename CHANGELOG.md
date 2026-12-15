@@ -12,6 +12,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-15
 
+### Mode cuisine : minuteur fiable et sonore, ingrédients de l'étape, mise en place
+
+- **Ce qui change** : dans « Lancer la recette », (1) le minuteur **continue quand on change d'étape** (il indique « · étape 3 » s'il vient d'une autre étape), (2) il se cale sur l'heure réelle et **sonne et vibre** à la fin, (3) les ingrédients cités dans l'étape sont mis en avant (« Pour cette étape : 250 g de farine, 4 œufs » et repère « Étape » dans la liste), (4) chaque ingrédient se coche quand il est prêt, (5) on change d'étape en glissant le doigt ou avec les flèches du clavier.
+- **Pourquoi** : étape 3 du plan « Les Carnets 2027 ». Défaut constaté : passer à l'étape suivante **effaçait le minuteur en cours**, et sa fin était muette — or on ne regarde pas l'écran quand on cuisine. Le décompte prenait aussi du retard quand le téléphone mettait la page en veille.
+- **À savoir** : un seul minuteur à la fois (en lancer un nouveau remplace l'ancien). Le son peut être bloqué par le navigateur tant qu'on n'a pas touché la page ; la vibration n'existe pas sur iPhone. Repérage des ingrédients volontairement prudent (`src/lib/stepIngredients.ts`, testé) : mot principal de l'ingrédient, singulier/pluriel, sans accents.
+
+## 2026-12-15
+
 ### Nouvelle page « Avis »
 
 - **Ce qui change** : une page `/avis`, accessible par « Donner mon avis » dans le pied de page : nature du retour (problème, idée, j'aime bien, autre), note facultative de 1 à 5, message (brouillon gardé 12 h), e-mail facultatif pour obtenir une réponse.
