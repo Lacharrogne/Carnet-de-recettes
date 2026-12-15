@@ -10,6 +10,15 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-15
+
+### « Courses faites ? » envoie la dépense au Carnet de budget
+
+- **Ce qui change** : dès qu'au moins un article est coché, la liste de courses propose de saisir le montant du ticket puis « Noter dans mon budget ». Le Carnet de budget s'ouvre (nouvel onglet) sur une dépense « Courses » pré-remplie, à valider.
+- **Pourquoi** : premier pont entre les carnets (étape 2 du plan « Les Carnets 2027 ») : ce qu'on cuisine se retrouve dans ce qu'on dépense, sans double saisie.
+- **À savoir** : les recettes n'écrivent rien dans les tables du budget — c'est voulu (le budget recalcule lui-même les soldes). Le format du lien est décrit dans `src/lib/budgetLink.ts` et lu côté budget par `src/lib/transactionPrefill.ts` : les deux doivent évoluer ensemble.
+
+
 ## 2026-09-04
 
 ### Les erreurs rencontrées ne disparaissent plus dans le vide
