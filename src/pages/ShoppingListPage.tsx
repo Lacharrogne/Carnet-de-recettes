@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
+import BudgetHandoffCard from '../components/shopping/BudgetHandoffCard'
 import { useDialogs } from '../context/dialogContext'
 import EmptyState from '../components/ui/EmptyState'
 import { Skeleton } from '../components/ui/Skeleton'
@@ -484,14 +485,18 @@ export default function ShoppingListPage() {
               </Button>
             </form>
 
-            <div className="mt-6 rounded-[1.5rem] bg-orange-50 p-5 text-sm leading-7 text-orange-900">
-              <p className="font-black">Astuce</p>
+            {checkedLines.length > 0 ? (
+              <BudgetHandoffCard checkedCount={checkedLines.length} />
+            ) : (
+              <div className="mt-6 rounded-[1.5rem] bg-orange-50 p-5 text-sm leading-7 text-orange-900">
+                <p className="font-black">Astuce</p>
 
-              <p>
-                Si vous ajoutez plusieurs fois la même recette dans le planning,
-                les quantités se regroupent ici automatiquement.
-              </p>
-            </div>
+                <p>
+                  Si vous ajoutez plusieurs fois la même recette dans le planning,
+                  les quantités se regroupent ici automatiquement.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

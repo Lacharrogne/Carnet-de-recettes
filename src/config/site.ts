@@ -11,3 +11,6 @@ export const VITRINE_URL = 'https://lescarnets.app'
 
 /** Lien direct vers la section tarifs/offre de la vitrine. */
 export const VITRINE_PRICING_URL = `${VITRINE_URL}/#tarifs`
+
+/** Carnet de budget : les courses faites peuvent y être notées en dépense. */
+export const BUDGET_APP_URL = 'https://budget.lescarnets.app'
