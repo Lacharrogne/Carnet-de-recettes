@@ -23,6 +23,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useCookingHistory } from '../lib/cookingHistory'
 import { buildTasteProfile, recommendRecipes } from '../lib/recommendations'
 import { useFavorites } from '../context/useFavorites'
+import { sortByProtein } from '../lib/proteinSort'
 import { getRecipes } from '../services/recipes'
 import {
   getFriends,
@@ -32,7 +33,7 @@ import {
 import { getRecipeRatings, type RecipeRating } from '../services/reviews'
 import type { Difficulty, Recipe } from '../types/recipe'
 
-type SortOption = 'popular' | 'recent' | 'name' | 'time' | 'difficulty'
+type SortOption = 'popular' | 'recent' | 'name' | 'time' | 'difficulty' | 'protein'
 type DifficultyFilter = 'all' | Difficulty
 
 /** Options de temps maximum (préparation + cuisson), en minutes. 0 = illimité. */
@@ -56,7 +57,11 @@ export default function RecipesPage() {
   const [errorMessage, setErrorMessage] = useState('')
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 200)
-  const [sort, setSort] = useState<SortOption>('name')
+  // `?tri=proteines` : lien « dîner de récupération » depuis le Carnet de sport.
+  const [sort, setSort] = useState<SortOption>(() =>
+    searchParams.get('tri') === 'proteines' ? 'protein' : 'name',
+  )
+  const cameFromSport = searchParams.get('source') === 'sport'
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('all')
   const [maxTime, setMaxTime] = useState(0)
   const [selectedTags, setSelectedTags] = useState<string[]>([])
@@ -322,6 +327,10 @@ export default function RecipesPage() {
 
     if (sort === 'recent') {
       result.sort((a, b) => b.id - a.id)
+    }
+
+    if (sort === 'protein') {
+      result = sortByProtein(result)
     }
 
     if (sort === 'name') {
@@ -655,6 +664,7 @@ export default function RecipesPage() {
                 <option value="name">Trier par nom</option>
                 <option value="time">Temps le plus court</option>
                 <option value="difficulty">Difficulté</option>
+                <option value="protein">Riches en protéines</option>
               </Select>
             </div>
 
@@ -710,6 +720,13 @@ export default function RecipesPage() {
           </div>
         </div>
       </div>
+
+      {cameFromSport && sort === 'protein' && (
+        <Alert tone="success" icon={<span aria-hidden="true">💪</span>}>
+          Belle séance ! Pour bien récupérer, voici d’abord les recettes les
+          plus riches en protéines (estimation par portion).
+        </Alert>
+      )}
 
       {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 

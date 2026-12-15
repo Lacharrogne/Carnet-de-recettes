@@ -12,6 +12,15 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-15
 
+### Tri « Riches en protéines » et accueil depuis le Carnet de sport
+
+- **Ce qui change** : la page Recettes propose un tri « Riches en protéines » (estimation par portion). Un lien `?tri=proteines` l'active d'office ; avec `&source=sport`, un message félicite la séance et explique le tri.
+- **Pourquoi** : deuxième pont entre les carnets — après une grosse séance, le Carnet de sport propose un dîner de récupération.
+- **À savoir** : les protéines sont estimées à partir des ingrédients reconnus ; une recette dont moins de la moitié des ingrédients est reconnue passe en fin de liste pour ne pas mettre en avant un chiffre douteux (`src/lib/proteinSort.ts`).
+
+
+## 2026-12-15
+
 ### « Courses faites ? » envoie la dépense au Carnet de budget
 
 - **Ce qui change** : dès qu'au moins un article est coché, la liste de courses propose de saisir le montant du ticket puis « Noter dans mon budget ». Le Carnet de budget s'ouvre (nouvel onglet) sur une dépense « Courses » pré-remplie, à valider.
