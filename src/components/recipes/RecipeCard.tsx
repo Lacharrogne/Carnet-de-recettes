@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../../context/useAuth'
@@ -15,6 +15,7 @@ import {
 } from '../../services/reviews'
 import type { SocialProfile } from '../../services/social'
 import type { Recipe } from '../../types/recipe'
+import { burstFrom } from '../../lib/playful'
 
 type RecipeCardProps = {
   recipe: Recipe
@@ -78,6 +79,8 @@ export default function RecipeCard({
     }
   }, [recipe.id, rating])
 
+  const favoriteButtonRef = useRef<HTMLButtonElement>(null)
+
   async function handleFavoriteClick() {
     if (!user) {
       navigate('/auth')
@@ -97,6 +100,9 @@ export default function RecipeCard({
       setLoadingFavorite(true)
 
       const newValue = await toggleFavorite(recipe.id)
+      if (newValue && favoriteButtonRef.current) {
+        burstFrom(favoriteButtonRef.current, ['💖', '❤️', '💕'], 10)
+      }
 
       onFavoriteChange?.()
       showToast({
@@ -119,6 +125,7 @@ export default function RecipeCard({
     >
       <button
         type="button"
+        ref={favoriteButtonRef}
         onClick={handleFavoriteClick}
         disabled={loadingFavorite}
         className={`absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full text-xl shadow-soft transition sm:right-4 sm:top-4 ${

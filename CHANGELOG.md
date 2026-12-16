@@ -12,6 +12,26 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Animations ludiques : Chloé vivante et explosions d'emoji
+
+- **Ce qui change** : Chloé sautille et laisse échapper des cœurs quand on la
+  survole ou la touche (accueil, premiers pas). Elle surgit aussi au-dessus du
+  pied de page en faisant défiler, avec une petite phrase (« Bon appétit ! »…).
+  Un clic sur une famille de recettes fait jaillir ses ingrédients : fraises et
+  cupcakes pour les desserts, citrons et glaçons pour les boissons… Des cœurs
+  jaillissent à l'ajout d'un favori, des confettis sur « J'ai cuisiné », des dés
+  sur la recette surprise. L'interrupteur se trouve dans le profil, sous le
+  curseur.
+- **Pourquoi** : rendre les carnets plus vivants et mignons, dans l'esprit du
+  curseur « gant de cuisine » : de petites surprises qui récompensent les
+  gestes du quotidien.
+- **À savoir** : réglage « Animations ludiques » (activé par défaut, clé locale
+  `lescarnets-playful`). « Réduire les animations » du système coupe tout.
+  Aucun son. Les explosions se déclarent avec `data-burst="🍓,🧁"` (option
+  `data-burst-count`) ou `burstAtCenter([...])` après un enregistrement réussi.
+  Le code de `src/lib/playful.ts` et de `src/components/playful/` est
+  identique dans les 4 dépôts.
+
 ### Chasse aux derniers restes de l'ancienne identité
 
 - **Ce qui change** : les cartes de recette et les pages de catégorie prennent la

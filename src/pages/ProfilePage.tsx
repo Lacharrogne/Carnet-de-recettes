@@ -7,6 +7,7 @@ import RecipeBadgesPanel, {
   RecipeBadgePill,
 } from '../components/badges/RecipeBadgesPanel'
 import CursorSelector from '../components/settings/CursorSelector'
+import PlayfulToggle from '../components/playful/PlayfulToggle'
 import NutritionPreference from '../components/settings/NutritionPreference'
 import RecipeVisibilitySettings from '../components/settings/RecipeVisibilitySettings'
 import { ProfileSkeleton } from '../components/ui/Skeleton'
@@ -434,6 +435,8 @@ export default function ProfilePage() {
       <NutritionPreference />
 
       <CursorSelector />
+
+      <PlayfulToggle />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Link

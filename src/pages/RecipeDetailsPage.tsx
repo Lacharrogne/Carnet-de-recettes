@@ -1239,6 +1239,8 @@ export default function RecipeDetailsPage() {
                   <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
                     <button
                       type="button"
+                      data-burst="🎉,👩‍🍳,✨,🍽️"
+                      data-burst-count="14"
                       onClick={handleMarkCooked}
                       className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40"
                     >

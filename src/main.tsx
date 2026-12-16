@@ -1,5 +1,6 @@
 import './lib/installPrompt'
 import './lib/errorReporting'
+import { installPlayful } from './lib/playful'
 import './lib/cloudSync'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
@@ -27,6 +28,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     })
   })
 }
+
+// Animations ludiques : explosions d'emoji déclaratives (data-burst).
+installPlayful()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

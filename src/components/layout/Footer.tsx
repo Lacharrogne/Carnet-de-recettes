@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { APP_NAME, LOGO_SRC } from '../../data/brand'
 import { VITRINE_URL, VITRINE_PRICING_URL } from '../../config/site'
+import ChloePeek from '../playful/ChloePeek'
 
 type FooterLink = { label: string; to: string }
 
@@ -51,7 +52,17 @@ export default function Footer() {
   // La page « Avis » note d'où l'on vient, pour situer un « ça ne marche pas ».
   const { pathname } = useLocation()
   return (
-    <footer className="mt-16 border-t border-bark bg-cream-50 print:hidden">
+    <footer className="relative mt-24 border-t border-bark bg-cream-50 print:hidden">
+      <ChloePeek
+        className="-top-[5.5rem] right-4 sm:right-10"
+        emojis={['💖', '🍓', '🍋']}
+        messages={[
+          'Bon appétit !',
+          'On se fait un petit plat ?',
+          'Miam, à bientôt !',
+          'Pensez à vos courses 🛒',
+        ]}
+      />
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.2fr_2fr]">
         <div>
           <div className="flex items-center gap-3">
