@@ -77,7 +77,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   `MealPlannerPage`, `ShoppingListPage`, `RecipesPage`.
 - **Passerelles** : `src/lib/budgetLink.ts` envoie les courses vers le budget
   (lien prérempli) ; `?tri=proteines&source=sport` vient du sport.
-- **Animations ludiques** : `src/lib/playful.ts` (`data-burst`, `burstAtCenter`, réglage local) et `src/components/playful/` (`ChloeBust`, `ChloePeek`, `PlayfulToggle`). Code identique dans les 4 dépôts : une modification se reporte partout.
+- **Animations ludiques** : `src/lib/playful.ts` (`data-burst`, `burstAtCenter`, `celebrate`, réglage local) et `src/components/playful/` (`ChloeBust`, `ChloePeek`, `PlayfulToggle`, `CelebrationHost` monté dans `main.tsx`). Code identique dans les 4 dépôts : une modification se reporte partout.
 
 ## Méthode de travail
 
