@@ -55,6 +55,15 @@
   --color-sage: #2bc07e;
   --color-sage-deep: #1e7a50;
   --color-sage-soft: #d5f3e4;
+  --color-honey-deep: #8a5a00;
+
+  /* Couleurs de la famille pour les catégories (badges et cartes) */
+  --color-bonbon-soft: #ffe0f1;
+  --color-bonbon-deep: #b3307a;
+  --color-electrique-soft: #dfe5ff;
+  --color-electrique-deep: #2a40c2;
+  --color-lilas-soft: #ece5ff;
+  --color-lilas-deep: #5b3fc4;
 
   /* Polices : Fredoka (titres) + Nunito (texte et chiffres) */
   --font-sans:

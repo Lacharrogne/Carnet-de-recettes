@@ -25,7 +25,7 @@ export type HomeCardStyle = {
 }
 
 const DEFAULT_HOME_CARD_STYLE: HomeCardStyle = {
-  cardBg: 'bg-gradient-to-br from-[#fffaf3] to-white',
+  cardBg: 'bg-[#fffaf3]',
   border: 'border-orange-100',
   iconBg: 'bg-[#fff1e6]',
   badgeBg: 'bg-[#f4e8dc]',
@@ -39,78 +39,78 @@ const DEFAULT_HOME_CARD_STYLE: HomeCardStyle = {
 
 const HOME_CARD_STYLES: Record<string, HomeCardStyle> = {
   'Apéritifs & entrées': {
-    cardBg: 'bg-gradient-to-br from-[#ffe9d5] to-[#fff5ea]',
-    border: 'border-[#f1dcc8]',
+    cardBg: 'bg-sage-soft',
+    border: 'border-espresso',
     iconBg: 'bg-[#fff1e6]',
-    badgeBg: 'bg-[#f8e7d8]',
-    badgeText: 'text-[#8a5a35]',
-    accentText: 'text-[#d06a2f]',
-    subtleText: 'text-stone-600',
+    badgeBg: 'bg-white',
+    badgeText: 'text-espresso',
+    accentText: 'text-sage-deep',
+    subtleText: 'text-cacao',
     topGlow: 'bg-[#ffd8b5]/60',
     bottomGlow: 'bg-[#ffe8d6]/80',
     miniIcons: ['🫒', '🍅'],
   },
 
   'Plats & accompagnements': {
-    cardBg: 'bg-gradient-to-br from-[#ffe6cc] to-[#fff3e1]',
-    border: 'border-[#ecd8c2]',
+    cardBg: 'bg-terracotta-soft',
+    border: 'border-espresso',
     iconBg: 'bg-[#fff0df]',
-    badgeBg: 'bg-[#f8e5cf]',
-    badgeText: 'text-[#8b5e34]',
-    accentText: 'text-[#c96f30]',
-    subtleText: 'text-stone-600',
+    badgeBg: 'bg-white',
+    badgeText: 'text-espresso',
+    accentText: 'text-terracotta-deep',
+    subtleText: 'text-cacao',
     topGlow: 'bg-[#ffd3a8]/60',
     bottomGlow: 'bg-[#ffe9d6]/80',
     miniIcons: ['🍝', '🥘'],
   },
 
   'Desserts & goûters': {
-    cardBg: 'bg-gradient-to-br from-[#ffdfe8] to-[#fff0f4]',
-    border: 'border-[#f2d9df]',
+    cardBg: 'bg-bonbon-soft',
+    border: 'border-espresso',
     iconBg: 'bg-[#fff0f3]',
-    badgeBg: 'bg-[#fde4ea]',
-    badgeText: 'text-[#9b5a6d]',
-    accentText: 'text-[#d46b87]',
-    subtleText: 'text-stone-600',
+    badgeBg: 'bg-white',
+    badgeText: 'text-espresso',
+    accentText: 'text-bonbon-deep',
+    subtleText: 'text-cacao',
     topGlow: 'bg-[#ffc8d5]/55',
     bottomGlow: 'bg-[#ffe3ea]/75',
     miniIcons: ['🍓', '🧁'],
   },
 
   'Petit-déjeuner & brunch': {
-    cardBg: 'bg-gradient-to-br from-[#ffeecb] to-[#fff8e6]',
-    border: 'border-[#f1e0b9]',
+    cardBg: 'bg-honey-soft',
+    border: 'border-espresso',
     iconBg: 'bg-[#fff4d9]',
-    badgeBg: 'bg-[#f9edc8]',
-    badgeText: 'text-[#8a6a1e]',
-    accentText: 'text-[#c28a0c]',
-    subtleText: 'text-stone-600',
+    badgeBg: 'bg-white',
+    badgeText: 'text-espresso',
+    accentText: 'text-honey-deep',
+    subtleText: 'text-cacao',
     topGlow: 'bg-[#ffe08c]/55',
     bottomGlow: 'bg-[#fff2c7]/75',
     miniIcons: ['☕', '🥐'],
   },
 
   Boissons: {
-    cardBg: 'bg-gradient-to-br from-[#d8effb] to-[#edf9ff]',
-    border: 'border-[#d7ebf4]',
+    cardBg: 'bg-electrique-soft',
+    border: 'border-espresso',
     iconBg: 'bg-[#eaf7fd]',
-    badgeBg: 'bg-[#dff1fb]',
-    badgeText: 'text-[#46718a]',
-    accentText: 'text-[#3b87a8]',
-    subtleText: 'text-stone-600',
+    badgeBg: 'bg-white',
+    badgeText: 'text-espresso',
+    accentText: 'text-electrique-deep',
+    subtleText: 'text-cacao',
     topGlow: 'bg-[#c5e8f8]/55',
     bottomGlow: 'bg-[#dbf7f0]/70',
     miniIcons: ['🍋', '🧊'],
   },
 
   'Vegan & Végétarien': {
-    cardBg: 'bg-gradient-to-br from-[#dbf3d8] to-[#eef9ec]',
-    border: 'border-[#dcebd8]',
+    cardBg: 'bg-lilas-soft',
+    border: 'border-espresso',
     iconBg: 'bg-[#ebf7e7]',
-    badgeBg: 'bg-[#dff0d9]',
-    badgeText: 'text-[#53774f]',
-    accentText: 'text-[#5b9856]',
-    subtleText: 'text-stone-600',
+    badgeBg: 'bg-white',
+    badgeText: 'text-espresso',
+    accentText: 'text-lilas-deep',
+    subtleText: 'text-cacao',
     topGlow: 'bg-[#cfe8c8]/55',
     bottomGlow: 'bg-[#e8f8e3]/75',
     miniIcons: ['🥑', '🌿'],
@@ -120,7 +120,7 @@ const HOME_CARD_STYLES: Record<string, HomeCardStyle> = {
 const FALLBACK_HOME_CARD_STYLES: HomeCardStyle[] = [
   DEFAULT_HOME_CARD_STYLE,
   {
-    cardBg: 'bg-gradient-to-br from-[#fff8f2] to-white',
+    cardBg: 'bg-[#fff8f2]',
     border: 'border-[#f0dfcf]',
     iconBg: 'bg-[#fff1e6]',
     badgeBg: 'bg-[#f6e8db]',
@@ -132,7 +132,7 @@ const FALLBACK_HOME_CARD_STYLES: HomeCardStyle[] = [
     miniIcons: ['🍴', '✨'],
   },
   {
-    cardBg: 'bg-gradient-to-br from-[#f8fafc] to-white',
+    cardBg: 'bg-[#f8fafc]',
     border: 'border-[#e4e9ef]',
     iconBg: 'bg-[#eef3f7]',
     badgeBg: 'bg-[#e6edf4]',
@@ -186,7 +186,7 @@ const DEFAULT_RECIPE_CARD_STYLE: RecipeCardStyle = {
 
 const RECIPE_CARD_STYLES: Record<string, RecipeCardStyle> = {
   'Apéritifs & entrées': {
-    cardBg: 'bg-gradient-to-br from-[#f7fff5] via-[#fffdf9] to-[#fff3eb]',
+    cardBg: 'bg-[#f7fff5]',
     imageBg: 'bg-[#edf8e9]',
     ring: 'ring-[#d9ecd3]',
     badgeBg: 'bg-[#f0faec]/95',
@@ -199,7 +199,7 @@ const RECIPE_CARD_STYLES: Record<string, RecipeCardStyle> = {
   },
 
   'Plats & accompagnements': {
-    cardBg: 'bg-gradient-to-br from-[#fff6ec] via-[#fffdf9] to-[#fff1df]',
+    cardBg: 'bg-[#fff6ec]',
     imageBg: 'bg-[#fff0df]',
     ring: 'ring-[#ffd9b8]',
     badgeBg: 'bg-[#fff0df]/95',
@@ -212,7 +212,7 @@ const RECIPE_CARD_STYLES: Record<string, RecipeCardStyle> = {
   },
 
   'Desserts & goûters': {
-    cardBg: 'bg-gradient-to-br from-[#fff4f7] via-[#fffdfc] to-[#fff2ed]',
+    cardBg: 'bg-[#fff4f7]',
     imageBg: 'bg-[#ffedf2]',
     ring: 'ring-[#ffd8e3]',
     badgeBg: 'bg-[#ffedf3]/95',
@@ -225,7 +225,7 @@ const RECIPE_CARD_STYLES: Record<string, RecipeCardStyle> = {
   },
 
   'Petit-déjeuner & brunch': {
-    cardBg: 'bg-gradient-to-br from-[#fff9ec] via-[#fffdf8] to-[#fff2d5]',
+    cardBg: 'bg-[#fff9ec]',
     imageBg: 'bg-[#fff3cf]',
     ring: 'ring-[#f4dda4]',
     badgeBg: 'bg-[#fff0c8]/95',
@@ -238,7 +238,7 @@ const RECIPE_CARD_STYLES: Record<string, RecipeCardStyle> = {
   },
 
   Boissons: {
-    cardBg: 'bg-gradient-to-br from-[#eef8ff] via-[#fbfeff] to-[#edfdf7]',
+    cardBg: 'bg-[#eef8ff]',
     imageBg: 'bg-[#e8f5ff]',
     ring: 'ring-[#cde8f8]',
     badgeBg: 'bg-[#e8f5ff]/95',
@@ -251,7 +251,7 @@ const RECIPE_CARD_STYLES: Record<string, RecipeCardStyle> = {
   },
 
   Végétarien: {
-    cardBg: 'bg-gradient-to-br from-[#f1fbef] via-[#fffefb] to-[#eef9ec]',
+    cardBg: 'bg-[#f1fbef]',
     imageBg: 'bg-[#e7f6e3]',
     ring: 'ring-[#d6ecd1]',
     badgeBg: 'bg-[#eaf7e7]/95',
@@ -296,7 +296,7 @@ const DEFAULT_CATEGORY_AMBIENCE: CategoryAmbience = {
 
 const CATEGORY_AMBIENCES: Record<string, CategoryAmbience> = {
   'Apéritifs & entrées': {
-    pageBg: 'bg-gradient-to-br from-[#f6fbef] via-[#fffdf8] to-[#fff3e8]',
+    pageBg: 'bg-[#f6fbef]',
     ring: 'ring-[#d9eacb]',
     accentText: 'text-[#4f8a3b]',
     buttonText: 'text-[#4f8a3b]',
@@ -307,7 +307,7 @@ const CATEGORY_AMBIENCES: Record<string, CategoryAmbience> = {
   },
 
   'Plats & accompagnements': {
-    pageBg: 'bg-gradient-to-br from-[#fff5e9] via-[#fffdf9] to-[#ffe8d2]',
+    pageBg: 'bg-[#fff5e9]',
     ring: 'ring-[#efd1b4]',
     accentText: 'text-[#c76525]',
     buttonText: 'text-[#c76525]',
@@ -318,7 +318,7 @@ const CATEGORY_AMBIENCES: Record<string, CategoryAmbience> = {
   },
 
   'Desserts & goûters': {
-    pageBg: 'bg-gradient-to-br from-[#fff3f6] via-[#fffdf9] to-[#ffe8f0]',
+    pageBg: 'bg-[#fff3f6]',
     ring: 'ring-[#f0cdd8]',
     accentText: 'text-[#cc5f7d]',
     buttonText: 'text-[#cc5f7d]',
@@ -329,7 +329,7 @@ const CATEGORY_AMBIENCES: Record<string, CategoryAmbience> = {
   },
 
   'Petit-déjeuner & brunch': {
-    pageBg: 'bg-gradient-to-br from-[#fff8dc] via-[#fffdf7] to-[#fff0c2]',
+    pageBg: 'bg-[#fff8dc]',
     ring: 'ring-[#ecd99b]',
     accentText: 'text-[#b47a12]',
     buttonText: 'text-[#b47a12]',
@@ -340,7 +340,7 @@ const CATEGORY_AMBIENCES: Record<string, CategoryAmbience> = {
   },
 
   Boissons: {
-    pageBg: 'bg-gradient-to-br from-[#eef9ff] via-[#fbffff] to-[#e8fff8]',
+    pageBg: 'bg-[#eef9ff]',
     ring: 'ring-[#cce8f2]',
     accentText: 'text-[#2f83a3]',
     buttonText: 'text-[#2f83a3]',
@@ -351,7 +351,7 @@ const CATEGORY_AMBIENCES: Record<string, CategoryAmbience> = {
   },
 
   'Vegan & Végétarien': {
-    pageBg: 'bg-gradient-to-br from-[#effbea] via-[#fcfffb] to-[#e2f7dc]',
+    pageBg: 'bg-[#effbea]',
     ring: 'ring-[#cce5c5]',
     accentText: 'text-[#4d8f48]',
     buttonText: 'text-[#4d8f48]',

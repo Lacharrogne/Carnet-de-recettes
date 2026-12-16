@@ -12,7 +12,7 @@ export const RECIPE_CATEGORIES: {
     label: 'Apéritifs & entrées',
     value: 'Entrée',
     emoji: '🥗',
-    image: '/categories/aperitifs-entrees.png',
+    image: '/categories/aperitifs-entrees.svg',
     description:
       'Des petites recettes pour commencer le repas ou partager un apéritif.',
   },
@@ -20,7 +20,7 @@ export const RECIPE_CATEGORIES: {
     label: 'Plats & accompagnements',
     value: 'Plat',
     emoji: '🍝',
-    image: '/categories/plats-accompagnements.png',
+    image: '/categories/plats-accompagnements.svg',
     description:
       'Les recettes complètes du quotidien, avec leurs accompagnements.',
   },
@@ -28,7 +28,7 @@ export const RECIPE_CATEGORIES: {
     label: 'Desserts & goûters',
     value: 'Sucré',
     emoji: '🍰',
-    image: '/categories/desserts-gouters.png',
+    image: '/categories/desserts-gouters.svg',
     description:
       'Des recettes sucrées pour finir le repas ou se faire plaisir.',
   },
@@ -36,7 +36,7 @@ export const RECIPE_CATEGORIES: {
     label: 'Petit-déjeuner & brunch',
     value: 'Petit-déjeuner',
     emoji: '🥞',
-    image: '/categories/petit-dejeuner-brunch.png',
+    image: '/categories/petit-dejeuner-brunch.svg',
     description:
       'Des idées pour le matin, le brunch ou les petits-déjeuners gourmands.',
   },
@@ -44,7 +44,7 @@ export const RECIPE_CATEGORIES: {
     label: 'Boissons',
     value: 'Boisson',
     emoji: '🥤',
-    image: '/categories/boissons.png',
+    image: '/categories/boissons.svg',
     description:
       'Des boissons fraîches, chaudes ou originales à préparer à la maison.',
   },
@@ -52,7 +52,7 @@ export const RECIPE_CATEGORIES: {
     label: 'Vegan & Végétarien',
     value: 'Végétarien',
     emoji: '🌱',
-    image: '/categories/vegan-vegetarien.png',
+    image: '/categories/vegan-vegetarien.svg',
     description:
       'Des recettes gourmandes sans viande — vegan ou végétariennes, pour se régaler autrement.',
   },
