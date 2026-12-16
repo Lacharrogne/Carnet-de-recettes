@@ -80,9 +80,11 @@ export default function RecipesPage() {
 
   // Vue par défaut réinterprétée « communauté » pour un visiteur non connecté
   // (les modes « mes recettes » / « amis » n'ont alors pas de sens).
-  const effectiveVisibility = user
-    ? visibility
-    : ({ mode: 'community', friendId: null } as const)
+  const effectiveVisibility = useMemo(
+    () =>
+      user ? visibility : ({ mode: 'community', friendId: null } as const),
+    [user, visibility],
+  )
 
   const friendIds = useMemo(
     () => new Set(friends.map((friend) => friend.user_id)),

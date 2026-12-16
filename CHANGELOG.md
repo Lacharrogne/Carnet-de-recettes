@@ -12,6 +12,20 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Grand ménage du code
+
+- **Ce qui change** : suppression du code jamais utilisé (composants `Badge` et
+  `Card`, fonctions d'administration en double avec la console de la vitrine,
+  abonnement/désabonnement social, édition de réponse aux avis, bascule de
+  favori côté service, `CONTACT_EMAIL`, images du modèle Vite, fichier vide
+  `recettes-cuisine@0.0.0`), dépendance `@vercel/speed-insights` retirée
+  (jamais importée). Avertissement de lint corrigé dans `RecipesPage`. Ajout
+  d'une « Carte du code » dans `CLAUDE.md`.
+- **Pourquoi** : rendre le dépôt plus lisible — moins de fausses pistes en
+  cherchant où vit une fonctionnalité.
+- **À savoir** : aucun changement visible pour l'utilisateur. Les fonctions
+  retirées restent dans l'historique git si une fonctionnalité doit revenir.
+
 ### Importer une recette en collant son texte
 
 - **Ce qui change** : la barre d'import de « Ajouter une recette » a deux onglets : « Depuis un lien » (existant) et « Coller le texte ». On colle une recette copiée d'un site, d'un message ou de ses notes ; titre, description, personnes, temps de préparation et de cuisson, ingrédients et étapes remplissent le formulaire, à relire avant d'enregistrer. Le texte de la barre passe au vouvoiement, comme le reste du carnet.
