@@ -190,27 +190,6 @@ export async function getRecipeReviews(recipeId: number) {
   })
 }
 
-export async function getMyReviewForRecipe(recipeId: number) {
-  const userId = await getCurrentUserId()
-
-  const { data, error } = await supabase
-    .from('recipe_reviews')
-    .select('*')
-    .eq('recipe_id', recipeId)
-    .eq('user_id', userId)
-    .maybeSingle()
-
-  if (error) {
-    throw error
-  }
-
-  if (!data) {
-    return null
-  }
-
-  return mapRecipeReview(data as RecipeReviewRow)
-}
-
 export async function saveRecipeReview({
   recipeId,
   rating,
@@ -317,38 +296,6 @@ export async function addReviewReply({
       user_id: userId,
       content: cleanedContent,
     })
-    .select()
-    .single()
-
-  if (error) {
-    throw error
-  }
-
-  return mapRecipeReviewReply(data as RecipeReviewReplyRow)
-}
-
-export async function updateReviewReply({
-  replyId,
-  content,
-}: {
-  replyId: number
-  content: string
-}) {
-  const userId = await getCurrentUserId()
-  const cleanedContent = content.trim()
-
-  if (!cleanedContent) {
-    throw new Error('La réponse ne peut pas être vide.')
-  }
-
-  const { data, error } = await supabase
-    .from('recipe_review_replies')
-    .update({
-      content: cleanedContent,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', replyId)
-    .eq('user_id', userId)
     .select()
     .single()
 

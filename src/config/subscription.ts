@@ -23,9 +23,6 @@ export const TRIAL_DURATION_DAYS = 14
  */
 export const ENFORCE_TRIAL = true
 
-/** Contact utilisé en repli tant qu'il n'y a pas de paiement configuré. */
-export const CONTACT_EMAIL = 'maxi.charr@gmail.com'
-
 /**
  * Hub d'abonnement de la suite « Les Carnets ». L'abonnement (souscription
  * ET gestion/résiliation) est centralisé sur la vitrine ; le carnet y

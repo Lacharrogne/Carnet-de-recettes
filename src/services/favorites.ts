@@ -109,21 +109,6 @@ export async function getFavoriteRecipes(): Promise<Recipe[]> {
     .filter((recipe): recipe is Recipe => recipe !== null)
 }
 
-export async function isRecipeFavorite(recipeId: number): Promise<boolean> {
-  const userId = await getCurrentUserId()
-
-  const { data, error } = await supabase
-    .from('favorites')
-    .select('recipe_id')
-    .eq('user_id', userId)
-    .eq('recipe_id', recipeId)
-    .maybeSingle()
-
-  if (error) throw error
-
-  return data !== null
-}
-
 export async function addFavorite(recipeId: number): Promise<void> {
   const userId = await getCurrentUserId()
 
@@ -145,16 +130,4 @@ export async function removeFavorite(recipeId: number): Promise<void> {
     .eq('recipe_id', recipeId)
 
   if (error) throw error
-}
-
-export async function toggleFavorite(recipeId: number): Promise<boolean> {
-  const alreadyFavorite = await isRecipeFavorite(recipeId)
-
-  if (alreadyFavorite) {
-    await removeFavorite(recipeId)
-    return false
-  }
-
-  await addFavorite(recipeId)
-  return true
 }
