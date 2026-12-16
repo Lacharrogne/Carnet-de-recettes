@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-16
+
+### Importer une recette en collant son texte
+
+- **Ce qui change** : la barre d'import de « Ajouter une recette » a deux onglets : « Depuis un lien » (existant) et « Coller le texte ». On colle une recette copiée d'un site, d'un message ou de ses notes ; titre, description, personnes, temps de préparation et de cuisson, ingrédients et étapes remplissent le formulaire, à relire avant d'enregistrer. Le texte de la barre passe au vouvoiement, comme le reste du carnet.
+- **Pourquoi** : étape 3 du plan « Les Carnets 2027 ». Beaucoup de recettes ne sont pas sur un site lisible par l'import par lien (message d'un proche, note, PDF). Les applis de référence proposent toutes ce copier-coller ; ici, c'est gratuit et sans serveur.
+- **À savoir** : analyse locale et prudente (`src/lib/recipeTextImport.ts`, testée) : sections « Ingrédients » / « Préparation » / « Étapes » reconnues, puces et numéros retirés, et sans sections, une ligne qui commence par une quantité est rangée en ingrédient. L'import depuis une **photo** demanderait un service payant de lecture d'image : décision laissée à l'étape 4.
+
 ## 2026-12-15
 
 ### Mode cuisine : minuteur fiable et sonore, ingrédients de l'étape, mise en place
