@@ -11,7 +11,11 @@ import Select from '../components/ui/Select'
 import SectionHeader from '../components/ui/SectionHeader'
 import { RecipeCardGridSkeleton } from '../components/ui/Skeleton'
 import CategoryBadge from '../components/recipes/CategoryBadge'
-import { getCategoryAmbience, getHomeCardStyle } from '../data/categoryStyles'
+import {
+  getCategoryAmbience,
+  getCategoryBurst,
+  getHomeCardStyle,
+} from '../data/categoryStyles'
 import { RECIPE_CATEGORIES, RECIPE_DIFFICULTIES } from '../data/recipeOptions'
 import RecipeVisibilitySelector from '../components/recipes/RecipeVisibilitySelector'
 import { useAuth } from '../context/useAuth'
@@ -812,6 +816,8 @@ export default function RecipesPage() {
                 <button
                   key={category.value}
                   type="button"
+                  data-burst={getCategoryBurst(category.label)}
+                  data-burst-count="16"
                   onClick={() => selectCategory(category.value)}
                   className={`group relative flex flex-col overflow-hidden rounded-[1.75rem] border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-[2rem] sm:p-6`}
                 >

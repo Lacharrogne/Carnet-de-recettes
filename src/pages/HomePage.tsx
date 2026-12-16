@@ -16,7 +16,7 @@ import SectionHeader from '../components/ui/SectionHeader'
 import CategoryBadge from '../components/recipes/CategoryBadge'
 import { RecipeCardGridSkeleton } from '../components/ui/Skeleton'
 import { useAuth } from '../context/useAuth'
-import { getHomeCardStyle } from '../data/categoryStyles'
+import { getCategoryBurst, getHomeCardStyle } from '../data/categoryStyles'
 import { RECIPE_CATEGORIES } from '../data/recipeOptions'
 import { getProfile } from '../services/profiles'
 import { getMyRecipes, getRecipes } from '../services/recipes'
@@ -507,6 +507,8 @@ export default function HomePage() {
                 return (
                   <Link
                     key={category.value}
+                    data-burst={getCategoryBurst(category.label)}
+                    data-burst-count="16"
                     to={`/recipes?category=${encodeURIComponent(
                       category.value,
                     )}`}

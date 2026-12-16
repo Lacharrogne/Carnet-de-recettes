@@ -383,3 +383,9 @@ export function getCategoryAmbience(
 
   return CATEGORY_AMBIENCES[categoryLabel] ?? DEFAULT_CATEGORY_AMBIENCE
 }
+
+/** Emoji qui jaillissent au clic sur une famille (animations ludiques). */
+export function getCategoryBurst(categoryLabel: string): string {
+  const emojis = CATEGORY_AMBIENCES[categoryLabel]?.emojis ?? ['🍽️', '✨', '🥄']
+  return emojis.join(',')
+}

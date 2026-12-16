@@ -5,6 +5,7 @@ import Button from '../ui/Button'
 import IconTile from '../ui/IconTile'
 import MagicRecipeButton from './MagicRecipeButton'
 import type { Recipe } from '../../types/recipe'
+import ChloeBust from '../playful/ChloeBust'
 
 type DashboardHeroProps = {
   userName: string
@@ -77,11 +78,9 @@ export default function DashboardHero({
         {/* Colonne droite : la carte « On cuisine quoi ? » */}
         <div className="relative pt-24 sm:pt-28 md:pt-24">
           {/* Chloé, en toque, se penche au-dessus de la carte du jour */}
-          <img
-            src="/chloe-buste.svg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 top-0 h-[8.5rem] w-auto select-none sm:right-10 sm:h-[10rem] md:h-[8.5rem]"
+          <ChloeBust
+            emojis={['💖', '🍓', '✨']}
+            className="absolute right-6 top-0 h-[8.5rem] w-auto sm:right-10 sm:h-[10rem] md:h-[8.5rem]"
           />
           <div className="relative z-10 rounded-[2rem] bg-card p-5 shadow-card sm:rounded-[2.25rem] sm:p-6">
             <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-5">

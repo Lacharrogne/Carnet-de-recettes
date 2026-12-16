@@ -17,6 +17,7 @@ export default function MagicRecipeButton({
   return (
     <button
       type="button"
+      data-burst="🎲,✨,🪄,🍽️"
       onClick={onClick}
       disabled={disabled}
       className="group w-full rounded-[1.75rem] bg-orange-500 p-5 text-left text-espresso shadow-md transition hover:-translate-y-1 hover:shadow-card disabled:cursor-not-allowed disabled:opacity-80 sm:rounded-[2rem] sm:p-7"

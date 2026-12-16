@@ -1,5 +1,6 @@
 import { BookOpenText, CalendarDays, ChefHat, Refrigerator, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ChloeBust from '../playful/ChloeBust'
 
 const DISCOVERIES = [
   {
@@ -40,11 +41,9 @@ export default function OnboardingCard({
   return (
     <section className="relative overflow-hidden rounded-[2rem] bg-honey px-6 py-8 text-espresso shadow-lift sm:rounded-[2.5rem] sm:px-10 sm:py-10">
       {/* Chloé guide les premiers pas */}
-      <img
-        src="/chloe-buste.svg"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute right-12 top-6 h-28 w-auto select-none sm:right-16 sm:h-40"
+      <ChloeBust
+        emojis={['💖', '🍋', '✨']}
+        className="absolute right-12 top-6 h-28 w-auto sm:right-16 sm:h-40"
       />
 
       <button
