@@ -427,7 +427,7 @@ export default function HomePage() {
 
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
-        <div className="rounded-[2rem] bg-card/95 p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Nouveautés"
@@ -479,7 +479,7 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] bg-card/95 p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Explorer"
@@ -542,7 +542,7 @@ export default function HomePage() {
                         {visualStyle.miniIcons.map((icon) => (
                           <span
                             key={icon}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-sm shadow-sm ring-1 ring-black/5 sm:h-9 sm:w-9 sm:text-base"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm shadow-sm ring-1 ring-black/5 sm:h-9 sm:w-9 sm:text-base"
                           >
                             {icon}
                           </span>

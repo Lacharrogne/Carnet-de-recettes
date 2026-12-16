@@ -511,7 +511,7 @@ export default function RecipesPage() {
 
   return (
     <section className="space-y-8 sm:space-y-10">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-50/95 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="overflow-hidden rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-[0.9fr_1fr] lg:items-center">
           <div>
             <Chip emoji="📖" className="mb-4">
@@ -544,7 +544,7 @@ export default function RecipesPage() {
                 }}
                 aria-label="Rechercher une recette"
                 placeholder="Exemple : tarte, poulet, chocolat..."
-                className="w-full rounded-2xl bg-linen py-4 pl-12 pr-12 text-base text-cacao ring-1 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-terracotta/40"
+                className="w-full rounded-2xl bg-white py-4 pl-12 pr-12 text-base text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
               />
 
               {search && (
@@ -571,7 +571,7 @@ export default function RecipesPage() {
               </div>
             )}
 
-            <div className="mt-4 rounded-[1.5rem] ring-1 ring-bark bg-[#fffaf5]/70 p-4">
+            <div className="mt-4 rounded-[1.5rem] ring-1 ring-bark bg-white p-4">
               <p className="mb-2 text-xs font-black uppercase tracking-wide text-orange-700">
                 Régime <span className="font-semibold normal-case">(estimé)</span>
               </p>
@@ -588,7 +588,7 @@ export default function RecipesPage() {
                       onClick={() => toggleDiet(option.key)}
                       className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${
                         active
-                          ? 'border-green-300 bg-green-50 text-green-800 ring-2 ring-green-200'
+                          ? 'border-bark bg-sage text-espresso shadow-sm'
                           : 'border-bark bg-white text-stone-700 hover:border-bark hover:bg-orange-50'
                       }`}
                     >
@@ -733,7 +733,7 @@ export default function RecipesPage() {
       {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
       {!hasActiveFilters && recommendedRecipes.length >= 3 && (
-        <div className="rounded-[2rem] bg-white/95 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Pour toi"
@@ -754,7 +754,7 @@ export default function RecipesPage() {
       )}
 
       {!hasActiveFilters && favoriteCookedRecipes.length > 0 && (
-        <div className="rounded-[2rem] bg-white/95 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Tes habitudes"
@@ -775,7 +775,7 @@ export default function RecipesPage() {
       )}
 
       {!hasActiveFilters && trendingRecipes.length >= 3 && (
-        <div className="rounded-[2rem] bg-white/95 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Tendances"
@@ -796,7 +796,7 @@ export default function RecipesPage() {
       )}
 
       {!hasActiveFilters && (
-        <div className="rounded-[2rem] bg-white/95 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Catégories"
@@ -845,7 +845,7 @@ export default function RecipesPage() {
                       {visualStyle.miniIcons.map((icon) => (
                         <span
                           key={icon}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-sm shadow-sm ring-1 ring-black/5 sm:h-9 sm:w-9 sm:text-base"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm shadow-sm ring-1 ring-black/5 sm:h-9 sm:w-9 sm:text-base"
                         >
                           {icon}
                         </span>
@@ -884,7 +884,7 @@ export default function RecipesPage() {
           className={`relative overflow-hidden rounded-[2rem] p-5 shadow-sm ring-1 sm:rounded-[2.5rem] sm:p-8 md:p-10 ${
             activeCategoryAmbience
               ? `${activeCategoryAmbience.pageBg} ${activeCategoryAmbience.ring}`
-              : 'bg-white/95 ring-bark'
+              : 'bg-white ring-bark'
           }`}
         >
           {activeCategoryAmbience && (
@@ -948,7 +948,7 @@ export default function RecipesPage() {
                   onClick={resetFilters}
                   className={`w-full rounded-full border px-6 py-3 font-bold transition sm:w-fit ${
                     activeCategoryAmbience
-                      ? `border-white/70 bg-white/80 ${activeCategoryAmbience.buttonText} ${activeCategoryAmbience.buttonHover}`
+                      ? `border-white/70 bg-white ${activeCategoryAmbience.buttonText} ${activeCategoryAmbience.buttonHover}`
                       : 'border-bark bg-white text-orange-700 hover:bg-orange-50'
                   }`}
                 >

@@ -50,7 +50,7 @@ export default function Modal({
         type="button"
         aria-label="Fermer"
         onClick={onClose}
-        className={`absolute inset-0 cursor-default bg-espresso/40 backdrop-blur-sm transition-opacity duration-200 ${
+        className={`absolute inset-0 cursor-default bg-espresso/40 transition-opacity duration-200 ${
           visible ? 'opacity-100' : 'opacity-0'
         }`}
       />

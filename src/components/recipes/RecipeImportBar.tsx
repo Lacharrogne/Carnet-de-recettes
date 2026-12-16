@@ -56,7 +56,7 @@ export default function RecipeImportBar({
   }
 
   return (
-    <div className="rounded-[1.75rem] bg-gradient-to-br from-terracotta-soft/70 to-honey-soft/50 p-5 ring-1 ring-bark sm:p-6">
+    <div className="rounded-[1.75rem] bg-honey-soft p-5 ring-2 ring-bark shadow-md sm:p-6">
       <div className="flex items-start gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm ring-1 ring-bark">
           🪄
@@ -68,7 +68,7 @@ export default function RecipeImportBar({
           </h2>
 
           <div
-            className="mt-3 inline-flex rounded-full bg-white/70 p-1 ring-1 ring-bark"
+            className="mt-3 inline-flex rounded-full bg-white p-1 ring-1 ring-bark"
             role="tablist"
             aria-label="Source de l’import"
           >
@@ -118,7 +118,7 @@ export default function RecipeImportBar({
                   'Crêpes\nPour 4 personnes\n\nIngrédients\n250 g de farine\n4 œufs\n\nPréparation\n1. Mélangez la farine et les œufs…'
                 }
                 aria-label="Texte de la recette à importer"
-                className="w-full resize-y rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-cacao ring-1 ring-bark outline-none transition placeholder:text-hazel/70 focus:ring-2 focus:ring-terracotta/40"
+                className="w-full resize-y rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel/70 focus:ring-2 focus:ring-bark focus:shadow-md"
               />
               <Button type="submit" disabled={!text.trim()}>
                 Remplir le formulaire
@@ -154,7 +154,7 @@ export default function RecipeImportBar({
           )}
 
           {error && (
-            <p className="mt-3 rounded-xl bg-[#f7e3de] px-3 py-2 text-sm font-bold text-[#b23b2e]">
+            <p className="mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm font-bold text-danger-deep">
               {error}
             </p>
           )}

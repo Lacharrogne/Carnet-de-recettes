@@ -48,8 +48,8 @@ export default function CursorSelector() {
               onClick={() => setCursor(option.id)}
               className={`flex items-center gap-4 rounded-[1.5rem] border p-4 text-left transition ${
                 selected
-                  ? 'border-orange-300 bg-orange-50 ring-2 ring-orange-200'
-                  : 'border-bark bg-[#fffaf5] hover:border-bark hover:bg-orange-50'
+                  ? 'border-bark bg-terracotta-soft shadow-md'
+                  : 'border-bark bg-white hover:border-bark hover:bg-orange-50'
               }`}
             >
               <span

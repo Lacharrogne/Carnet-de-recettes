@@ -406,7 +406,7 @@ export default function FridgePage() {
                   clearMessages()
                 }}
                 aria-label="Ingrédients présents dans votre frigo" placeholder="Exemple : œufs, pâtes, crème, jambon, fromage..."
-                className="mt-4 min-h-36 w-full resize-none rounded-2xl bg-linen px-4 py-4 text-base text-cacao ring-1 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-terracotta/40 sm:px-5"
+                className="mt-4 min-h-36 w-full resize-none rounded-2xl bg-white px-4 py-4 text-base text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md sm:px-5"
               />
 
               <p className="mt-3 text-sm leading-6 text-stone-500">
@@ -452,7 +452,7 @@ export default function FridgePage() {
                   clearMessages()
                 }}
                 aria-label="Ajouter un ingrédient" placeholder="Exemple : courgettes"
-                className="mt-5 w-full rounded-[1.4rem] border border-green-100 bg-white px-4 py-4 font-semibold text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-green-300 focus:ring-4 focus:ring-green-100 sm:px-5"
+                className="mt-5 w-full rounded-[1.4rem] border border-green-100 bg-white px-4 py-4 font-semibold text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-green-300 focus:ring-2 focus:ring-bark focus:shadow-md sm:px-5"
               />
 
               <div className="mt-4 flex flex-wrap gap-2">
@@ -533,7 +533,7 @@ export default function FridgePage() {
           description="Essayez avec des ingrédients plus courants comme œufs, pâtes, riz, tomates ou fromage."
         />
       ) : (
-        <section className="rounded-[2rem] bg-cream-50/95 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-6 md:p-8">
+        <section className="rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-6 md:p-8">
           <div className="mb-6 flex flex-col gap-4 sm:mb-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-sm font-black uppercase tracking-wide text-orange-600">

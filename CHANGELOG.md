@@ -12,6 +12,26 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Chasse aux derniers restes de l'ancienne identité
+
+- **Ce qui change** : les cartes de recette et les pages de catégorie prennent la
+  couleur de leur famille (Pomme, Tomate, Bonbon, Soleil, Électrique, Lilas), au
+  lieu des anciens pastels codés en dur. Les barres de recherche et les champs
+  passent en blanc avec un contour encre épais, et un relief « autocollant » au
+  focus. Les filtres actifs (Communauté, Vegan…) sont des pastilles pleines, sans
+  halo. Les effets « verre dépoli » (flou d'arrière-plan) disparaissent.
+  Plusieurs dégradés tombent aussi : l'import de recette, le bas des photos et
+  les cartes Outils. Les erreurs utilisent la nouvelle couleur `danger`
+  (framboise). L'impression des courses et du planning reprend l'encre et le
+  Tomate, et le curseur « gant de cuisine » est redessiné (Tomate à pois, poignet
+  Soleil).
+- **Pourquoi** : après la refonte, des détails gardaient l'ancien style (orange
+  doux, verts pastel, halos, flous), ce qui cassait la cohérence de la marque.
+- **À savoir** : le curseur est désormais un PNG (`public/cursor-gant-cuisine.png`,
+  point actif à 6 px × 6 px). Le sprite `public/icons.svg`, inutilisé et hérité
+  du gabarit Vite, a été supprimé. Les jetons `danger`, `danger-soft` et
+  `danger-deep` vivent dans `src/index.css`.
+
 ### Nouvelles illustrations des catégories de recettes
 
 - **Ce qui change** : les six badges des « grandes familles » (Apéritifs,

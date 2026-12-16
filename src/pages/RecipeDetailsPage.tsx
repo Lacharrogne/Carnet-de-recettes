@@ -1343,12 +1343,12 @@ export default function RecipeDetailsPage() {
                           type="button"
                           onClick={handleDelete}
                           disabled={isDeleting}
-                          className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-[#e9c4bc] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-danger disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f7e3de] text-xl transition group-hover:scale-110">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-danger-soft text-xl transition group-hover:scale-110">
                             🗑️
                           </span>
-                          <span className="text-xs font-bold leading-tight text-[#b23b2e]">
+                          <span className="text-xs font-bold leading-tight text-danger-deep">
                             {isDeleting ? '…' : 'Supprimer'}
                           </span>
                         </button>
@@ -1527,7 +1527,7 @@ export default function RecipeDetailsPage() {
                 {recipe.steps.map((step, index) => (
                   <li
                     key={`${step}-${index}`}
-                    className="flex gap-3 rounded-[1.4rem] bg-cream-50 px-4 py-4 text-stone-700 ring-1 ring-bark/60 sm:gap-4"
+                    className="flex gap-3 rounded-[1.4rem] bg-cream-50 px-4 py-4 text-stone-700 ring-1 ring-bark sm:gap-4"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-black text-espresso">
                       {index + 1}
@@ -1574,7 +1574,7 @@ export default function RecipeDetailsPage() {
                     }}
                     rows={4}
                     placeholder="Vos ajustements : « la prochaine fois, moins de sucre »…"
-                    className="mt-4 w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-terracotta/40"
+                    className="mt-4 w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
                   />
 
                   {noteSaved && (

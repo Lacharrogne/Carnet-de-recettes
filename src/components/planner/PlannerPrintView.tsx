@@ -61,17 +61,17 @@ export default function PlannerPrintView({
               inset: 0;
               width: 100%;
               padding: 0;
-              color: #1c1917;
+              color: #22183a;
               background: white;
-              font-family: Arial, sans-serif;
+              font-family: Nunito, Arial, sans-serif;
             }
 
             .print-card {
-              border: 1px solid #eadfd3;
+              border: 1px solid #22183a;
               border-radius: 14px;
               padding: 12px;
               break-inside: avoid;
-              background: #fffaf3;
+              background: #fff6e9;
             }
 
             .print-day-grid {
@@ -83,7 +83,7 @@ export default function PlannerPrintView({
             .print-section-title {
               margin-top: 18px;
               margin-bottom: 8px;
-              color: #ea580c;
+              color: #c2381b;
               font-size: 10px;
               font-weight: 900;
               text-transform: uppercase;
@@ -91,7 +91,7 @@ export default function PlannerPrintView({
             }
 
             .print-muted {
-              color: #78716c;
+              color: #6e6482;
             }
           }
         `}

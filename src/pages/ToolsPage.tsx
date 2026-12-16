@@ -29,8 +29,8 @@ const tools: ToolCard[] = [
     emoji: '🥕',
     buttonLabel: 'Ouvrir le mode frigo',
     badge: 'Anti-gaspi',
-    cardBg: 'bg-gradient-to-br from-[#f2fbef] via-white to-[#fff4ea]',
-    iconBg: 'bg-[#e8f7df]',
+    cardBg: 'bg-sage-soft',
+    iconBg: 'bg-white',
     badgeBg: 'bg-green-100',
     badgeText: 'text-green-800',
     accentText: 'text-green-700',
@@ -50,8 +50,8 @@ const tools: ToolCard[] = [
     emoji: '🛒',
     buttonLabel: 'Voir ma liste',
     badge: 'Pratique',
-    cardBg: 'bg-gradient-to-br from-[#fff8f0] via-white to-[#fff2df]',
-    iconBg: 'bg-cream-200',
+    cardBg: 'bg-terracotta-soft',
+    iconBg: 'bg-white',
     badgeBg: 'bg-orange-100',
     badgeText: 'text-orange-800',
     accentText: 'text-orange-700',
@@ -71,8 +71,8 @@ const tools: ToolCard[] = [
     emoji: '📅',
     buttonLabel: 'Planifier mes repas',
     badge: 'Organisation',
-    cardBg: 'bg-gradient-to-br from-[#eef7ff] via-white to-[#fff8eb]',
-    iconBg: 'bg-[#e8f4ff]',
+    cardBg: 'bg-electrique-soft',
+    iconBg: 'bg-white',
     badgeBg: 'bg-blue-100',
     badgeText: 'text-blue-800',
     accentText: 'text-blue-700',
@@ -92,8 +92,8 @@ const tools: ToolCard[] = [
     emoji: '💡',
     buttonLabel: 'Donner une idée',
     badge: 'Évolution',
-    cardBg: 'bg-gradient-to-br from-[#fff9df] via-white to-[#fff2f6]',
-    iconBg: 'bg-[#fff4c7]',
+    cardBg: 'bg-honey-soft',
+    iconBg: 'bg-white',
     badgeBg: 'bg-yellow-100',
     badgeText: 'text-yellow-800',
     accentText: 'text-yellow-700',
@@ -139,7 +139,7 @@ export default function ToolsPage() {
             </div>
           </div>
 
-          <div className="rounded-[2rem] bg-white/85 p-5 shadow-sm ring-1 ring-bark backdrop-blur">
+          <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark">
             <p className="text-sm font-black uppercase tracking-wide text-orange-600">
               Le carnet intelligent
             </p>
@@ -218,7 +218,7 @@ export default function ToolsPage() {
                 {tool.points.map((point) => (
                   <div
                     key={point}
-                    className="flex items-center gap-3 rounded-2xl bg-white/75 px-4 py-3 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-white/80"
+                    className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-white/80"
                   >
                     <span className={tool.accentText}>✓</span>
                     <span>{point}</span>

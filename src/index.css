@@ -64,6 +64,10 @@
   --color-electrique-deep: #2a40c2;
   --color-lilas-soft: #ece5ff;
   --color-lilas-deep: #5b3fc4;
+  /* Erreurs : framboise, distincte du Tomate de la marque. */
+  --color-danger: #e5364f;
+  --color-danger-soft: #ffe0e4;
+  --color-danger-deep: #a8162e;
 
   /* Polices : Fredoka (titres) + Nunito (texte et chiffres) */
   --font-sans:
@@ -353,11 +357,11 @@ html[data-cursor='kitchen'] button,
 html[data-cursor='kitchen'] select,
 html[data-cursor='kitchen'] summary,
 html[data-cursor='kitchen'] [role='button'] {
-  cursor: url('/cursor-gant-cuisine.cur'), pointer !important;
+  cursor: url('/cursor-gant-cuisine.png') 6 6, pointer !important;
 }
 
 html[data-cursor='kitchen'] * {
-  cursor: url('/cursor-gant-cuisine.cur'), auto;
+  cursor: url('/cursor-gant-cuisine.png') 6 6, auto;
 }
 
 html[data-cursor='kitchen'] input,

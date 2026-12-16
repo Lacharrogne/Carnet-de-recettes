@@ -219,7 +219,7 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-bark/80 bg-cream-50/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl print:hidden">
+    <header className="sticky top-0 z-50 border-b border-bark/80 bg-cream-50 pt-[env(safe-area-inset-top)] print:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-5">
         <Link
           to="/"
@@ -245,7 +245,7 @@ export default function Header() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-2 rounded-full bg-white/70 px-2 py-2 shadow-sm ring-1 ring-bark lg:flex">
+        <nav className="hidden items-center gap-2 rounded-full bg-white px-2 py-2 shadow-sm ring-1 ring-bark lg:flex">
           <NavLink to="/" onClick={closeDropdowns} className={navLinkClass}>
             Accueil
           </NavLink>
@@ -584,7 +584,7 @@ export default function Header() {
               crème au lieu d'être coupé net sous l'en-tête. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none sticky top-0 z-10 -mx-4 -mt-5 h-6 bg-gradient-to-b from-cream-50 to-transparent"
+            className="pointer-events-none sticky top-0 z-10 -mx-4 -mt-5 h-6 bg-cream-50"
           />
           <nav className="mx-auto grid grid-cols-1 max-w-7xl gap-3 pb-4">
             <NavLink

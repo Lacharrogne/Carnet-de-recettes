@@ -112,7 +112,7 @@ export function EmojiPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-labelledby={labelId}
-        className="flex w-full items-center justify-center rounded-2xl bg-linen px-4 py-3.5 text-2xl outline-none ring-1 ring-bark transition hover:bg-card focus:bg-card focus:ring-2 focus:ring-terracotta/40 sm:py-3"
+        className="flex w-full items-center justify-center rounded-2xl bg-linen px-4 py-3.5 text-2xl outline-none ring-1 ring-bark transition hover:bg-card focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md sm:py-3"
       >
         {value ? (
           <span>{value}</span>
@@ -137,7 +137,7 @@ export function EmojiPicker({
             placeholder="Rechercher (poulet, dessert, légume...)"
             aria-label="Rechercher un emoji"
             autoFocus
-            className="mb-3 w-full rounded-xl bg-linen px-3 py-2.5 text-sm text-cacao outline-none ring-1 ring-bark transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-terracotta/40"
+            className="mb-3 w-full rounded-xl bg-white px-3 py-2.5 text-sm text-cacao outline-none ring-2 ring-bark transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
           />
 
           <div className="max-h-60 overflow-y-auto pr-1">
@@ -163,7 +163,7 @@ export function EmojiPicker({
                           onClick={() => handleSelect(emoji)}
                           aria-label={`Choisir ${emoji}`}
                           aria-pressed={selected}
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl text-xl transition hover:bg-terracotta-soft focus:bg-terracotta-soft focus:outline-none focus:ring-2 focus:ring-terracotta/40 ${
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl text-xl transition hover:bg-terracotta-soft focus:bg-terracotta-soft focus:outline-none focus:ring-2 focus:ring-bark focus:shadow-md ${
                             selected ? 'bg-terracotta-soft ring-2 ring-terracotta/50' : ''
                           }`}
                         >

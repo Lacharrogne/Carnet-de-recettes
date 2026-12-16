@@ -113,7 +113,7 @@ export default function RecipeNutritionCard({ recipe }: { recipe: Recipe }) {
         {macros.map((macro) => (
           <div
             key={macro.label}
-            className="rounded-[1rem] bg-cream-50 px-3 py-2.5 text-center ring-1 ring-bark/60"
+            className="rounded-[1rem] bg-cream-50 px-3 py-2.5 text-center ring-1 ring-bark"
           >
             <p className="text-base font-black text-stone-900">{macro.value}</p>
             <p className="mt-0.5 text-xs font-semibold text-stone-500">

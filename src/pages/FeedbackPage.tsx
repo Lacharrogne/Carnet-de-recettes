@@ -190,7 +190,7 @@ export default function FeedbackPage() {
               rows={6}
               maxLength={FEEDBACK_MESSAGE_MAX}
               placeholder={currentKind.placeholder}
-              className="w-full rounded-2xl bg-linen px-5 py-4 font-semibold text-cacao ring-1 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-terracotta/40 mt-2 resize-y"
+              className="w-full rounded-2xl bg-white px-5 py-4 font-semibold text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md mt-2 resize-y"
             />
             <span className="text-sm font-semibold text-stone-500 mt-1 block text-right">
               {message.length} / {FEEDBACK_MESSAGE_MAX}
@@ -218,13 +218,13 @@ export default function FeedbackPage() {
                 autoComplete="email"
                 aria-label="Adresse e-mail pour la réponse"
                 placeholder="prenom@exemple.fr"
-                className="w-full rounded-2xl bg-linen px-5 py-4 font-semibold text-cacao ring-1 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-terracotta/40 mt-3"
+                className="w-full rounded-2xl bg-white px-5 py-4 font-semibold text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md mt-3"
               />
             )}
           </div>
 
           {error && (
-            <p role="alert" className="rounded-2xl bg-[#f7e3de] px-4 py-3 text-sm font-semibold text-[#b23b2e]">
+            <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm font-semibold text-danger-deep">
               {error}
             </p>
           )}
