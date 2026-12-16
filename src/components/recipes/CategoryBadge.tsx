@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 type CategoryBadgeProps = {
-  /** Chemin du badge illustré (ex. `/categories/healthy.png`). */
+  /** Chemin du badge illustré (ex. `/categories/boissons.svg`). */
   image?: string | null
   /** Emoji de repli si l'image est absente ou ne charge pas. */
   emoji: string

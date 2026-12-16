@@ -12,6 +12,22 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Nouvelles illustrations des catégories de recettes
+
+- **Ce qui change** : les six badges des « grandes familles » (Apéritifs,
+  Plats, Desserts, Petit-déjeuner, Boissons, Vegan) sont redessinés dans
+  l'identité « Pop autocollant » : Chloé en toque, sur la couleur de la
+  catégorie, tient le plat qui la représente (salade, pâtes, cupcake,
+  pancakes, citronnade, carotte). Les cartes des familles prennent la même
+  couleur en aplat, et les derniers dégradés des styles de catégorie
+  disparaissent.
+- **Pourquoi** : les anciennes illustrations (style manga, PNG de 500 Ko)
+  détonnaient avec la nouvelle identité.
+- **À savoir** : les badges sont désormais des SVG d'environ 4 Ko
+  (`public/categories/*.svg`, déclarés dans `src/data/recipeOptions.ts`).
+  Nouveaux jetons `bonbon`, `electrique`, `lilas` (variantes `-soft` et
+  `-deep`) et `honey-deep` dans `src/index.css`.
+
 ### Nouvelle identité « Pop autocollant » et nouvelle Chloé
 
 - **Ce qui change** : le carnet change de look. Fond crème, texte et contours

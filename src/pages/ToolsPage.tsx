@@ -179,7 +179,7 @@ export default function ToolsPage() {
           <Link
             key={tool.to}
             to={tool.to}
-            className={`group relative overflow-hidden rounded-[2.5rem] ${tool.cardBg} p-6 shadow-sm ring-1 ring-bark transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(28,25,23,0.1)]`}
+            className={`group relative overflow-hidden rounded-[2.5rem] ${tool.cardBg} p-6 shadow-sm ring-1 ring-bark transition duration-300 hover:-translate-y-1 hover:shadow-card`}
           >
             <div
               className={`pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full ${tool.glow} blur-3xl`}

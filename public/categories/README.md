@@ -1,20 +1,16 @@
 # Badges illustrés des catégories
 
-Déposez ici les 6 badges de catégorie (personnage « Chloé »), au format PNG,
-avec EXACTEMENT ces noms de fichier :
+Six badges vectoriels (SVG) dans l'identité « Pop autocollant » : Chloé en
+toque, sur la couleur de la catégorie, tient le plat qui la représente.
 
-| Catégorie                | Fichier attendu                 |
-| ------------------------ | ------------------------------- |
-| Apéritifs & entrées      | `aperitifs-entrees.png`         |
-| Plats & accompagnements  | `plats-accompagnements.png`     |
-| Desserts & goûters       | `desserts-gouters.png`          |
-| Petit-déjeuner & brunch  | `petit-dejeuner-brunch.png`     |
-| Boissons                 | `boissons.png`                  |
-| Vegan & Végétarien       | `vegan-vegetarien.png`          |
+| Catégorie                | Fichier                         | Couleur    |
+| ------------------------ | ------------------------------- | ---------- |
+| Apéritifs & entrées      | `aperitifs-entrees.svg`         | Pomme      |
+| Plats & accompagnements  | `plats-accompagnements.svg`     | Tomate     |
+| Desserts & goûters       | `desserts-gouters.svg`          | Bonbon     |
+| Petit-déjeuner & brunch  | `petit-dejeuner-brunch.svg`     | Soleil     |
+| Boissons                 | `boissons.svg`                  | Électrique |
+| Vegan & Végétarien       | `vegan-vegetarien.svg`          | Lilas      |
 
-Ces images sont affichées sur la page d'accueil et la page des recettes
-(cartes « grandes familles »). Si un fichier est absent, l'application retombe
-automatiquement sur l'emoji de la catégorie — rien ne casse.
-
-Conseil : des images carrées (fond transparent) autour de 400–600 px de côté
-suffisent largement.
+Les chemins sont déclarés dans `src/data/recipeOptions.ts`. Si un fichier est
+absent, l'application retombe automatiquement sur l'emoji de la catégorie.
