@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Chloé fête vos paliers en cuisine
+
+- **Ce qui change** : après « J'ai cuisiné », Chloé surgit en bas de l'écran pour fêter le premier plat, les paliers de plats cuisinés (5, 10, 25, 50, 100, 200) et de recettes différentes (10, 25, 50, 100).
+- **Pourquoi** : fêter les vraies réussites pour donner envie de revenir cuisiner.
+- **À savoir** : logique pure et testée dans `src/lib/cookingMilestones.ts`, basée sur l'historique local de cuisine ; affichage via `celebrate()` et `CelebrationHost`. Rien ne s'affiche si « Animations ludiques » est coupé.
+
 ### Animations ludiques : Chloé vivante et explosions d'emoji
 
 - **Ce qui change** : Chloé sautille et laisse échapper des cœurs quand on la

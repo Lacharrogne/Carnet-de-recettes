@@ -1,6 +1,7 @@
 import './lib/installPrompt'
 import './lib/errorReporting'
 import { installPlayful } from './lib/playful'
+import CelebrationHost from './components/playful/CelebrationHost'
 import './lib/cloudSync'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
@@ -43,6 +44,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                 <DialogProvider>
                   <Analytics />
                   <App />
+                  <CelebrationHost />
                 </DialogProvider>
               </ToastProvider>
             </FavoritesProvider>

@@ -20,6 +20,7 @@ import { getStepIngredientIndexes } from '../lib/stepIngredients'
 import {
   useCookingHistory,
   getCookingEntry,
+  getCookingHistory,
   formatCookedDate,
 } from '../lib/cookingHistory'
 import { findLinkedRecipe } from '../lib/recipeLinks'
@@ -50,6 +51,8 @@ import { getRecipeNote, saveRecipeNote } from '../services/recipeNotes'
 import AddToCollectionMenu from '../components/recipes/AddToCollectionMenu'
 import RecipeNutritionCard from '../components/recipes/RecipeNutritionCard'
 import type { Recipe } from '../types/recipe'
+import { pickCookingCelebration } from '../lib/cookingMilestones'
+import { celebrate } from '../lib/playful'
 
 /** Horodatage de fin d'un minuteur lancé maintenant (appelé depuis un clic). */
 function deadlineIn(seconds: number) {
@@ -148,8 +151,12 @@ export default function RecipeDetailsPage() {
 
   function handleMarkCooked() {
     if (!recipe) return
+    const before = getCookingHistory()
     recordCooked(recipe.id)
     showSuccessMessage('Bravo ! Recette marquée comme cuisinée 🎉')
+    // Un palier franchi (premier plat, 10 recettes différentes…) : Chloé le fête.
+    const achievement = pickCookingCelebration(before, getCookingHistory())
+    if (achievement) celebrate(achievement)
   }
 
   function handleUndoCooked() {
