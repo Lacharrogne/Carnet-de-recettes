@@ -45,7 +45,7 @@ export default function AddRecipePage() {
     setImportedImageUrl(recipe.imageUrl)
     setImportKey((key) => key + 1)
     setImportNotice(
-      'Recette importée ✨ Vérifie la catégorie, la difficulté et les détails, puis enregistre.',
+      'Recette importée ✨ Vérifiez la catégorie, la difficulté et les détails, puis enregistrez.',
     )
     // On amène l'utilisateur au formulaire prérempli.
     requestAnimationFrame(() => {
