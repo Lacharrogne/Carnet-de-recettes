@@ -46,7 +46,7 @@ export default function BottomNav() {
   ]
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-bark bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden print:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-bark bg-card pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
       <div className="mx-auto flex max-w-md items-end justify-around px-2">
         {leftTabs.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>

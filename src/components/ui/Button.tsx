@@ -20,7 +20,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
   soft: 'bg-honey text-espresso shadow-sm hover:-translate-y-0.5 hover:shadow-md',
   ghost: 'text-hazel hover:bg-linen',
   danger:
-    'bg-[#ffe1d8] text-[#8e2713] shadow-sm hover:-translate-y-0.5 hover:shadow-md',
+    'bg-danger-soft text-danger-deep shadow-sm hover:-translate-y-0.5 hover:shadow-md',
 }
 
 const SIZE_CLASS: Record<ButtonSize, string> = {

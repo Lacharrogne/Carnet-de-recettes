@@ -116,8 +116,8 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
     active?.kind === 'confirm' && active.options.tone === 'danger'
 
   const confirmClass = isDanger
-    ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/25 hover:bg-rose-500'
-    : 'bg-terracotta text-espresso shadow-lg shadow-terracotta/25 hover:bg-orange-400'
+    ? 'bg-rose-600 text-white shadow-lg hover:bg-rose-500'
+    : 'bg-terracotta text-espresso shadow-lg hover:bg-orange-400'
 
   return (
     <DialogContext.Provider value={api}>
@@ -133,7 +133,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
             type="button"
             aria-label="Fermer"
             onClick={cancel}
-            className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-stone-900/40"
           />
 
           <div className="relative w-full max-w-md rounded-[1.75rem] border border-bark bg-cream-50 p-6 text-left shadow-2xl">
@@ -160,7 +160,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
                     validate()
                   }
                 }}
-                className="mt-4 w-full rounded-2xl border border-bark bg-white px-4 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-terracotta/60 focus:ring-2 focus:ring-terracotta/20"
+                className="mt-4 w-full rounded-2xl border-2 border-bark bg-white px-4 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-terracotta/60 focus:ring-2 focus:ring-bark focus:shadow-md"
               />
             )}
 
@@ -180,7 +180,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
                 onClick={validate}
                 className={`rounded-full px-5 py-2.5 text-sm font-black transition hover:-translate-y-0.5 ${
                   active.kind === 'alert'
-                    ? 'bg-terracotta text-espresso shadow-lg shadow-terracotta/25 hover:bg-orange-400'
+                    ? 'bg-terracotta text-espresso shadow-lg hover:bg-orange-400'
                     : confirmClass
                 }`}
               >

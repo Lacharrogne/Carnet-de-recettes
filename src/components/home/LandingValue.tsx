@@ -89,7 +89,7 @@ export default function LandingValue() {
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Bénéfices */}
-      <div className="rounded-[2rem] bg-card/95 p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
         <SectionHeader
           className="mb-7 sm:mb-9"
           eyebrowClassName="text-terracotta-deep"
@@ -125,7 +125,7 @@ export default function LandingValue() {
       </div>
 
       {/* Comment ça marche */}
-      <div className="rounded-[2rem] bg-card/95 p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
         <SectionHeader
           className="mb-7 sm:mb-9"
           eyebrowClassName="text-sage-deep"

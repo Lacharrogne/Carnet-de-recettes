@@ -111,12 +111,12 @@ export default function InstallPrompt() {
 
   return (
     <div className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md lg:inset-x-auto lg:bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:left-1/2 lg:w-[26rem] lg:-translate-x-1/2">
-      <div className="rounded-2xl border border-terracotta/15 bg-white/95 p-4 shadow-2xl shadow-terracotta/15 backdrop-blur">
+      <div className="rounded-2xl bg-white p-4 shadow-2xl">
         <div className="flex items-start gap-3">
           <img
-            src="/icon-192.png"
+            src="/favicon.svg"
             alt=""
-            className="h-11 w-11 shrink-0 rounded-xl shadow-sm"
+            className="h-11 w-11 shrink-0"
           />
           <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-black text-cacao">
@@ -147,7 +147,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={install}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-2.5 text-sm font-black text-espresso shadow-lg shadow-terracotta/25 transition hover:-translate-y-0.5 hover:bg-orange-400"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-2.5 text-sm font-black text-espresso shadow-lg transition hover:-translate-y-0.5 hover:bg-orange-400"
           >
             <Download className="h-4 w-4" />
             {isIos() ? 'Comment installer' : "Installer l'application"}

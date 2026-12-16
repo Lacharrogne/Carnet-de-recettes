@@ -312,7 +312,7 @@ export default function ProfilePage() {
                 Photo de profil
               </label>
 
-              <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-5xl font-black text-white ring-4 ring-bark/60">
+              <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-5xl font-black text-white ring-4 ring-bark">
                 {displayedAvatarUrl ? (
                   <img
                     src={displayedAvatarUrl}
@@ -330,7 +330,7 @@ export default function ProfilePage() {
                 onChange={(event) =>
                   setAvatarFile(event.target.files?.[0] ?? null)
                 }
-                className="mt-5 w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao text-sm outline-none transition focus:bg-card focus:ring-2 focus:ring-terracotta/40"
+                className="mt-5 w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao text-sm outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
               />
 
               <p className="mt-2 text-sm text-stone-500">
@@ -348,7 +348,7 @@ export default function ProfilePage() {
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   placeholder="Exemple : Chloé, Maxime, Studio C&M..."
-                  className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-terracotta/40"
+                  className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
                 />
               </div>
 
@@ -362,7 +362,7 @@ export default function ProfilePage() {
                   onChange={(event) => setBio(event.target.value)}
                   rows={5}
                   placeholder="Une petite description de votre profil..."
-                  className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-terracotta/40"
+                  className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
                 />
               </div>
             </div>
@@ -451,7 +451,7 @@ export default function ProfilePage() {
 
         <Link
           to="/my-recipes"
-          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-[#fffaf5] hover:shadow-md"
+          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
         >
           <p className="text-3xl">📖</p>
 
@@ -466,7 +466,7 @@ export default function ProfilePage() {
 
         <Link
           to="/favorites"
-          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-[#fffaf5] hover:shadow-md"
+          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
         >
           <p className="text-3xl">♥</p>
 
@@ -479,7 +479,7 @@ export default function ProfilePage() {
 
         <Link
           to="/shopping-list"
-          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-[#fffaf5] hover:shadow-md"
+          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
         >
           <p className="text-3xl">🛒</p>
 
@@ -531,7 +531,7 @@ export default function ProfilePage() {
               <Link
                 key={recipe.id}
                 to={`/recipes/${recipe.id}`}
-                className="overflow-hidden rounded-[2rem] bg-[#fffaf5] transition hover:-translate-y-1 hover:shadow-md"
+                className="overflow-hidden rounded-[2rem] bg-white transition hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="flex h-36 items-center justify-center bg-orange-50">
                   {recipe.imageUrl ? (

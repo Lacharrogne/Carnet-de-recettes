@@ -3,7 +3,7 @@ import { Skeleton } from './Skeleton'
 export default function PageSkeleton() {
   return (
     <div className="space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-50/95 p-5 shadow-sm ring-1 ring-orange-100 sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="overflow-hidden rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-orange-100 sm:rounded-[2.5rem] sm:p-8 md:p-10">
         <Skeleton className="mb-4 h-5 w-24" />
         <Skeleton className="mb-4 h-10 w-2/3 sm:h-14" />
         <Skeleton className="h-5 w-full max-w-lg" />

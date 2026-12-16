@@ -58,7 +58,7 @@ type RecipeFormProps = {
 }
 
 const inputClass =
-  'w-full rounded-2xl bg-linen px-4 py-3.5 text-base text-cacao outline-none ring-1 ring-bark transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-terracotta/40 sm:px-4 sm:py-3'
+  'w-full rounded-2xl bg-white px-4 py-3.5 text-base text-cacao outline-none ring-2 ring-bark transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md sm:px-4 sm:py-3'
 
 const labelClass = 'mb-2 block text-sm font-semibold text-hazel sm:text-base'
 
@@ -66,7 +66,7 @@ const sectionClass =
   'rounded-[1.75rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2rem] md:p-6'
 
 const smallButtonClass =
-  'inline-flex items-center justify-center rounded-full bg-terracotta-soft px-4 py-2 text-sm font-bold text-terracotta-deep transition hover:bg-[#eecbb4]'
+  'inline-flex items-center justify-center rounded-full bg-terracotta-soft px-4 py-2 text-sm font-bold text-terracotta-deep transition hover:bg-terracotta hover:text-espresso'
 
 export default function RecipeForm({
   initialValues,
@@ -798,7 +798,7 @@ export default function RecipeForm({
           {RECIPE_TAG_GROUPS.map((group) => (
             <div
               key={group.title}
-              className="rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark/50"
+              className="rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark"
             >
               <p className="mb-3 font-black text-espresso">{group.title}</p>
 
@@ -846,7 +846,7 @@ export default function RecipeForm({
           {ingredients.map((ingredient, index) => (
             <div
               key={index}
-              className="flex flex-col gap-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark/50 sm:flex-row sm:items-center"
+              className="flex flex-col gap-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark sm:flex-row sm:items-center"
             >
               <input
                 ref={(element) => {
@@ -865,7 +865,7 @@ export default function RecipeForm({
                 type="button"
                 onClick={() => removeIngredient(index)}
                 disabled={ingredients.length === 1}
-                className="w-full rounded-2xl border border-[#e9c4bc] bg-card px-4 py-3 font-bold text-hazel transition hover:bg-[#f7e3de] hover:text-[#b23b2e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                className="w-full rounded-2xl border border-danger bg-card px-4 py-3 font-bold text-hazel transition hover:bg-danger-soft hover:text-danger-deep disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
               >
                 Supprimer
               </button>
@@ -902,7 +902,7 @@ export default function RecipeForm({
           {steps.map((step, index) => (
             <div
               key={index}
-              className="flex flex-col gap-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark/50 sm:flex-row"
+              className="flex flex-col gap-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark sm:flex-row"
             >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-terracotta font-black text-espresso">
                 {index + 1}
@@ -924,7 +924,7 @@ export default function RecipeForm({
                 type="button"
                 onClick={() => removeStep(index)}
                 disabled={steps.length === 1}
-                className="h-fit w-full rounded-2xl border border-[#e9c4bc] bg-card px-4 py-3 font-bold text-hazel transition hover:bg-[#f7e3de] hover:text-[#b23b2e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                className="h-fit w-full rounded-2xl border border-danger bg-card px-4 py-3 font-bold text-hazel transition hover:bg-danger-soft hover:text-danger-deep disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
               >
                 Supprimer
               </button>
@@ -968,7 +968,7 @@ export default function RecipeForm({
                     type="button"
                     onClick={() => removeRelatedRecipe(recipe.id)}
                     aria-label={`Retirer le lien vers ${recipe.title}`}
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-card/70 text-xs font-black text-hazel transition hover:bg-card hover:text-[#b23b2e]"
+                    className="flex h-5 w-5 items-center justify-center rounded-full bg-card text-xs font-black text-hazel transition hover:bg-card hover:text-danger-deep"
                   >
                     ×
                   </button>
@@ -1012,7 +1012,7 @@ export default function RecipeForm({
         </div>
       )}
 
-      <div className="z-20 space-y-2 rounded-[1.75rem] bg-cream-50/90 p-2 shadow-lift ring-1 ring-bark backdrop-blur print:static">
+      <div className="z-20 space-y-2 rounded-[1.75rem] bg-cream-50 p-2 shadow-lift ring-1 ring-bark print:static">
         {draftError && <Alert tone="error">{draftError}</Alert>}
 
         <button

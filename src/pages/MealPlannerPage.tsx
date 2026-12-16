@@ -935,7 +935,7 @@ export default function MealPlannerPage() {
               </div>
 
               {!user && (
-                <div className="mt-6 rounded-[1.5rem] bg-white/80 p-4 text-sm font-bold leading-6 text-stone-600 ring-1 ring-bark">
+                <div className="mt-6 rounded-[1.5rem] bg-white p-4 text-sm font-bold leading-6 text-stone-600 ring-1 ring-bark">
                   💡 Votre planning est enregistré sur cet appareil. Connectez-vous
                   pour synchroniser automatiquement la liste de courses.
                 </div>

@@ -354,8 +354,8 @@ export default function ShoppingListPage() {
 
             .print-shopping-list {
               display: block !important;
-              color: #1c1917 !important;
-              font-family: Arial, sans-serif !important;
+              color: #22183a !important;
+              font-family: Nunito, Arial, sans-serif !important;
             }
 
             .print-shopping-list * {
@@ -477,7 +477,7 @@ export default function ShoppingListPage() {
                   setSuccessMessage('')
                 }}
                 aria-label="Ajouter un article à la liste" placeholder="Exemple : 6 œufs, 500 g pâtes, lait..."
-                className="w-full rounded-2xl bg-linen px-5 py-4 font-semibold text-cacao ring-1 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-terracotta/40"
+                className="w-full rounded-2xl bg-white px-5 py-4 font-semibold text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
               />
 
               <Button type="submit" size="lg" disabled={adding}>
@@ -580,7 +580,7 @@ export default function ShoppingListPage() {
                         {section.lines.map((line) => (
                           <div
                             key={line.key}
-                            className="flex items-center gap-3 rounded-[1.25rem] bg-white px-4 py-3 shadow-sm ring-1 ring-bark/60"
+                            className="flex items-center gap-3 rounded-[1.25rem] bg-white px-4 py-3 shadow-sm ring-1 ring-bark"
                           >
                             <button
                               type="button"
@@ -732,7 +732,7 @@ export default function ShoppingListPage() {
             <p
               style={{
                 margin: 0,
-                color: '#ea580c',
+                color: '#c2381b',
                 fontSize: 11,
                 fontWeight: 900,
                 letterSpacing: 2,
@@ -753,7 +753,7 @@ export default function ShoppingListPage() {
               Liste de courses
             </h1>
 
-            <p style={{ margin: '6px 0 0', color: '#57534e', fontSize: 12 }}>
+            <p style={{ margin: '6px 0 0', color: '#6e6482', fontSize: 12 }}>
               Imprimée le {getCurrentDateLabel()}
             </p>
           </div>
@@ -766,12 +766,12 @@ export default function ShoppingListPage() {
             gap: 10,
             marginTop: 22,
             paddingTop: 16,
-            borderTop: '1px solid #fed7aa',
+            borderTop: '1px solid #22183a',
           }}
         >
           <div
             style={{
-              border: '1px solid #fed7aa',
+              border: '1px solid #22183a',
               borderRadius: 14,
               padding: 12,
             }}
@@ -779,7 +779,7 @@ export default function ShoppingListPage() {
             <p
               style={{
                 margin: 0,
-                color: '#ea580c',
+                color: '#c2381b',
                 fontSize: 24,
                 fontWeight: 900,
               }}
@@ -794,7 +794,7 @@ export default function ShoppingListPage() {
 
           <div
             style={{
-              border: '1px solid #fed7aa',
+              border: '1px solid #22183a',
               borderRadius: 14,
               padding: 12,
             }}
@@ -802,7 +802,7 @@ export default function ShoppingListPage() {
             <p
               style={{
                 margin: 0,
-                color: '#166534',
+                color: '#1e7a50',
                 fontSize: 24,
                 fontWeight: 900,
               }}
@@ -817,7 +817,7 @@ export default function ShoppingListPage() {
 
           <div
             style={{
-              border: '1px solid #fed7aa',
+              border: '1px solid #22183a',
               borderRadius: 14,
               padding: 12,
             }}
@@ -825,7 +825,7 @@ export default function ShoppingListPage() {
             <p
               style={{
                 margin: 0,
-                color: '#1c1917',
+                color: '#22183a',
                 fontSize: 24,
                 fontWeight: 900,
               }}
@@ -843,7 +843,7 @@ export default function ShoppingListPage() {
           <p
             style={{
               margin: 0,
-              color: '#ea580c',
+              color: '#c2381b',
               fontSize: 11,
               fontWeight: 900,
               letterSpacing: 1.5,
@@ -866,10 +866,10 @@ export default function ShoppingListPage() {
           {activeSections.length === 0 ? (
             <div
               style={{
-                border: '1px solid #bbf7d0',
+                border: '1px solid #22183a',
                 borderRadius: 14,
                 padding: 16,
-                color: '#166534',
+                color: '#1e7a50',
                 fontWeight: 800,
               }}
             >
@@ -888,7 +888,7 @@ export default function ShoppingListPage() {
                   key={section.category}
                   className="print-no-break"
                   style={{
-                    border: '1px solid #fed7aa',
+                    border: '1px solid #22183a',
                     borderRadius: 16,
                     padding: 14,
                   }}
@@ -896,7 +896,7 @@ export default function ShoppingListPage() {
                   <p
                     style={{
                       margin: 0,
-                      color: '#ea580c',
+                      color: '#c2381b',
                       fontSize: 12,
                       fontWeight: 900,
                     }}
@@ -908,7 +908,7 @@ export default function ShoppingListPage() {
                     style={{
                       margin: '10px 0 0',
                       paddingLeft: 18,
-                      color: '#1c1917',
+                      color: '#22183a',
                       fontSize: 14,
                       lineHeight: 1.8,
                       fontWeight: 700,
@@ -929,7 +929,7 @@ export default function ShoppingListPage() {
             <p
               style={{
                 margin: 0,
-                color: '#166534',
+                color: '#1e7a50',
                 fontSize: 11,
                 fontWeight: 900,
                 letterSpacing: 1.5,
@@ -961,7 +961,7 @@ export default function ShoppingListPage() {
                   key={section.category}
                   className="print-no-break"
                   style={{
-                    border: '1px solid #bbf7d0',
+                    border: '1px solid #22183a',
                     borderRadius: 14,
                     padding: 12,
                   }}
@@ -969,7 +969,7 @@ export default function ShoppingListPage() {
                   <p
                     style={{
                       margin: 0,
-                      color: '#166534',
+                      color: '#1e7a50',
                       fontSize: 12,
                       fontWeight: 900,
                     }}
@@ -981,7 +981,7 @@ export default function ShoppingListPage() {
                     style={{
                       margin: '10px 0 0',
                       paddingLeft: 18,
-                      color: '#57534e',
+                      color: '#6e6482',
                       fontSize: 13,
                       lineHeight: 1.7,
                       fontWeight: 700,

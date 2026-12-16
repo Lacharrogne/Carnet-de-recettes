@@ -76,8 +76,8 @@ export default function RecipeVisibilitySelector({
             onClick={() => selectMode(option.id)}
             className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${
               active
-                ? 'border-orange-300 bg-orange-50 text-orange-800 ring-2 ring-orange-200'
-                : 'border-bark bg-[#fffaf5] text-stone-700 hover:border-bark hover:bg-orange-50'
+                ? 'border-bark bg-terracotta text-espresso shadow-sm'
+                : 'border-bark bg-white text-stone-700 hover:border-bark hover:bg-orange-50'
             }`}
           >
             <span aria-hidden="true">{option.emoji}</span>
@@ -144,7 +144,7 @@ export default function RecipeVisibilitySelector({
   }
 
   return (
-    <div className="rounded-[1.5rem] ring-1 ring-bark bg-[#fffaf5]/70 p-4">
+    <div className="rounded-[1.5rem] ring-1 ring-bark bg-white p-4">
       <p className="mb-2 text-xs font-black uppercase tracking-wide text-orange-700">
         Recettes affichées
       </p>

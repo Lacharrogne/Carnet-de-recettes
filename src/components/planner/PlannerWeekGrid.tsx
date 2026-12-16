@@ -136,7 +136,7 @@ export default function PlannerWeekGrid({
                       <button
                         type="button"
                         onClick={() => onPick(day.key, meal.key)}
-                        className="flex min-h-24 flex-1 flex-col items-center justify-center gap-2 rounded-[1.1rem] border border-dashed border-bark bg-white/70 px-2 py-4 text-center transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-sm"
+                        className="flex min-h-24 flex-1 flex-col items-center justify-center gap-2 rounded-[1.1rem] border border-dashed border-bark bg-white px-2 py-4 text-center transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-sm"
                       >
                         <span className="text-2xl text-hazel">+</span>
                         <span className="text-xs font-bold text-stone-500">

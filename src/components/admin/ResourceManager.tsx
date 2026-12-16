@@ -550,7 +550,7 @@ function RowEditor({
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-4">
       <div className="my-8 w-full max-w-2xl rounded-[2rem] bg-white p-6 shadow-xl ring-1 ring-bark">
         <div className="flex items-start justify-between gap-4">
           <h3 className="text-xl font-black text-stone-950">
@@ -575,7 +575,7 @@ function RowEditor({
               </label>
 
               {field.type === 'readonly' ? (
-                <p className="break-all rounded-2xl bg-cream-50 px-4 py-3 text-sm font-semibold text-stone-500 ring-1 ring-bark/60">
+                <p className="break-all rounded-2xl bg-cream-50 px-4 py-3 text-sm font-semibold text-stone-500 ring-1 ring-bark">
                   {readonlyDisplay(field)}
                 </p>
               ) : field.type === 'boolean' ? (

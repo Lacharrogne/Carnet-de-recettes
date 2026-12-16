@@ -121,10 +121,10 @@ export default function RecipeCard({
         type="button"
         onClick={handleFavoriteClick}
         disabled={loadingFavorite}
-        className={`absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full text-xl shadow-soft backdrop-blur transition sm:right-4 sm:top-4 ${
+        className={`absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full text-xl shadow-soft transition sm:right-4 sm:top-4 ${
           displayedFavorite
-            ? 'bg-[#d8617a] text-white hover:bg-[#c4506a]'
-            : 'bg-card/90 text-hazel hover:bg-card hover:text-[#d8617a]'
+            ? 'bg-bonbon text-espresso hover:bg-bonbon-deep hover:text-white'
+            : 'bg-card text-hazel hover:bg-card hover:text-bonbon-deep'
         } disabled:cursor-not-allowed disabled:opacity-60`}
         aria-label={
           displayedFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'
@@ -153,7 +153,7 @@ export default function RecipeCard({
                 className={`absolute h-28 w-28 rounded-full blur-2xl sm:h-32 sm:w-32 ${visualStyle.blob}`}
               />
 
-              <div className="relative flex h-20 w-20 items-center justify-center rounded-[1.5rem] bg-card/70 text-5xl shadow-soft ring-1 ring-white/70 backdrop-blur-sm transition duration-300 group-hover:scale-105 sm:h-28 sm:w-28 sm:rounded-[2rem] sm:text-7xl">
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-[1.5rem] bg-card text-5xl shadow-md transition duration-300 group-hover:scale-105 sm:h-28 sm:w-28 sm:rounded-[2rem] sm:text-7xl">
                 {recipe.image || '🍽️'}
               </div>
 
@@ -161,7 +161,7 @@ export default function RecipeCard({
                 {visualStyle.decorations.map((decoration) => (
                   <span
                     key={decoration}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-card/70 text-base shadow-soft ring-1 ring-white/60 backdrop-blur sm:h-10 sm:w-10 sm:rounded-2xl sm:text-lg"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-card text-base shadow-soft sm:h-10 sm:w-10 sm:rounded-2xl sm:text-lg"
                   >
                     {decoration}
                   </span>
@@ -170,25 +170,25 @@ export default function RecipeCard({
             </div>
           )}
 
-          <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-1.5 bg-gradient-to-t from-espresso/55 to-transparent px-3 pb-3 pt-12 sm:gap-2 sm:px-4 sm:pb-4">
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-1.5 px-3 pb-3 pt-12 sm:gap-2 sm:px-4 sm:pb-4">
             <span
               className={`max-w-[180px] truncate rounded-full ${visualStyle.badgeBg} px-3 py-1 text-xs font-bold ${visualStyle.badgeText} shadow-soft sm:max-w-none`}
             >
               {recipe.category}
             </span>
 
-            <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-cacao shadow-soft">
+            <span className="rounded-full bg-card px-3 py-1 text-xs font-bold text-cacao shadow-soft">
               {recipe.difficulty}
             </span>
 
             {reviewsCount > 0 && (
-              <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-honey shadow-soft">
+              <span className="rounded-full bg-card px-3 py-1 text-xs font-bold text-honey-deep shadow-soft">
                 ★ {averageRating}/5
               </span>
             )}
 
             {!blurNutrition && nutrition.recognized > 0 && (
-              <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-orange-700 shadow-soft">
+              <span className="rounded-full bg-card px-3 py-1 text-xs font-bold text-orange-700 shadow-soft">
                 ≈{nutrition.perServing.kcal} kcal
               </span>
             )}
@@ -202,7 +202,7 @@ export default function RecipeCard({
                 <img
                   src={author.avatar_url}
                   alt=""
-                  className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-bark/60"
+                  className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-bark"
                 />
               ) : (
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta/15 text-[0.6rem] font-black text-terracotta-deep">
@@ -241,7 +241,7 @@ export default function RecipeCard({
           </p>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3">
-            <div className="rounded-[1.15rem] bg-card/70 px-3 py-3 ring-1 ring-bark/50 backdrop-blur sm:rounded-[1.25rem] sm:px-4">
+            <div className="rounded-[1.15rem] bg-card px-3 py-3 ring-1 ring-bark sm:rounded-[1.25rem] sm:px-4">
               <p className="text-xs font-medium text-hazel">Temps total</p>
 
               <p className="mt-1 text-sm font-bold text-espresso sm:text-base">
@@ -249,7 +249,7 @@ export default function RecipeCard({
               </p>
             </div>
 
-            <div className="rounded-[1.15rem] bg-card/70 px-3 py-3 ring-1 ring-bark/50 backdrop-blur sm:rounded-[1.25rem] sm:px-4">
+            <div className="rounded-[1.15rem] bg-card px-3 py-3 ring-1 ring-bark sm:rounded-[1.25rem] sm:px-4">
               <p className="text-xs font-medium text-hazel">Portions</p>
 
               <p className="mt-1 text-sm font-bold text-espresso sm:text-base">
@@ -263,14 +263,14 @@ export default function RecipeCard({
               {visibleTags.map((tag) => (
                 <span
                   key={tag}
-                  className="max-w-full truncate rounded-full bg-card/70 px-3 py-1 text-xs font-semibold text-cacao ring-1 ring-bark/50"
+                  className="max-w-full truncate rounded-full bg-card px-3 py-1 text-xs font-semibold text-cacao ring-1 ring-bark"
                 >
                   #{tag}
                 </span>
               ))}
 
               {hiddenTagsCount > 0 && (
-                <span className="rounded-full bg-card/70 px-3 py-1 text-xs font-semibold text-cacao ring-1 ring-bark/50">
+                <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-cacao ring-1 ring-bark">
                   +{hiddenTagsCount}
                 </span>
               )}
