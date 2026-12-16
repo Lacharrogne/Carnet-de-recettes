@@ -76,7 +76,7 @@ export default function TrialBanner() {
 
         <a
           href={SUBSCRIPTION_HUB_URL}
-          className="shrink-0 rounded-full bg-terracotta px-4 py-1.5 font-bold text-white shadow-soft transition hover:bg-terracotta-deep"
+          className="shrink-0 rounded-full bg-terracotta px-4 py-1.5 font-bold text-espresso shadow-soft transition hover:bg-orange-400"
         >
           {isExpired ? "S'abonner" : "Voir l'offre"}
         </a>

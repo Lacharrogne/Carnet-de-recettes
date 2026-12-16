@@ -5,7 +5,7 @@ export default function NotFoundPage() {
   return (
     <section className="flex min-h-[60vh] items-center justify-center">
       <div className="w-full max-w-2xl">
-        <p className="mb-3 text-center text-xs font-bold uppercase tracking-[0.14em] text-terracotta">
+        <p className="mb-3 text-center text-xs font-bold uppercase tracking-[0.14em] text-terracotta-deep">
           Erreur 404
         </p>
 

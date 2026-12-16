@@ -866,7 +866,7 @@ export default function MealPlannerPage() {
                             aria-pressed={active}
                             className={`rounded-full px-3 py-1.5 text-sm font-bold ring-1 transition ${
                               active
-                                ? 'bg-orange-500 text-white ring-orange-500'
+                                ? 'bg-orange-500 text-espresso ring-orange-500'
                                 : 'bg-white text-stone-700 ring-bark hover:bg-orange-50'
                             }`}
                           >
@@ -896,7 +896,7 @@ export default function MealPlannerPage() {
                       aria-pressed={genAvoidRepeats}
                       className={`rounded-full px-3 py-1.5 text-sm font-bold ring-1 transition ${
                         genAvoidRepeats
-                          ? 'bg-orange-500 text-white ring-orange-500'
+                          ? 'bg-orange-500 text-espresso ring-orange-500'
                           : 'bg-white text-stone-700 ring-bark hover:bg-orange-50'
                       }`}
                     >

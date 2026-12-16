@@ -521,7 +521,7 @@ export default function RecipeForm({
       )}
 
       <div className="rounded-[1.75rem] bg-honey-soft/60 p-5 ring-1 ring-honey/30 sm:rounded-[2rem] sm:p-6">
-        <p className="text-sm font-bold text-terracotta sm:text-base">
+        <p className="text-sm font-bold text-terracotta-deep sm:text-base">
           Carnet familial
         </p>
 
@@ -537,7 +537,7 @@ export default function RecipeForm({
 
       <div className={sectionClass}>
         <div className="mb-5 sm:mb-6">
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Base de la recette
           </p>
 
@@ -599,7 +599,7 @@ export default function RecipeForm({
 
       <div className={sectionClass}>
         <div className="mb-5 sm:mb-6">
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Temps et portions
           </p>
 
@@ -669,7 +669,7 @@ export default function RecipeForm({
 
       <div className={sectionClass}>
         <div className="mb-5 sm:mb-6">
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Image
           </p>
 
@@ -757,7 +757,7 @@ export default function RecipeForm({
 
       <div className={sectionClass}>
         <div className="mb-5 sm:mb-6">
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Présentation
           </p>
 
@@ -780,7 +780,7 @@ export default function RecipeForm({
 
       <div className={sectionClass}>
         <div className="mb-5 sm:mb-6">
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Classement
           </p>
 
@@ -813,8 +813,8 @@ export default function RecipeForm({
                       onClick={() => toggleTag(tag.value)}
                       className={`rounded-full px-4 py-2.5 text-sm font-bold transition ${
                         isSelected
-                          ? 'bg-terracotta text-white shadow-sm'
-                          : 'bg-card text-cacao ring-1 ring-bark hover:bg-linen hover:text-terracotta'
+                          ? 'bg-terracotta text-espresso shadow-sm'
+                          : 'bg-card text-cacao ring-1 ring-bark hover:bg-linen hover:text-terracotta-deep'
                       }`}
                     >
                       #{tag.label}
@@ -829,7 +829,7 @@ export default function RecipeForm({
 
       <div className={sectionClass}>
         <div className="mb-5 sm:mb-6">
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Liste de courses
           </p>
 
@@ -884,7 +884,7 @@ export default function RecipeForm({
 
       <div className={sectionClass}>
         <div className="mb-5 sm:mb-6">
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Préparation
           </p>
 
@@ -904,7 +904,7 @@ export default function RecipeForm({
               key={index}
               className="flex flex-col gap-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark/50 sm:flex-row"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-terracotta font-black text-white">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-terracotta font-black text-espresso">
                 {index + 1}
               </div>
 
@@ -943,7 +943,7 @@ export default function RecipeForm({
 
       {linkableRecipes.length > 0 && (
         <div className={sectionClass}>
-          <p className="text-sm font-bold text-terracotta sm:text-base">
+          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
             Recettes liées
           </p>
 
@@ -1000,7 +1000,7 @@ export default function RecipeForm({
                       <span className="min-w-0 flex-1 truncate">
                         {recipe.title}
                       </span>
-                      <span className="text-xs font-bold text-terracotta">
+                      <span className="text-xs font-bold text-terracotta-deep">
                         + Lier
                       </span>
                     </button>
@@ -1018,7 +1018,7 @@ export default function RecipeForm({
         <button
           type="submit"
           disabled={isSubmitting || isSavingDraft}
-          className="w-full rounded-[1.5rem] bg-terracotta px-6 py-4 text-lg font-bold text-white shadow-soft transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-[1.5rem] bg-terracotta px-6 py-4 text-lg font-bold text-espresso shadow-soft transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Enregistrement...' : submitLabel}
         </button>

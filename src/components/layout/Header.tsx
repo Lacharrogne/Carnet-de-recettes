@@ -107,7 +107,7 @@ function navPillClass(isActive: boolean) {
   return `rounded-full px-5 py-3 text-sm font-bold transition ${
     isActive
       ? 'bg-terracotta-soft text-terracotta-deep'
-      : 'text-cacao hover:bg-linen hover:text-terracotta'
+      : 'text-cacao hover:bg-linen hover:text-terracotta-deep'
   }`
 }
 
@@ -408,13 +408,13 @@ export default function Header() {
                 to="/add-recipe"
                 onClick={closeDropdowns}
                 aria-label="Ajouter une recette"
-                className={`group inline-flex items-center gap-2.5 rounded-full py-2.5 pl-2.5 pr-5 font-black text-white transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 ${
+                className={`group inline-flex items-center gap-2.5 rounded-full py-2.5 pl-2.5 pr-5 font-display font-semibold text-espresso transition duration-150 hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 ${
                   isAddRecipeActive
-                    ? 'bg-orange-600 shadow-md shadow-orange-600/30 ring-2 ring-orange-300'
-                    : 'bg-gradient-to-r from-orange-500 to-orange-600 shadow-sm shadow-orange-500/20 hover:from-orange-600 hover:to-orange-700 hover:shadow-md hover:shadow-orange-500/30'
+                    ? 'bg-honey shadow-md'
+                    : 'bg-terracotta shadow-md hover:shadow-card'
                 }`}
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition duration-200 group-hover:rotate-90">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-50 transition duration-200 group-hover:rotate-90">
                   <PlusIcon />
                 </span>
 
@@ -431,7 +431,7 @@ export default function Header() {
                   onClick={closeDropdowns}
                   className="flex items-center gap-3 rounded-full bg-cream-300 px-4 py-2 font-bold text-stone-900 shadow-sm transition hover:bg-orange-50 hover:text-orange-600"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-white ring-2 ring-white">
+                  <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-espresso ring-2 ring-white">
                     {displayedAvatarUrl ? (
                       <img
                         src={displayedAvatarUrl}
@@ -457,7 +457,7 @@ export default function Header() {
                   <div className="rounded-[2rem] bg-white p-4 shadow-xl ring-1 ring-bark">
                     <div className="mb-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-lg font-black text-white ring-2 ring-white">
+                        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-lg font-black text-espresso ring-2 ring-white">
                           {displayedAvatarUrl ? (
                             <img
                               src={displayedAvatarUrl}
@@ -600,10 +600,10 @@ export default function Header() {
               <Link
                 to="/add-recipe"
                 onClick={closeMenu}
-                className={`flex items-center justify-between rounded-2xl px-4 py-4 font-black text-white shadow-sm transition ${
+                className={`flex items-center justify-between rounded-2xl px-4 py-4 font-display font-semibold text-espresso shadow-md transition ${
                   isAddRecipeActive
-                    ? 'bg-orange-600 ring-2 ring-orange-300'
-                    : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700'
+                    ? 'bg-honey'
+                    : 'bg-terracotta'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -630,7 +630,7 @@ export default function Header() {
                 <Link
                   to="/recipes"
                   onClick={closeMenu}
-                  className="rounded-2xl bg-orange-500 px-4 py-3.5 font-black text-white shadow-sm"
+                  className="rounded-2xl bg-orange-500 px-4 py-3.5 font-black text-espresso shadow-sm"
                 >
                   Toutes les catégories
                 </Link>
@@ -664,7 +664,7 @@ export default function Header() {
                 <Link
                   to="/tools"
                   onClick={closeMenu}
-                  className="rounded-2xl bg-orange-500 px-4 py-3.5 font-black text-white shadow-sm"
+                  className="rounded-2xl bg-orange-500 px-4 py-3.5 font-black text-espresso shadow-sm"
                 >
                   Tous les outils
                 </Link>
@@ -705,7 +705,7 @@ export default function Header() {
               <details className="rounded-[1.5rem] bg-white p-3 shadow-sm ring-1 ring-bark [&>summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer items-center justify-between rounded-2xl px-2 py-2 font-black text-stone-900">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-white ring-2 ring-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-espresso ring-2 ring-white">
                       {displayedAvatarUrl ? (
                         <img
                           src={displayedAvatarUrl}

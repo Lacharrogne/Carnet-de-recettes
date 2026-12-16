@@ -92,7 +92,7 @@ export default function LandingValue() {
       <div className="rounded-[2rem] bg-card/95 p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
         <SectionHeader
           className="mb-7 sm:mb-9"
-          eyebrowClassName="text-terracotta"
+          eyebrowClassName="text-terracotta-deep"
           eyebrow="Pourquoi Carnet de recettes"
           title="Tout ce qu’il faut pour la cuisine de tous les jours"
           subtitle="Pensé comme un vrai carnet de famille : chaleureux, simple, et toujours prêt quand vous cuisinez."
@@ -139,7 +139,7 @@ export default function LandingValue() {
               key={step.number}
               className="relative rounded-card bg-paper p-5 ring-1 ring-bark sm:p-6"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-terracotta font-display text-xl font-black text-white shadow-soft">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-terracotta font-display text-xl font-black text-espresso shadow-soft">
                 {step.number}
               </span>
 

@@ -1,125 +1,128 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tons bruns / carnet */
-  --color-slate-50: #fffaf3;
-  --color-slate-100: #f5eadf;
-  --color-slate-200: #e8d5c5;
-  --color-slate-300: #d2b8a5;
-  --color-slate-400: #a78674;
-  --color-slate-500: #7f6153;
-  --color-slate-600: #62483d;
-  --color-slate-700: #46312a;
-  --color-slate-800: #2f211d;
-  --color-slate-900: #231714;
-  --color-slate-950: #170e0b;
-
-  /* Surfaces "crème" du carnet (anciennes valeurs en dur centralisées) */
-  --color-cream-50: #fffaf3;
-  --color-cream-100: #fff5ec;
-  --color-cream-200: #fff1e6;
-  --color-cream-300: #f4e8dc;
-  --color-cream-input: #fffdf9;
-
   /* ----------------------------------------------------------------- */
-  /* Direction "Chalet premium" — tokens sémantiques                    */
+  /* Identité « Pop autocollant » des Carnets (2027)                    */
+  /* Encre #22183A pour le texte, les contours et les ombres décalées ;  */
+  /* fond Crème #FFF6E9 ; couleur reine du carnet : Tomate #FF5B3A.      */
+  /* Les rampes Tailwind sont remappées : tout le site suit sans toucher */
+  /* aux composants.                                                     */
   /* ----------------------------------------------------------------- */
 
-  /* Blanc réchauffé d'un cheveu : tous les bg-white deviennent crème */
-  --color-white: #fffcf7;
+  /* Neutres encre (slate et stone) */
+  --color-slate-50: #fbf7f0;
+  --color-slate-100: #f3ede6;
+  --color-slate-200: #e4dce6;
+  --color-slate-300: #c9bfd0;
+  --color-slate-400: #9a8fa8;
+  --color-slate-500: #6e6482;
+  --color-slate-600: #554b6a;
+  --color-slate-700: #3f3556;
+  --color-slate-800: #2e2546;
+  --color-slate-900: #22183a;
+  --color-slate-950: #170f2a;
 
-  /* Surfaces : papier & bois clair */
-  --color-paper: #fbf6ee;
-  --color-card: #fffcf7;
-  --color-linen: #f4eadb;
-  --color-sand: #ead9c5;
+  /* Surfaces crème */
+  --color-cream-50: #fff6e9;
+  --color-cream-100: #fff1de;
+  --color-cream-200: #ffebd3;
+  --color-cream-300: #fbe3c6;
+  --color-cream-input: #fffdf8;
 
-  /* Bois : texte & structure */
-  --color-espresso: #2b1f18;
-  --color-cacao: #4a372c;
-  /* Assombri pour passer le contraste WCAG AA sur les fonds crème/lin/sable
-     (était #8a6f5c, ~3.4–4.5:1 → désormais ~4.9–6.6:1). */
-  --color-hazel: #6f5747;
-  --color-bark: #e7d7c4;
+  /* Cartes blanches nettes sur fond crème */
+  --color-white: #ffffff;
 
-  /* Accents */
-  --color-terracotta: #c2683d;
-  --color-terracotta-deep: #a8552f;
-  --color-terracotta-soft: #f3dac8;
-  --color-honey: #d99a4e;
-  --color-honey-soft: #fbe9cb;
-  --color-sage: #7e8a5a;
-  --color-sage-deep: #5f6b41;
-  --color-sage-soft: #e8ebdc;
+  /* Surfaces */
+  --color-paper: #fff6e9;
+  --color-card: #ffffff;
+  --color-linen: #fff1de;
+  --color-sand: #fbe3c6;
 
-  /* Polices */
+  /* Encre : texte & structure */
+  --color-espresso: #22183a;
+  --color-cacao: #3f3556;
+  --color-hazel: #5e5474;
+  /* Contours : l'encre elle-même (ring-1 ring-bark = contour autocollant) */
+  --color-bark: #22183a;
+
+  /* Accents : Tomate (fond, avec texte encre) et sa nuance profonde
+     (texte sur fond clair, contraste AA) */
+  --color-terracotta: #ff5b3a;
+  --color-terracotta-deep: #c2381b;
+  --color-terracotta-soft: #ffd9cc;
+  --color-honey: #ffcc33;
+  --color-honey-soft: #fff0bf;
+  --color-sage: #2bc07e;
+  --color-sage-deep: #1e7a50;
+  --color-sage-soft: #d5f3e4;
+
+  /* Polices : Fredoka (titres) + Nunito (texte et chiffres) */
   --font-sans:
-    "Mulish", "Segoe UI", system-ui, -apple-system, sans-serif;
+    "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display:
-    "Fraunces", "Georgia", "Times New Roman", serif;
-  --font-hand: "Caveat", "Segoe Script", cursive;
+    "Fredoka", "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Fredoka", "Nunito", sans-serif;
 
   /* Rayons */
   --radius-card: 1.5rem;
-  --radius-xl: 2rem;
-  --radius-2xl: 2.5rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
 
-  /* Ombres teintées brun (jamais noires) */
-  --shadow-soft: 0 1px 2px rgba(67, 44, 30, 0.05);
-  --shadow-card: 0 2px 4px rgba(67, 44, 30, 0.04),
-    0 14px 30px -14px rgba(120, 80, 50, 0.18);
-  --shadow-lift: 0 6px 12px rgba(67, 44, 30, 0.07),
-    0 24px 48px -18px rgba(120, 80, 50, 0.26);
+  /* Ombres « autocollant » : contour encre + ombre pleine décalée */
+  --shadow-soft: 0 0 0 1.5px #22183a, 2px 2px 0 0 #22183a;
+  --shadow-card: 0 0 0 1.5px #22183a, 4px 4px 0 0 #22183a;
+  --shadow-lift: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
+  --shadow-xs: 0 0 0 1.5px #22183a, 1px 1px 0 0 #22183a;
+  --shadow-sm: 0 0 0 1.5px #22183a, 2px 2px 0 0 #22183a;
+  --shadow-md: 0 0 0 1.5px #22183a, 3px 3px 0 0 #22183a;
+  --shadow-lg: 0 0 0 1.5px #22183a, 4px 4px 0 0 #22183a;
+  --shadow-xl: 0 0 0 1.5px #22183a, 5px 5px 0 0 #22183a;
+  --shadow-2xl: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
 
-  /* ----------------------------------------------------------------- */
-  /* Remap des rampes Tailwind déjà utilisées partout                   */
-  /* -> réchauffe tout le site sans toucher aux composants.             */
-  /* ----------------------------------------------------------------- */
+  /* Accent : orange Tailwind -> Tomate */
+  --color-orange-50: #fff3ef;
+  --color-orange-100: #ffe1d8;
+  --color-orange-200: #ffc4b3;
+  --color-orange-300: #ff9e86;
+  --color-orange-400: #ff7a5c;
+  --color-orange-500: #ff5b3a;
+  --color-orange-600: #cc3a1a;
+  --color-orange-700: #b03218;
+  --color-orange-800: #8e2713;
+  --color-orange-900: #6e1f10;
+  --color-orange-950: #45130a;
 
-  /* Accent : orange Tailwind -> terracotta caramélisée */
-  --color-orange-50: #fbf1ea;
-  --color-orange-100: #f3dac8;
-  --color-orange-200: #e9c0a6;
-  --color-orange-300: #dca07c;
-  --color-orange-400: #ce7e50;
-  --color-orange-500: #c2683d;
-  --color-orange-600: #a8552f;
-  --color-orange-700: #8c4526;
-  --color-orange-800: #6f371e;
-  --color-orange-900: #5a2d19;
-  --color-orange-950: #3f1f12;
+  /* Neutres : stone -> encre */
+  --color-stone-50: #fbf7f0;
+  --color-stone-100: #f3ede6;
+  --color-stone-200: #e4dce6;
+  --color-stone-300: #c9bfd0;
+  --color-stone-400: #9a8fa8;
+  --color-stone-500: #6e6482;
+  --color-stone-600: #554b6a;
+  --color-stone-700: #3f3556;
+  --color-stone-800: #2e2546;
+  --color-stone-900: #22183a;
+  --color-stone-950: #170f2a;
 
-  /* Neutres : stone -> bois chaud */
-  --color-stone-50: #faf5ee;
-  --color-stone-100: #f3ebe0;
-  --color-stone-200: #e7dbcc;
-  --color-stone-300: #d6c3ad;
-  --color-stone-400: #a89684;
-  --color-stone-500: #8a6f5c;
-  --color-stone-600: #6f584a;
-  --color-stone-700: #574437;
-  --color-stone-800: #3d2f26;
-  --color-stone-900: #2f231c;
-  --color-stone-950: #241a14;
-
-  /* Petite touche verte douce du logo */
-  --color-green-50: #f3f8ef;
-  --color-green-100: #dcebd3;
-  --color-green-200: #bdd8aa;
-  --color-green-300: #93bd77;
-  --color-green-400: #689b4d;
-  --color-green-500: #4c7d37;
-  --color-green-600: #3b642b;
-  --color-green-700: #304f25;
-  --color-green-800: #263f20;
-  --color-green-900: #1f341b;
+  /* Vert : Pomme (le vert de la famille, partagé avec le budget) */
+  --color-green-50: #effbf5;
+  --color-green-100: #d5f3e4;
+  --color-green-200: #aee8cb;
+  --color-green-300: #7dd9ad;
+  --color-green-400: #4fcb91;
+  --color-green-500: #2bc07e;
+  --color-green-600: #1e9e63;
+  --color-green-700: #1e7a50;
+  --color-green-800: #185f3f;
+  --color-green-900: #134b32;
 }
 
 :root {
-  color: #2b1f18;
-  background-color: #fbf6ee;
+  color: #22183a;
+  background-color: #fff6e9;
   font-family:
-    "Mulish",
+    "Nunito",
     "Segoe UI",
     system-ui,
     -apple-system,
@@ -128,16 +131,19 @@
   text-rendering: optimizeLegibility;
 }
 
-/* Titres en serif éditoriale "carnet premium" */
+/* Titres en Fredoka : rond, gourmand, généreux */
 h1,
 h2,
 h3,
 h4 {
   font-family:
-    "Fraunces",
-    "Georgia",
-    "Times New Roman",
-    serif;
+    "Fredoka",
+    "Nunito",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 html {
@@ -157,7 +163,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #fbf6ee;
+  background: #fff6e9;
 }
 
 * {
@@ -185,197 +191,93 @@ button:disabled {
 }
 
 ::selection {
-  background-color: #c2683d;
-  color: #fffcf7;
+  background-color: #ffcc33;
+  color: #22183a;
 }
 
 /* Donne un côté plus doux aux champs */
 input,
 select,
 textarea {
-  background-color: #fffdf9;
+  background-color: #fffdf8;
 }
 
-/* Accueil : fond brique chaleureux */
+/* Fonds de page : aplat crème + semis de points dans la couleur du
+   moment (identité « Pop autocollant », jamais de dégradé). */
 .page-background-home {
-  background-color: #e8b39a;
-  background-image:
-    radial-gradient(circle at top left, rgba(182, 83, 59, 0.22), transparent 30%),
-    radial-gradient(circle at top right, rgba(113, 50, 37, 0.16), transparent 28%),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent 42px,
-      rgba(113, 50, 37, 0.28) 42px,
-      rgba(113, 50, 37, 0.28) 45px
-    ),
-    repeating-linear-gradient(
-      to right,
-      rgba(113, 50, 37, 0.22) 0px,
-      rgba(113, 50, 37, 0.22) 3px,
-      transparent 3px,
-      transparent 96px
-    ),
-    linear-gradient(
-      to bottom,
-      #f4c3aa 0%,
-      #e8a184 45%,
-      #d8896c 100%
-    );
-  background-size:
-    auto,
-    auto,
-    96px 45px,
-    96px 45px,
-    auto;
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(255, 91, 58, 0.22) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Mode frigo : frais & propre, mais dans la palette chaude (sauge + givre) */
 .page-background-fridge {
-  background-color: #f3f7ec;
-  background-image:
-    radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.85) 0 14px, transparent 15px),
-    radial-gradient(circle at 82% 24%, rgba(255, 255, 255, 0.6) 0 10px, transparent 11px),
-    radial-gradient(circle at 70% 76%, rgba(255, 255, 255, 0.5) 0 18px, transparent 19px),
-    linear-gradient(90deg, rgba(126, 138, 90, 0.12) 1px, transparent 1px),
-    linear-gradient(rgba(126, 138, 90, 0.12) 1px, transparent 1px),
-    linear-gradient(135deg, #f7faf0 0%, #eef3e3 45%, #fbfdf6 100%);
-  background-size:
-    260px 260px,
-    310px 310px,
-    360px 360px,
-    90px 90px,
-    90px 90px,
-    auto;
+  background-color: #f2fbf5;
+  background-image: radial-gradient(circle, rgba(43, 192, 126, 0.22) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Page recettes : papier carnet / fiche cuisine */
 .page-background-recipes {
-  background-color: #fff4e8;
-  background-image:
-    linear-gradient(rgba(180, 120, 70, 0.12) 1px, transparent 1px),
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9), transparent 25%),
-    radial-gradient(circle at 80% 10%, rgba(255, 226, 190, 0.7), transparent 25%),
-    linear-gradient(135deg, #fff9f0 0%, #fff1de 50%, #fffaf3 100%);
-  background-size:
-    100% 36px,
-    auto,
-    auto,
-    auto;
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(34, 24, 58, 0.10) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Ajouter / modifier une recette : plan de travail */
 .page-background-add-recipe {
-  background-color: #fff1df;
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.75), transparent 24%),
-    radial-gradient(circle at 88% 22%, rgba(255, 210, 160, 0.6), transparent 24%),
-    linear-gradient(90deg, rgba(180, 120, 70, 0.1) 1px, transparent 1px),
-    linear-gradient(rgba(180, 120, 70, 0.1) 1px, transparent 1px),
-    linear-gradient(135deg, #fff9ef 0%, #ffe8c8 100%);
-  background-size:
-    auto,
-    auto,
-    110px 110px,
-    110px 110px,
-    auto;
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(255, 204, 51, 0.35) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Mes recettes : ambiance cuisine personnelle */
 .page-background-my-recipes {
-  background-color: #fff0df;
-  background-image:
-    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.75), transparent 26%),
-    radial-gradient(circle at 80% 25%, rgba(255, 211, 154, 0.5), transparent 26%),
-    repeating-linear-gradient(
-      45deg,
-      rgba(190, 120, 65, 0.08) 0px,
-      rgba(190, 120, 65, 0.08) 2px,
-      transparent 2px,
-      transparent 24px
-    ),
-    linear-gradient(135deg, #fff8ed 0%, #ffe3c2 100%);
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(255, 91, 58, 0.16) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Favoris : doux et affectif, en terracotta tendre (et non rose froid) */
 .page-background-favorites {
-  background-color: #fff1e8;
-  background-image:
-    radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.85), transparent 24%),
-    radial-gradient(circle at 78% 18%, rgba(194, 104, 61, 0.16), transparent 28%),
-    radial-gradient(circle at 55% 80%, rgba(243, 218, 200, 0.6), transparent 28%),
-    linear-gradient(135deg, #fff7f0 0%, #ffe6d6 100%);
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(255, 138, 200, 0.3) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Liste de courses : papier + marché */
 .page-background-shopping {
-  background-color: #eef9ed;
-  background-image:
-    linear-gradient(rgba(60, 120, 70, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(60, 120, 70, 0.08) 1px, transparent 1px),
-    radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.9), transparent 24%),
-    radial-gradient(circle at 82% 18%, rgba(194, 234, 180, 0.65), transparent 26%),
-    linear-gradient(135deg, #f8fff6 0%, #e2f5dc 100%);
-  background-size:
-    100% 42px,
-    120px 120px,
-    auto,
-    auto,
-    auto;
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(43, 192, 126, 0.22) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Planning : quadrillage calendrier */
 .page-background-planning {
-  background-color: #fff2df;
-  background-image:
-    linear-gradient(rgba(203, 135, 60, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(203, 135, 60, 0.18) 1px, transparent 1px),
-    radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.88), transparent 24%),
-    radial-gradient(circle at 84% 20%, rgba(255, 220, 170, 0.62), transparent 26%),
-    linear-gradient(135deg, #fffaf1 0%, #ffe8c8 100%);
-  background-size:
-    120px 120px,
-    120px 120px,
-    auto,
-    auto,
-    auto;
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(185, 163, 255, 0.35) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Profil public / profil perso : chaleureux et personnel (miel doux) */
 .page-background-profile {
-  background-color: #fff6ea;
-  background-image:
-    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.9), transparent 25%),
-    radial-gradient(circle at 80% 20%, rgba(217, 154, 78, 0.2), transparent 28%),
-    linear-gradient(135deg, #fffaf1 0%, #ffeccf 100%);
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(255, 204, 51, 0.3) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Connexion : simple et calme */
 .page-background-auth {
-  background-color: #fff7ed;
-  background-image:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9), transparent 25%),
-    radial-gradient(circle at 80% 18%, rgba(255, 220, 180, 0.6), transparent 25%),
-    linear-gradient(135deg, #fffaf3 0%, #ffe8cf 100%);
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(255, 91, 58, 0.16) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-/* Fond neutre pour les autres pages */
 .page-background-default {
-  background-color: #fff8f3;
-  background-image:
-    radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.85), transparent 25%),
-    radial-gradient(circle at 85% 20%, rgba(255, 226, 190, 0.5), transparent 25%),
-    linear-gradient(135deg, #fffaf3 0%, #f7eadf 100%);
+  background-color: #fff6e9;
+  background-image: radial-gradient(circle, rgba(34, 24, 58, 0.08) 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
@@ -452,4 +354,10 @@ html[data-cursor='kitchen'] * {
 html[data-cursor='kitchen'] input,
 html[data-cursor='kitchen'] textarea {
   cursor: text !important;
+}
+/* Identité « Pop autocollant » : jamais de halo flou ni de dégradé décoratif.
+   Les anciennes pastilles floues (rounded-full + blur) sont masquées. */
+.rounded-full.blur-2xl,
+.rounded-full.blur-3xl {
+  display: none;
 }

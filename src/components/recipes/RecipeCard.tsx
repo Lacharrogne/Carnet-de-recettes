@@ -205,7 +205,7 @@ export default function RecipeCard({
                   className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-bark/60"
                 />
               ) : (
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta/15 text-[0.6rem] font-black text-terracotta">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta/15 text-[0.6rem] font-black text-terracotta-deep">
                   {(author.full_name || author.username || '?')
                     .charAt(0)
                     .toUpperCase()}
@@ -226,7 +226,7 @@ export default function RecipeCard({
             </p>
           )}
 
-          <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug text-espresso transition group-hover:text-terracotta sm:text-xl">
+          <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug text-espresso transition group-hover:text-terracotta-deep sm:text-xl">
             {recipe.title}
           </h3>
 

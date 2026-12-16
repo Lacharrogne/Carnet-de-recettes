@@ -520,7 +520,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                   onClick={() => setRating(value)}
                   className={`rounded-2xl px-4 py-3 text-xl font-black shadow-sm transition ${
                     value <= rating
-                      ? 'bg-orange-500 text-white hover:bg-orange-600'
+                      ? 'bg-orange-500 text-espresso hover:bg-orange-400'
                       : 'bg-white text-stone-300 ring-1 ring-bark hover:bg-orange-50 hover:text-orange-400'
                   }`}
                   aria-label={`Mettre ${value} étoile${
@@ -651,7 +651,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                 className="rounded-[2rem] bg-cream-50 p-4 ring-1 ring-bark md:p-5"
               >
                 <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-base font-black text-white ring-2 ring-white md:h-12 md:w-12">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-base font-black text-espresso ring-2 ring-white md:h-12 md:w-12">
                     {authorAvatarUrl ? (
                       <img
                         src={authorAvatarUrl}
@@ -715,7 +715,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                     disabled={likingReviewId === review.id}
                     className={`rounded-full px-4 py-2 text-sm font-black transition disabled:cursor-not-allowed disabled:opacity-60 ${
                       review.likedByMe
-                        ? 'bg-orange-500 text-white hover:bg-orange-600'
+                        ? 'bg-orange-500 text-espresso hover:bg-orange-400'
                         : 'bg-white text-orange-700 ring-1 ring-bark hover:bg-orange-50'
                     }`}
                   >
@@ -808,7 +808,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                           className="rounded-[1.5rem] bg-white p-4 ring-1 ring-bark"
                         >
                           <div className="mb-3 flex items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-white ring-2 ring-white">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-espresso ring-2 ring-white">
                               {replyAuthor.authorAvatarUrl ? (
                                 <img
                                   src={replyAuthor.authorAvatarUrl}

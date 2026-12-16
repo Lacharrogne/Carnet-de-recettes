@@ -147,7 +147,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={install}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-2.5 text-sm font-black text-white shadow-lg shadow-terracotta/25 transition hover:-translate-y-0.5 hover:bg-terracotta-deep"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-2.5 text-sm font-black text-espresso shadow-lg shadow-terracotta/25 transition hover:-translate-y-0.5 hover:bg-orange-400"
           >
             <Download className="h-4 w-4" />
             {isIos() ? 'Comment installer' : "Installer l'application"}

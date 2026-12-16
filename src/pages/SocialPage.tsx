@@ -28,7 +28,7 @@ function ProfileCard({ profile }: { profile: SocialProfile }) {
       className="group rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:shadow-md"
     >
       <div className="flex items-center gap-4">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-xl font-black text-white shadow-sm">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-xl font-black text-espresso shadow-sm">
           {profile.avatar_url ? (
             <img
               src={profile.avatar_url}
@@ -175,7 +175,7 @@ export default function SocialPage() {
           onClick={() => setActiveTab('friends')}
           className={`rounded-[2rem] p-6 text-left shadow-sm ring-1 transition ${
             activeTab === 'friends'
-              ? 'bg-orange-500 text-white ring-bark/600'
+              ? 'bg-orange-500 text-espresso ring-bark/600'
               : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
           }`}
         >
@@ -192,7 +192,7 @@ export default function SocialPage() {
           onClick={() => setActiveTab('followers')}
           className={`rounded-[2rem] p-6 text-left shadow-sm ring-1 transition ${
             activeTab === 'followers'
-              ? 'bg-orange-500 text-white ring-bark/600'
+              ? 'bg-orange-500 text-espresso ring-bark/600'
               : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
           }`}
         >
@@ -209,7 +209,7 @@ export default function SocialPage() {
           onClick={() => setActiveTab('following')}
           className={`rounded-[2rem] p-6 text-left shadow-sm ring-1 transition ${
             activeTab === 'following'
-              ? 'bg-orange-500 text-white ring-bark/600'
+              ? 'bg-orange-500 text-espresso ring-bark/600'
               : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
           }`}
         >

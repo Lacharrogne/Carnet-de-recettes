@@ -134,7 +134,7 @@ export default function RecipeBadgesPanel({
               </p>
             </>
           ) : (
-            <div className="rounded-[1.5rem] bg-orange-500 px-5 py-4 text-white">
+            <div className="rounded-[1.5rem] bg-orange-500 px-5 py-4 text-espresso">
               <p className="font-black">
                 Tous les badges sont débloqués. Niveau légendaire atteint.
               </p>

@@ -12,6 +12,26 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Nouvelle identité « Pop autocollant » et nouvelle Chloé
+
+- **Ce qui change** : le carnet change de look. Fond crème, texte et contours
+  encre (#22183A), couleur reine Tomate (#FF5B3A), titres en Fredoka et texte
+  en Nunito, cartes et boutons façon autocollant (contour encre + ombre pleine
+  décalée), fonds de page en aplat crème à petits points. Chloé est redessinée
+  (version vectorielle, en toque) : nouveau logo, nouvelles icônes d'app, et
+  elle apparaît sur l'accueil (elle se penche au-dessus de la carte « On
+  cuisine quoi ? ») et dans le guide des premiers pas.
+- **Pourquoi** : donner aux Carnets une vraie identité commune, reconnaissable
+  au premier coup d'œil, avec une couleur vive par carnet.
+- **À savoir** : tout passe par les jetons de `src/index.css` (les rampes
+  `orange`, `stone`, `green` et les jetons `terracotta`, `bark`… sont
+  remappés). `--color-bark` vaut désormais l'encre : `ring-1 ring-bark` dessine
+  un contour autocollant. Sur fond Tomate, le texte est **encre** (le blanc
+  n'est pas assez contrasté) ; pour du texte tomate sur fond clair, utiliser
+  `text-terracotta-deep`. Les halos flous décoratifs sont masqués en CSS. Les
+  illustrations de catégories (`public/categories/`) sont encore dans l'ancien
+  style.
+
 ### Grand ménage du code
 
 - **Ce qui change** : suppression du code jamais utilisé (composants `Badge` et

@@ -10,17 +10,17 @@ export type ButtonVariant =
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const BASE_CLASS =
-  'inline-flex items-center justify-center gap-2 rounded-full text-center font-bold transition duration-200 outline-none focus-visible:ring-4 focus-visible:ring-terracotta/25 disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex items-center justify-center gap-2 rounded-full text-center font-display font-semibold transition duration-150 outline-none focus-visible:ring-4 focus-visible:ring-terracotta/25 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60'
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary:
-    'bg-terracotta text-white shadow-soft hover:-translate-y-0.5 hover:bg-terracotta-deep hover:shadow-card',
+    'bg-terracotta text-espresso shadow-md hover:-translate-y-0.5 hover:shadow-card',
   secondary:
-    'bg-card text-cacao ring-1 ring-bark hover:-translate-y-0.5 hover:bg-linen',
-  soft: 'bg-terracotta-soft text-terracotta-deep hover:-translate-y-0.5 hover:bg-[#eecbb4]',
+    'bg-card text-espresso shadow-sm hover:-translate-y-0.5 hover:shadow-md',
+  soft: 'bg-honey text-espresso shadow-sm hover:-translate-y-0.5 hover:shadow-md',
   ghost: 'text-hazel hover:bg-linen',
   danger:
-    'bg-[#f7e3de] text-[#b23b2e] ring-1 ring-[#e9c4bc] hover:-translate-y-0.5 hover:bg-[#f2d4cd]',
+    'bg-[#ffe1d8] text-[#8e2713] shadow-sm hover:-translate-y-0.5 hover:shadow-md',
 }
 
 const SIZE_CLASS: Record<ButtonSize, string> = {

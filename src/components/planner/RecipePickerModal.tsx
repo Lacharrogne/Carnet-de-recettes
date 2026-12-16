@@ -88,7 +88,7 @@ export default function RecipePickerModal({
             onClick={() => onCategoryChange(allCategoriesValue)}
             className={`rounded-full px-4 py-2 text-sm font-black transition ${
               selectedCategory === allCategoriesValue
-                ? 'bg-orange-500 text-white'
+                ? 'bg-orange-500 text-espresso'
                 : 'bg-white text-orange-700 ring-1 ring-bark hover:bg-orange-50'
             }`}
           >
@@ -102,7 +102,7 @@ export default function RecipePickerModal({
               onClick={() => onCategoryChange(category.value)}
               className={`rounded-full px-4 py-2 text-sm font-black transition ${
                 selectedCategory === category.value
-                  ? 'bg-orange-500 text-white'
+                  ? 'bg-orange-500 text-espresso'
                   : 'bg-white text-stone-700 ring-1 ring-bark hover:bg-orange-50 hover:text-orange-700'
               }`}
             >
@@ -168,7 +168,7 @@ export default function RecipePickerModal({
                       </div>
                     </div>
 
-                    <span className="hidden rounded-full bg-orange-500 px-5 py-3 font-black text-white md:block">
+                    <span className="hidden rounded-full bg-orange-500 px-5 py-3 font-black text-espresso md:block">
                       Ajouter
                     </span>
                   </button>

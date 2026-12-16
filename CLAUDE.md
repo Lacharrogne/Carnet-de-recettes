@@ -52,6 +52,11 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **PWA** : `beforeinstallprompt` se capte au chargement du module
   (`src/lib/installPrompt.ts`), jamais dans un `useEffect`.
 - **Brouillons de formulaires** : conservés en `localStorage` (expiration 12 h).
+- **Identité « Pop autocollant »** : couleurs, polices et ombres passent par
+  les jetons de `src/index.css`, jamais de couleur en dur. Sur fond Tomate,
+  texte encre ; texte tomate sur fond clair = `text-terracotta-deep`. Pas de
+  dégradé ni de halo flou. Chloé : `public/chloe-buste.svg` (buste) et
+  `public/favicon.svg` / `logo.png` (logo rond).
 - **Prix** : la seule source de vérité est `src/config.ts` du dépôt
   **vitrine-carnet**. Ne jamais réintroduire de config de prix ici.
 

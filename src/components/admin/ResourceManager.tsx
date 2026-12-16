@@ -89,7 +89,7 @@ export default function ResourceManager() {
             onClick={() => setActiveKey(item.key)}
             className={`rounded-full px-4 py-2 text-sm font-black transition ${
               item.key === activeKey
-                ? 'bg-orange-500 text-white shadow-sm'
+                ? 'bg-orange-500 text-espresso shadow-sm'
                 : 'bg-cream-100 text-stone-700 hover:bg-orange-50'
             }`}
           >

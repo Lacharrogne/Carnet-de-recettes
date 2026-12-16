@@ -297,7 +297,7 @@ export default function ImageCropper({
             type="button"
             onClick={handleConfirm}
             disabled={!ready || processing}
-            className="rounded-full bg-terracotta px-6 py-3 font-bold text-white shadow-soft transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {processing ? 'Traitement…' : 'Valider le cadrage'}
           </button>

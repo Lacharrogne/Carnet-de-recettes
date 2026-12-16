@@ -681,7 +681,7 @@ export default function RecipesPage() {
                   <span>
                     Filtrer par tag
                     {selectedTags.length > 0 && (
-                      <span className="ml-2 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="ml-2 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-espresso">
                         {selectedTags.length}
                       </span>
                     )}
@@ -707,7 +707,7 @@ export default function RecipesPage() {
                           aria-pressed={active}
                           className={`rounded-full border px-3 py-1.5 text-sm font-bold transition ${
                             active
-                              ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                              ? 'border-orange-500 bg-orange-500 text-espresso shadow-sm'
                               : 'border-bark bg-cream-input text-stone-600 hover:border-orange-300 hover:text-orange-700'
                           }`}
                         >

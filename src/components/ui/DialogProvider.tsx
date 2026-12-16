@@ -117,7 +117,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
 
   const confirmClass = isDanger
     ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/25 hover:bg-rose-500'
-    : 'bg-terracotta text-white shadow-lg shadow-terracotta/25 hover:bg-terracotta-deep'
+    : 'bg-terracotta text-espresso shadow-lg shadow-terracotta/25 hover:bg-orange-400'
 
   return (
     <DialogContext.Provider value={api}>
@@ -180,7 +180,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
                 onClick={validate}
                 className={`rounded-full px-5 py-2.5 text-sm font-black transition hover:-translate-y-0.5 ${
                   active.kind === 'alert'
-                    ? 'bg-terracotta text-white shadow-lg shadow-terracotta/25 hover:bg-terracotta-deep'
+                    ? 'bg-terracotta text-espresso shadow-lg shadow-terracotta/25 hover:bg-orange-400'
                     : confirmClass
                 }`}
               >
