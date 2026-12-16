@@ -38,30 +38,35 @@ export default function OnboardingCard({
   onDismiss: () => void
 }) {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-espresso px-6 py-8 text-cream-100 shadow-lift sm:rounded-[2.5rem] sm:px-10 sm:py-10">
-      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-terracotta/30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-honey/20 blur-3xl" />
+    <section className="relative overflow-hidden rounded-[2rem] bg-honey px-6 py-8 text-espresso shadow-lift sm:rounded-[2.5rem] sm:px-10 sm:py-10">
+      {/* Chloé guide les premiers pas */}
+      <img
+        src="/chloe-buste.svg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute right-12 top-6 h-28 w-auto select-none sm:right-16 sm:h-40"
+      />
 
       <button
         type="button"
         onClick={onDismiss}
         aria-label="Masquer le guide de démarrage"
-        className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2 text-cream-100/80 transition hover:bg-white/20 hover:text-white"
+        className="absolute right-4 top-4 z-10 rounded-full bg-white p-2 text-espresso shadow-sm transition hover:-translate-y-0.5"
       >
         <X className="h-4 w-4" />
       </button>
 
       <div className="relative">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold">
+        <span className="inline-flex -rotate-2 items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-extrabold shadow-sm">
           <ChefHat className="h-4 w-4" />
           Premiers pas
         </span>
 
-        <h2 className="mt-4 font-display text-2xl font-black leading-tight text-white sm:text-3xl">
+        <h2 className="mt-4 pr-32 font-display text-2xl font-bold leading-tight text-espresso sm:pr-52 sm:text-3xl">
           Bienvenue {userName} ! Créons votre première recette.
         </h2>
 
-        <p className="mt-3 max-w-2xl leading-7 text-cream-100/85">
+        <p className="mt-3 max-w-2xl pr-0 font-semibold leading-7 text-espresso sm:pr-52">
           Votre carnet est prêt. Ajoutez un premier plat de la maison — avec ses
           ingrédients et ses étapes — et tout le reste (courses, planning,
           favoris) se mettra en place autour.
@@ -70,7 +75,7 @@ export default function OnboardingCard({
         <div className="mt-6">
           <Link
             to="/add-recipe"
-            className="inline-flex items-center gap-2 rounded-full bg-terracotta px-6 py-3 text-sm font-black text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-terracotta-deep"
+            className="inline-flex items-center gap-2 rounded-full bg-terracotta px-6 py-3 font-display font-semibold text-espresso shadow-md transition hover:-translate-y-0.5 hover:shadow-card active:translate-y-0.5 active:shadow-none"
           >
             <ChefHat className="h-4 w-4" />
             Ajouter ma première recette
@@ -85,14 +90,14 @@ export default function OnboardingCard({
               <Link
                 key={item.to}
                 to={item.to}
-                className="group flex flex-col gap-2 rounded-2xl bg-white/10 p-4 transition hover:bg-white/15"
+                className="group flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-md transition hover:-translate-y-0.5 hover:shadow-card"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-                  <Icon className="h-5 w-5 text-honey" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-terracotta shadow-sm">
+                  <Icon className="h-5 w-5 text-espresso" />
                 </span>
 
-                <p className="font-bold text-white">{item.title}</p>
-                <p className="text-sm leading-5 text-cream-100/75">
+                <p className="font-display font-semibold text-espresso">{item.title}</p>
+                <p className="text-sm leading-5 text-hazel">
                   {item.description}
                 </p>
               </Link>

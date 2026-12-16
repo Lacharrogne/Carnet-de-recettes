@@ -131,8 +131,8 @@ export default function FollowButton({
         disabled={updating}
         className={`rounded-full px-7 py-4 font-black shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${
           isFollowing
-            ? 'bg-black text-white hover:bg-stone-800'
-            : 'bg-orange-500 text-white hover:bg-orange-600'
+            ? 'bg-black text-espresso hover:bg-stone-800'
+            : 'bg-orange-500 text-espresso hover:bg-orange-400'
         }`}
       >
         {updating

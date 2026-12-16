@@ -25,7 +25,7 @@ function LockDot() {
 
 function tabClass({ isActive }: { isActive: boolean }) {
   return `flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.65rem] font-bold transition ${
-    isActive ? 'text-terracotta' : 'text-hazel hover:text-cacao'
+    isActive ? 'text-terracotta-deep' : 'text-hazel hover:text-cacao'
   }`
 }
 
@@ -63,7 +63,7 @@ export default function BottomNav() {
           className="flex flex-1 flex-col items-center"
           aria-label="Ajouter une recette"
         >
-          <span className="relative -mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-terracotta text-3xl font-light leading-none text-white shadow-lift ring-4 ring-card transition hover:bg-terracotta-deep">
+          <span className="relative -mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-terracotta text-3xl font-light leading-none text-espresso shadow-lift ring-4 ring-card transition hover:bg-orange-400">
             +
             {locked && <LockDot />}
           </span>

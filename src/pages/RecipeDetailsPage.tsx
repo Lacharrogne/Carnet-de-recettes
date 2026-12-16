@@ -875,7 +875,7 @@ export default function RecipeDetailsPage() {
                             {ingredient}
                           </span>
                           {isInStep && (
-                            <span className="shrink-0 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-black text-white">
+                            <span className="shrink-0 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-black text-espresso">
                               Étape
                             </span>
                           )}
@@ -955,7 +955,7 @@ export default function RecipeDetailsPage() {
                             key={`${timer.label}-${timer.seconds}`}
                             type="button"
                             onClick={() => startTimer(timer)}
-                            className="rounded-full bg-orange-500 px-5 py-3 font-black text-white shadow-sm transition hover:bg-orange-600"
+                            className="rounded-full bg-orange-500 px-5 py-3 font-black text-espresso shadow-sm transition hover:bg-orange-400"
                           >
                             Lancer {timer.label}
                           </button>
@@ -1033,7 +1033,7 @@ export default function RecipeDetailsPage() {
                     <button
                       type="button"
                       onClick={goToNextStep}
-                      className="rounded-full bg-orange-500 px-6 py-4 font-black text-white shadow-sm transition hover:bg-orange-600"
+                      className="rounded-full bg-orange-500 px-6 py-4 font-black text-espresso shadow-sm transition hover:bg-orange-400"
                     >
                       Suivant →
                     </button>
@@ -1098,7 +1098,7 @@ export default function RecipeDetailsPage() {
                 </span>
               </div>
 
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-terracotta sm:text-sm">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
                 Recette maison
               </p>
 
@@ -1116,7 +1116,7 @@ export default function RecipeDetailsPage() {
                   className="mt-6 block rounded-[1.75rem] bg-white p-4 shadow-sm ring-1 ring-bark transition hover:bg-orange-50 print:hidden sm:mt-7 sm:rounded-[2rem] sm:p-5"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-xl font-black text-white ring-2 ring-white sm:h-16 sm:w-16 sm:text-2xl">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-xl font-black text-espresso ring-2 ring-white sm:h-16 sm:w-16 sm:text-2xl">
                       {authorAvatarUrl ? (
                         <img
                           src={authorAvatarUrl}
@@ -1259,7 +1259,7 @@ export default function RecipeDetailsPage() {
                       <span
                         className={`flex h-11 w-11 items-center justify-center rounded-full text-xl transition group-hover:scale-110 ${
                           isFavorite
-                            ? 'bg-terracotta text-white'
+                            ? 'bg-terracotta text-espresso'
                             : 'bg-terracotta-soft text-terracotta-deep'
                         }`}
                       >
@@ -1417,7 +1417,7 @@ export default function RecipeDetailsPage() {
                 <button
                   type="button"
                   onClick={increaseServings}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 text-xl font-black text-white transition hover:bg-orange-600"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 text-xl font-black text-espresso transition hover:bg-orange-400"
                 >
                   +
                 </button>
@@ -1439,7 +1439,7 @@ export default function RecipeDetailsPage() {
                     onClick={() => setSelectedServings(servingValue)}
                     className={`rounded-full px-3 py-2 text-sm font-black transition sm:px-4 ${
                       selectedServings === servingValue
-                        ? 'bg-orange-500 text-white'
+                        ? 'bg-orange-500 text-espresso'
                         : 'bg-white text-orange-700 ring-1 ring-bark hover:bg-orange-50'
                     }`}
                   >
@@ -1476,7 +1476,7 @@ export default function RecipeDetailsPage() {
                             handleAddIngredientToShoppingList(ingredient, index)
                           }
                           disabled={addingIngredientIndex === index}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-lg font-black text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 print:hidden"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-lg font-black text-espresso transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60 print:hidden"
                           aria-label={`Ajouter ${ingredient} à la liste de courses`}
                           title="Ajouter à la liste de courses"
                         >
@@ -1529,7 +1529,7 @@ export default function RecipeDetailsPage() {
                     key={`${step}-${index}`}
                     className="flex gap-3 rounded-[1.4rem] bg-cream-50 px-4 py-4 text-stone-700 ring-1 ring-bark/60 sm:gap-4"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-black text-white">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-black text-espresso">
                       {index + 1}
                     </span>
 
@@ -1587,7 +1587,7 @@ export default function RecipeDetailsPage() {
                     type="button"
                     onClick={handleSaveNote}
                     disabled={savingNote || noteText === noteInitial}
-                    className="mt-3 w-full rounded-full bg-terracotta px-6 py-3 font-bold text-white shadow-soft transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-3 w-full rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {savingNote ? 'Enregistrement...' : 'Enregistrer ma note'}
                   </button>
@@ -1656,7 +1656,7 @@ export default function RecipeDetailsPage() {
             onClick={() => setSelectedPlanningMeal(meal.key)}
             className={`rounded-2xl px-4 py-4 text-left font-black transition ${
               isSelected
-                ? 'bg-orange-500 text-white shadow-sm'
+                ? 'bg-orange-500 text-espresso shadow-sm'
                 : 'bg-cream-50 text-stone-800 ring-1 ring-bark hover:bg-orange-50'
             }`}
           >

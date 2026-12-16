@@ -194,7 +194,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
                 <button
                   type="submit"
                   disabled={busy || !newName.trim()}
-                  className="shrink-0 rounded-xl bg-terracotta px-4 py-2 text-sm font-bold text-white transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-60"
+                  className="shrink-0 rounded-xl bg-terracotta px-4 py-2 text-sm font-bold text-espresso transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy ? '…' : 'Créer'}
                 </button>

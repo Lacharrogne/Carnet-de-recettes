@@ -265,7 +265,7 @@ export default function PublicProfilePage() {
         <div className="grid grid-cols-1 gap-8 px-6 py-8 lg:grid-cols-[0.75fr_1.25fr] lg:px-10 lg:py-10">
           <div className="flex flex-col items-center justify-center rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
             <div className="relative">
-              <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-5xl font-black text-white ring-4 ring-white">
+              <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-5xl font-black text-espresso ring-4 ring-white">
                 {displayedAvatarUrl ? (
                   <img
                     src={displayedAvatarUrl}

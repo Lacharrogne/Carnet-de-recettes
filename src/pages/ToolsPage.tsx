@@ -227,7 +227,7 @@ export default function ToolsPage() {
               </div>
 
               <div className="mt-7 flex items-center justify-between border-t border-black/5 pt-5">
-                <span className="rounded-full bg-orange-500 px-5 py-3 text-sm font-black text-white shadow-sm transition group-hover:bg-orange-600">
+                <span className="rounded-full bg-orange-500 px-5 py-3 text-sm font-black text-espresso shadow-sm transition group-hover:bg-orange-400">
                   {tool.buttonLabel}
                 </span>
 

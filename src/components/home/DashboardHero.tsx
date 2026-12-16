@@ -4,7 +4,6 @@ import { ShoppingCart, UtensilsCrossed } from 'lucide-react'
 import Button from '../ui/Button'
 import IconTile from '../ui/IconTile'
 import MagicRecipeButton from './MagicRecipeButton'
-import { LOGO_SRC } from '../../data/brand'
 import type { Recipe } from '../../types/recipe'
 
 type DashboardHeroProps = {
@@ -34,29 +33,32 @@ export default function DashboardHero({
   surpriseDisabled,
 }: DashboardHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-[2rem] bg-cream-50 shadow-card ring-1 ring-bark sm:rounded-[2.5rem]">
-      {/* Décor doux */}
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-orange-100/70 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-amber-100/70 blur-3xl" />
+    <div className="relative overflow-hidden rounded-[2rem] bg-terracotta shadow-lift sm:rounded-[2.5rem]">
 
       <div className="relative grid grid-cols-1 gap-8 px-5 py-8 md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:px-12 md:py-14">
         {/* Colonne gauche : accueil personnalisé */}
         <div className="flex flex-col justify-center">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-terracotta sm:text-sm">
+          <p className="inline-flex -rotate-2 self-start rounded-full bg-honey px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-espresso shadow-sm sm:text-sm">
             {getGreeting()}, {userName}
           </p>
 
-          <h1 className="mt-3 font-display text-4xl font-black leading-[1.05] text-espresso sm:text-5xl md:text-6xl">
+          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] text-espresso sm:text-5xl md:text-6xl">
             On mijote quoi aujourd’hui&nbsp;?
           </h1>
 
-          <p className="mt-5 max-w-md text-base leading-7 text-cacao/80 sm:text-lg sm:leading-8">
+          <p className="mt-5 max-w-md text-base font-semibold leading-7 text-espresso sm:text-lg sm:leading-8">
             Ton carnet est prêt. Une envie, une idée&nbsp;? Tout est là, bien au
             chaud.
           </p>
 
           <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:gap-4">
-            <Button to="/add-recipe" size="lg" fullWidth className="sm:w-auto">
+            <Button
+              to="/add-recipe"
+              variant="soft"
+              size="lg"
+              fullWidth
+              className="sm:w-auto"
+            >
               Ajouter une recette
             </Button>
 
@@ -73,19 +75,18 @@ export default function DashboardHero({
         </div>
 
         {/* Colonne droite : la carte « On cuisine quoi ? » */}
-        <div className="relative">
-          <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.25rem] sm:p-6">
+        <div className="relative pt-24 sm:pt-28 md:pt-24">
+          {/* Chloé, en toque, se penche au-dessus de la carte du jour */}
+          <img
+            src="/chloe-buste.svg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-6 top-0 h-[8.5rem] w-auto select-none sm:right-10 sm:h-[10rem] md:h-[8.5rem]"
+          />
+          <div className="relative z-10 rounded-[2rem] bg-card p-5 shadow-card sm:rounded-[2.25rem] sm:p-6">
             <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-5">
-              <div className="relative h-16 w-16 shrink-0 overflow-visible sm:h-20 sm:w-20">
-                <img
-                  src={LOGO_SRC}
-                  alt="Logo Carnet de recettes"
-                  className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-md sm:h-28 sm:w-28"
-                />
-              </div>
-
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta sm:text-sm">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
                   Aujourd’hui
                 </p>
                 <p className="font-display text-xl font-bold text-espresso sm:text-2xl">
@@ -117,7 +118,7 @@ export default function DashboardHero({
 
                 <span
                   aria-hidden="true"
-                  className="text-hazel transition group-hover:translate-x-0.5 group-hover:text-terracotta"
+                  className="text-hazel transition group-hover:translate-x-0.5 group-hover:text-terracotta-deep"
                 >
                   →
                 </span>
@@ -145,7 +146,7 @@ export default function DashboardHero({
 
                 <span
                   aria-hidden="true"
-                  className="text-hazel transition group-hover:translate-x-0.5 group-hover:text-terracotta"
+                  className="text-hazel transition group-hover:translate-x-0.5 group-hover:text-terracotta-deep"
                 >
                   →
                 </span>

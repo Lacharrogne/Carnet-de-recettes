@@ -23,7 +23,7 @@ export default function SubscriptionPage() {
 
       <a
         href={SUBSCRIPTION_HUB_URL}
-        className="mt-5 inline-flex rounded-full bg-terracotta px-6 py-3 font-bold text-white shadow-soft transition hover:bg-terracotta-deep"
+        className="mt-5 inline-flex rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition hover:bg-orange-400"
       >
         Continuer vers Les Carnets
       </a>

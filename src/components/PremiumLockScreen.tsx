@@ -35,7 +35,7 @@ export default function PremiumLockScreen() {
       <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <a
           href={SUBSCRIPTION_HUB_URL}
-          className="w-full rounded-full bg-terracotta px-6 py-3 font-bold text-white shadow-soft transition hover:bg-terracotta-deep sm:w-auto"
+          className="w-full rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition hover:bg-orange-400 sm:w-auto"
         >
           Voir l’offre
         </a>

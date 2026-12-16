@@ -360,7 +360,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta sm:text-sm">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
                       Aujourd’hui
                     </p>
                     <p className="font-display text-xl font-bold text-espresso sm:text-2xl">
@@ -418,7 +418,7 @@ export default function HomePage() {
                 <p className="truncate text-sm text-hazel">{link.description}</p>
               </div>
 
-              <span className="ml-auto text-hazel transition group-hover:translate-x-0.5 group-hover:text-terracotta">
+              <span className="ml-auto text-hazel transition group-hover:translate-x-0.5 group-hover:text-terracotta-deep">
                 →
               </span>
             </Link>
@@ -586,7 +586,7 @@ export default function HomePage() {
               <span className="animate-spin">🎲</span>
             </div>
 
-            <p className="text-sm font-bold uppercase tracking-[0.12em] text-terracotta">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-terracotta-deep">
               Le carnet choisit...
             </p>
 
@@ -614,7 +614,7 @@ export default function HomePage() {
               </div>
 
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta sm:text-sm">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
                   Recette surprise
                 </p>
 

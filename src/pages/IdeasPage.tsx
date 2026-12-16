@@ -389,7 +389,7 @@ export default function IdeasPage() {
                 >
                   <div className="mb-4 flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 font-black text-white ring-2 ring-white">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 font-black text-espresso ring-2 ring-white">
                         {authorAvatarUrl ? (
                           <img
                             src={authorAvatarUrl}
