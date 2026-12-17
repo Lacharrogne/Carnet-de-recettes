@@ -24,6 +24,9 @@ import { getRecipeRatings, type RecipeRating } from '../services/reviews'
 import { getShoppingListItems } from '../services/shoppingList'
 import { PLANNER_STORAGE_KEY, getSavedPlanner } from '../lib/weeklyPlanner'
 import { buildKitchenReminders } from '../lib/kitchenReminders'
+import { buildTrialReminder } from '../lib/reminders'
+import { useEntitlement } from '../lib/useEntitlement'
+import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 import DailyReminder from '../components/playful/DailyReminder'
 import type { Recipe } from '../types/recipe'
 
@@ -98,6 +101,7 @@ const QUICK_LINKS: {
 
 export default function HomePage() {
   const { user } = useAuth()
+  const entitlement = useEntitlement()
 
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
@@ -275,14 +279,22 @@ export default function HomePage() {
     setRandomizing(false)
   }
 
+  const trialReminder = buildTrialReminder(
+    entitlement.status,
+    entitlement.daysLeft,
+    SUBSCRIPTION_HUB_URL,
+  )
   const dailyReminders =
     user && !loading
-      ? buildKitchenReminders(
+      ? [
+          ...(trialReminder ? [trialReminder] : []),
+          ...buildKitchenReminders(
           getSavedPlanner(),
           (recipeId) =>
             recipes.find((recipe) => String(recipe.id) === recipeId)?.title ?? null,
-          shoppingCount,
-        )
+            shoppingCount,
+          ),
+        ]
       : []
 
   return (
