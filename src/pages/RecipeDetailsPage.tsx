@@ -21,11 +21,8 @@ import {
   useCookingHistory,
   getCookingEntry,
   getCookingHistory,
-  formatCookedDate,
 } from '../lib/cookingHistory'
-import { findLinkedRecipe } from '../lib/recipeLinks'
 import {
-  formatTimerTime,
   getStepTimers,
   type StepTimer,
 } from '../lib/stepTimers'
@@ -48,11 +45,14 @@ import {
 } from '../services/recipes'
 import { addRecipeIngredientsToShoppingList } from '../services/shoppingList'
 import { getRecipeNote, saveRecipeNote } from '../services/recipeNotes'
-import AddToCollectionMenu from '../components/recipes/AddToCollectionMenu'
 import RecipeNutritionCard from '../components/recipes/RecipeNutritionCard'
 import type { Recipe } from '../types/recipe'
+import { GuidedCookingMode } from '../components/recipes/GuidedCookingMode'
 import { pickCookingCelebration } from '../lib/cookingMilestones'
 import { celebrate } from '../lib/playful'
+import { RecipeIngredientsAndSteps } from '../components/recipes/RecipeIngredientsAndSteps'
+import { RecipeQuickActions } from '../components/recipes/RecipeQuickActions'
+import { RecipeHero } from '../components/recipes/RecipeHero'
 
 /** Horodatage de fin d'un minuteur lancé maintenant (appelé depuis un clic). */
 function deadlineIn(seconds: number) {
@@ -815,241 +815,33 @@ export default function RecipeDetailsPage() {
       totalTime={totalTime}
     />
       {guidedCookingOpen && currentStep && (
-        <div className="fixed inset-0 z-[100] overflow-y-auto bg-cream-50 px-4 py-4 print:hidden sm:px-5 sm:py-6">
-          <div className="mx-auto flex min-h-full max-w-5xl flex-col">
-            <div className="mb-5 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-xs font-black uppercase tracking-wide text-orange-600 sm:text-sm">
-                  Mode cuisson guidée
-                </p>
-
-                <h1 className="mt-2 line-clamp-2 text-2xl font-black text-stone-950 sm:text-3xl md:text-5xl">
-                  {recipe.title}
-                </h1>
-              </div>
-
-              <button
-                type="button"
-                onClick={closeGuidedCooking}
-                className="w-full rounded-full bg-card ring-1 ring-bark px-5 py-3 font-black text-orange-700 shadow-sm transition hover:bg-orange-50 sm:w-auto"
-              >
-                Quitter
-              </button>
-            </div>
-
-            <div className="mb-5 rounded-full bg-white p-2 shadow-sm ring-1 ring-bark sm:mb-8">
-              <div
-                className="h-3 rounded-full bg-orange-500 transition-all sm:h-4"
-                style={{ width: `${guidedProgress}%` }}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 flex-1 gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
-              <aside className="rounded-[1.75rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2rem] sm:p-6">
-                <p className="font-black text-orange-600">Ingrédients</p>
-
-                <p className="mt-1 text-sm font-semibold text-stone-500">
-                  Quantités pour {selectedServings} personne
-                  {selectedServings > 1 ? 's' : ''} · touchez un ingrédient
-                  quand il est prêt
-                </p>
-
-                <ul className="mt-5 max-h-[320px] space-y-3 overflow-y-auto pr-1 lg:max-h-none lg:overflow-visible">
-                  {scaledIngredients.map((ingredient, index) => {
-                    const isPrepared = preparedIngredients.includes(index)
-                    const isInStep = currentStepIngredientIndexes.includes(index)
-                    return (
-                      <li key={`${ingredient}-${index}`}>
-                        <button
-                          type="button"
-                          onClick={() => togglePrepared(index)}
-                          aria-pressed={isPrepared}
-                          className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold transition sm:text-base ${
-                            isInStep
-                              ? 'bg-orange-50 text-stone-900 ring-2 ring-orange-400'
-                              : 'bg-cream-50 text-stone-700'
-                          } ${isPrepared ? 'opacity-50' : ''}`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-xs font-black ${
-                              isPrepared ? 'bg-green-600 text-white' : 'ring-1 ring-stone-300'
-                            }`}
-                          >
-                            {isPrepared ? '✓' : ''}
-                          </span>
-                          <span className={`min-w-0 flex-1 ${isPrepared ? 'line-through' : ''}`}>
-                            {ingredient}
-                          </span>
-                          {isInStep && (
-                            <span className="shrink-0 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-black text-espresso">
-                              Étape
-                            </span>
-                          )}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </aside>
-
-              <main
-                className="flex flex-col justify-between rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-8 md:rounded-[2.5rem] md:p-10"
-                onTouchStart={(event) => {
-                  const touch = event.touches[0]
-                  swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null
-                }}
-                onTouchEnd={(event) => {
-                  const touch = event.changedTouches[0]
-                  if (touch) handleSwipeEnd(touch.clientX, touch.clientY)
-                }}
-              >
-                <div>
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
-                    <span className="rounded-full bg-orange-100 px-4 py-2 text-sm font-black text-orange-700 sm:px-5">
-                      Étape {currentStepIndex + 1} sur {recipe.steps.length}
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      {screenKeptAwake && (
-                        <span
-                          title="L’écran reste allumé pendant la cuisine"
-                          className="rounded-full bg-green-50 px-4 py-2 text-sm font-black text-green-700 ring-1 ring-green-100 sm:px-5"
-                        >
-                          🔆 Écran allumé
-                        </span>
-                      )}
-
-                      <span className="rounded-full bg-cream-50 px-4 py-2 text-sm font-black text-stone-700 ring-1 ring-bark sm:px-5">
-                        {guidedProgress}&nbsp;%
-                      </span>
-                    </div>
-                  </div>
-
-                  {currentStepIngredientIndexes.length > 0 && (
-                    <div className="mb-4 flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-black text-orange-600">
-                        Pour cette étape :
-                      </span>
-                      {currentStepIngredientIndexes.map((index) => (
-                        <span
-                          key={index}
-                          className="rounded-full bg-orange-50 px-3 py-1 text-sm font-bold text-stone-800 ring-1 ring-orange-200"
-                        >
-                          {scaledIngredients[index]}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <p className="text-2xl font-black leading-relaxed text-stone-950 sm:text-3xl md:text-5xl md:leading-relaxed">
-                    {currentStep}
-                  </p>
-
-                  <p className="mt-3 text-xs font-semibold text-stone-400 sm:hidden">
-                    Glissez vers la gauche ou la droite pour changer d’étape.
-                  </p>
-
-                  {currentStepTimers.length > 0 && (
-                    <div className="mt-6 rounded-[1.75rem] bg-cream-50 p-5 ring-1 ring-bark sm:mt-8 sm:rounded-[2rem]">
-                      <p className="font-black text-orange-600">
-                        Minuteur détecté
-                      </p>
-
-                      <div className="mt-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
-                        {currentStepTimers.map((timer) => (
-                          <button
-                            key={`${timer.label}-${timer.seconds}`}
-                            type="button"
-                            onClick={() => startTimer(timer)}
-                            className="rounded-full bg-orange-500 px-5 py-3 font-black text-espresso shadow-sm transition hover:bg-orange-400"
-                          >
-                            Lancer {timer.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {activeTimerSeconds !== null && (
-                    <div className="mt-6 rounded-[1.75rem] bg-stone-950 p-5 text-white shadow-sm sm:mt-8 sm:rounded-[2rem] sm:p-6">
-                      <p className="text-sm font-black uppercase tracking-wide text-orange-300">
-                        Minuteur {activeTimerLabel}
-                        {activeTimerStep !== null && activeTimerStep !== currentStepIndex
-                          ? ` · étape ${activeTimerStep + 1}`
-                          : ''}
-                      </p>
-
-                      <p className="mt-3 text-4xl font-black sm:text-5xl">
-                        {formatTimerTime(remainingTimerSeconds)}
-                      </p>
-
-                      {remainingTimerSeconds === 0 && (
-                        <p className="mt-3 font-bold text-green-300">
-                          Minuteur terminé !
-                        </p>
-                      )}
-
-                      <div className="mt-5 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
-                        <button
-                          type="button"
-                          onClick={toggleTimer}
-                          className="rounded-full bg-white px-5 py-3 font-black text-stone-950 transition hover:bg-orange-50"
-                        >
-                          {timerRunning
-                            ? 'Pause'
-                            : remainingTimerSeconds === 0
-                              ? 'Relancer'
-                              : 'Reprendre'}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={resetTimer}
-                          className="rounded-full border border-white/20 px-5 py-3 font-black text-white transition hover:bg-white/10"
-                        >
-                          Réinitialiser
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={goToPreviousStep}
-                    disabled={currentStepIndex === 0}
-                    className="rounded-full bg-card ring-1 ring-bark px-6 py-4 font-black text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    ← Précédent
-                  </button>
-
-                  {currentStepIndex === recipe.steps.length - 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleMarkCooked()
-                        closeGuidedCooking()
-                      }}
-                      className="rounded-full bg-green-600 px-6 py-4 font-black text-white shadow-sm transition hover:bg-green-700"
-                    >
-                      Terminer la recette
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={goToNextStep}
-                      className="rounded-full bg-orange-500 px-6 py-4 font-black text-espresso shadow-sm transition hover:bg-orange-400"
-                    >
-                      Suivant →
-                    </button>
-                  )}
-                </div>
-              </main>
-            </div>
-          </div>
-        </div>
+        <GuidedCookingMode
+          recipe={recipe}
+          closeGuidedCooking={closeGuidedCooking}
+          guidedProgress={guidedProgress}
+          selectedServings={selectedServings}
+          scaledIngredients={scaledIngredients}
+          preparedIngredients={preparedIngredients}
+          currentStepIngredientIndexes={currentStepIngredientIndexes}
+          togglePrepared={togglePrepared}
+          swipeStartRef={swipeStart}
+          handleSwipeEnd={handleSwipeEnd}
+          currentStepIndex={currentStepIndex}
+          screenKeptAwake={screenKeptAwake}
+          currentStep={currentStep}
+          currentStepTimers={currentStepTimers}
+          startTimer={startTimer}
+          activeTimerSeconds={activeTimerSeconds}
+          activeTimerLabel={activeTimerLabel}
+          activeTimerStep={activeTimerStep}
+          remainingTimerSeconds={remainingTimerSeconds}
+          toggleTimer={toggleTimer}
+          timerRunning={timerRunning}
+          resetTimer={resetTimer}
+          goToPreviousStep={goToPreviousStep}
+          handleMarkCooked={handleMarkCooked}
+          goToNextStep={goToNextStep}
+        />
       )}
 
       <section className="space-y-8 sm:space-y-10 print:hidden">
@@ -1076,483 +868,49 @@ export default function RecipeDetailsPage() {
 
         <div className="space-y-8">
           <div className="min-w-0 space-y-8">
-          <article className="overflow-hidden rounded-[2rem] bg-cream-50 shadow-card ring-1 ring-bark sm:rounded-[2.5rem]">
-          <div>
-            <div className="relative w-full bg-cream-200">
-              {typeof imageToDisplay === 'string' &&
-              imageToDisplay.startsWith('http') ? (
-                <img
-                  src={imageToDisplay}
-                  alt={recipe.title}
-                  className="h-72 w-full object-cover sm:h-96 lg:h-[30rem]"
-                />
-              ) : (
-                <div className="flex h-72 items-center justify-center text-7xl sm:h-96 sm:text-8xl lg:h-[30rem]">
-                  {recipe.image || '🍽️'}
-                </div>
-              )}
-            </div>
+          <RecipeHero
+            imageToDisplay={imageToDisplay}
+            recipe={recipe}
+            authorAvatarUrl={authorAvatarUrl}
+            authorName={authorName}
+            authorLetter={authorLetter}
+            authorBio={authorBio}
+            totalTime={totalTime}
+            selectedServings={selectedServings}
+          />
 
-            <div className="px-5 py-7 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-              <div className="min-w-0">
-              <div className="mb-5 flex flex-wrap items-center gap-2 sm:gap-3">
-                <span className="rounded-full bg-terracotta-soft px-4 py-2 text-xs font-bold text-terracotta-deep sm:text-sm">
-                  {recipe.category}
-                </span>
+        <RecipeQuickActions
+          isOwner={isOwner}
+          openGuidedCooking={openGuidedCooking}
+          recipe={recipe}
+          handleMarkCooked={handleMarkCooked}
+          cookEntry={cookEntry}
+          handleToggleFavorite={handleToggleFavorite}
+          favoriteLoading={favoriteLoading}
+          isFavorite={isFavorite}
+          handleShare={handleShare}
+          handleCopyLink={handleCopyLink}
+          handlePrint={handlePrint}
+          handleDuplicate={handleDuplicate}
+          isDuplicating={isDuplicating}
+          handleDelete={handleDelete}
+          isDeleting={isDeleting}
+          handleUndoCooked={handleUndoCooked}
+        />
 
-                <span className="rounded-full bg-card px-4 py-2 text-xs font-bold text-cacao shadow-soft ring-1 ring-bark sm:text-sm">
-                  {recipe.difficulty}
-                </span>
-              </div>
-
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
-                Recette maison
-              </p>
-
-              <h1 className="text-3xl font-black tracking-tight text-stone-950 sm:text-4xl md:text-5xl">
-                {recipe.title}
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-base leading-7 text-stone-600 sm:mt-5 sm:text-lg sm:leading-8">
-                {recipe.description}
-              </p>
-
-              {recipe.userId && (
-                <Link
-                  to={`/users/${recipe.userId}`}
-                  className="mt-6 block rounded-[1.75rem] bg-white p-4 shadow-sm ring-1 ring-bark transition hover:bg-orange-50 print:hidden sm:mt-7 sm:rounded-[2rem] sm:p-5"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-xl font-black text-espresso ring-2 ring-white sm:h-16 sm:w-16 sm:text-2xl">
-                      {authorAvatarUrl ? (
-                        <img
-                          src={authorAvatarUrl}
-                          alt={authorName}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        authorLetter
-                      )}
-                    </div>
-
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-stone-500">
-                        Recette proposée par
-                      </p>
-
-                      <p className="truncate text-lg font-black text-stone-950">
-                        {authorName}
-                      </p>
-
-                      <p className="mt-1 text-sm font-bold text-orange-700">
-                        Voir le profil →
-                      </p>
-                    </div>
-                  </div>
-
-                  {authorBio && (
-                    <p className="mt-4 line-clamp-3 leading-7 text-stone-600">
-                      {authorBio}
-                    </p>
-                  )}
-                </Link>
-              )}
-
-              <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4">
-                <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
-                  <p className="text-xs font-medium text-stone-500 sm:text-sm">
-                    Préparation
-                  </p>
-
-                  <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-                    {recipe.prepTime} min
-                  </p>
-                </div>
-
-                <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
-                  <p className="text-xs font-medium text-stone-500 sm:text-sm">
-                    Cuisson
-                  </p>
-
-                  <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-                    {recipe.cookTime} min
-                  </p>
-                </div>
-
-                <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
-                  <p className="text-xs font-medium text-stone-500 sm:text-sm">
-                    Total
-                  </p>
-
-                  <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-                    {totalTime} min
-                  </p>
-                </div>
-
-                <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
-                  <p className="text-xs font-medium text-stone-500 sm:text-sm">
-                    Portions
-                  </p>
-
-                  <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-                    {selectedServings} pers.
-                  </p>
-                </div>
-              </div>
-
-              {recipe.tags.length > 0 && (
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {recipe.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-cream-300 px-3 py-1 text-sm font-semibold text-stone-600"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-              </div>
-
-                        </div>
-          </div>
-        </article>
-
-        <div className="rounded-[1.75rem] bg-white p-4 shadow-sm ring-1 ring-bark print:hidden sm:rounded-[2rem] sm:p-5">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <p className="text-xs font-black uppercase tracking-wide text-orange-600 sm:text-sm">
-                    Actions rapides
-                  </p>
-
-                  {isOwner && (
-                    <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
-                      Votre recette
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-4">
-                  <Button
-                    type="button"
-                    onClick={openGuidedCooking}
-                    disabled={recipe.steps.length === 0}
-                    fullWidth
-                    size="lg"
-                  >
-                    <span>▶</span>
-                    <span>Lancer la recette</span>
-                  </Button>
-
-                  <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
-                    <button
-                      type="button"
-                      data-burst="🎉,👩‍🍳,✨,🍽️"
-                      data-burst-count="14"
-                      onClick={handleMarkCooked}
-                      className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40"
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-soft text-xl transition group-hover:scale-110">
-                        ✅
-                      </span>
-                      <span className="text-xs font-bold leading-tight text-cacao">
-                        {cookEntry ? `Cuisiné ×${cookEntry.count}` : 'J’ai cuisiné'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleToggleFavorite}
-                      disabled={favoriteLoading}
-                      className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <span
-                        className={`flex h-11 w-11 items-center justify-center rounded-full text-xl transition group-hover:scale-110 ${
-                          isFavorite
-                            ? 'bg-terracotta text-espresso'
-                            : 'bg-terracotta-soft text-terracotta-deep'
-                        }`}
-                      >
-                        {isFavorite ? '♥' : '♡'}
-                      </span>
-                      <span className="text-xs font-bold leading-tight text-cacao">
-                        Favoris
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleShare}
-                      className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40"
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-honey-soft text-xl transition group-hover:scale-110">
-                        📤
-                      </span>
-                      <span className="text-xs font-bold leading-tight text-cacao">
-                        Partager
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleCopyLink}
-                      className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40"
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-honey-soft text-xl transition group-hover:scale-110">
-                        🔗
-                      </span>
-                      <span className="text-xs font-bold leading-tight text-cacao">
-                        Copier
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handlePrint}
-                      className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40"
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-soft text-xl transition group-hover:scale-110">
-                        🖨️
-                      </span>
-                      <span className="text-xs font-bold leading-tight text-cacao">
-                        Imprimer
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleDuplicate}
-                      disabled={isDuplicating}
-                      className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-terracotta-soft text-xl transition group-hover:scale-110">
-                        📄
-                      </span>
-                      <span className="text-xs font-bold leading-tight text-cacao">
-                        {isDuplicating ? '…' : 'Dupliquer'}
-                      </span>
-                    </button>
-
-                    <AddToCollectionMenu recipeId={recipe.id} />
-
-                    {isOwner && (
-                      <>
-                        <Link
-                          to={`/recipes/${recipe.id}/edit`}
-                          className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-terracotta/40"
-                        >
-                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-honey-soft text-xl transition group-hover:scale-110">
-                            ✏️
-                          </span>
-                          <span className="text-xs font-bold leading-tight text-cacao">
-                            Modifier
-                          </span>
-                        </Link>
-
-                        <button
-                          type="button"
-                          onClick={handleDelete}
-                          disabled={isDeleting}
-                          className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream-50 px-2 py-4 text-center ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-white hover:ring-danger disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-danger-soft text-xl transition group-hover:scale-110">
-                            🗑️
-                          </span>
-                          <span className="text-xs font-bold leading-tight text-danger-deep">
-                            {isDeleting ? '…' : 'Supprimer'}
-                          </span>
-                        </button>
-                      </>
-                    )}
-                  </div>
-
-                  {cookEntry && (
-                    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-sage-deep">
-                      <span>
-                        🍳 Déjà cuisiné {cookEntry.count} fois · dernière fois le{' '}
-                        {formatCookedDate(cookEntry.lastCookedAt)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleUndoCooked}
-                        className="text-xs font-bold text-hazel underline underline-offset-2 transition hover:text-cacao"
-                      >
-                        annuler
-                      </button>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
-          <section className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-6">
-            <div>
-              <p className="font-bold text-orange-600">À préparer</p>
-
-              <h2 className="text-2xl font-black text-stone-950">
-                Ingrédients
-              </h2>
-
-              <p className="mt-1 text-sm leading-6 text-stone-500 print:hidden">
-                Cliquez sur + pour ajouter uniquement les ingrédients souhaités à
-                votre liste de courses.
-              </p>
-            </div>
-
-            <div className="mt-6 rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark print:hidden sm:p-5">
-              <p className="text-sm font-black uppercase tracking-wide text-orange-600">
-                Adapter les portions
-              </p>
-
-              <p className="mt-2 text-sm font-semibold leading-6 text-stone-500">
-                Recette prévue pour {recipe.servings} personne
-                {recipe.servings > 1 ? 's' : ''}. Les quantités sont
-                recalculées automatiquement.
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={decreaseServings}
-                  disabled={selectedServings <= 1}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-card ring-1 ring-bark text-xl font-black text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  −
-                </button>
-
-                <div className="flex-1 rounded-full bg-white px-5 py-3 text-center font-black text-stone-950 shadow-sm ring-1 ring-bark sm:flex-none sm:px-6">
-                  {selectedServings} personne{selectedServings > 1 ? 's' : ''}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={increaseServings}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 text-xl font-black text-espresso transition hover:bg-orange-400"
-                >
-                  +
-                </button>
-
-                <button
-                  type="button"
-                  onClick={resetServings}
-                  className="w-full rounded-full bg-card ring-1 ring-bark px-5 py-3 text-sm font-bold text-orange-700 transition hover:bg-orange-50 sm:w-auto"
-                >
-                  Revenir à {recipe.servings} pers.
-                </button>
-              </div>
-
-              <div className="mt-4 grid grid-cols-4 gap-2 sm:flex sm:flex-wrap">
-                {[2, 4, 6, 8].map((servingValue) => (
-                  <button
-                    key={servingValue}
-                    type="button"
-                    onClick={() => setSelectedServings(servingValue)}
-                    className={`rounded-full px-3 py-2 text-sm font-black transition sm:px-4 ${
-                      selectedServings === servingValue
-                        ? 'bg-orange-500 text-espresso'
-                        : 'bg-white text-orange-700 ring-1 ring-bark hover:bg-orange-50'
-                    }`}
-                  >
-                    {servingValue}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {recipe.ingredients.length > 0 ? (
-              <ul className="mt-6 space-y-3">
-                {scaledIngredients.map((ingredient, index) => {
-                  const linkedRecipe = findLinkedRecipe(
-                    ingredient,
-                    allRecipes,
-                    recipe.id,
-                  )
-
-                  return (
-                    <li
-                      key={`${ingredient}-${index}`}
-                      className="rounded-[1.4rem] bg-cream-100 px-4 py-3 text-stone-700"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="font-black text-orange-600">•</span>
-
-                        <span className="min-w-0 flex-1 text-sm font-medium leading-6 sm:text-base">
-                          {ingredient}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleAddIngredientToShoppingList(ingredient, index)
-                          }
-                          disabled={addingIngredientIndex === index}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-lg font-black text-espresso transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60 print:hidden"
-                          aria-label={`Ajouter ${ingredient} à la liste de courses`}
-                          title="Ajouter à la liste de courses"
-                        >
-                          {addingIngredientIndex === index ? '…' : '+'}
-                        </button>
-                      </div>
-
-                      {linkedRecipe && (
-                        <Link
-                          to={`/recipes/${linkedRecipe.id}`}
-                          className="mt-2 ml-6 inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700 transition hover:bg-orange-200 print:hidden"
-                          title={`Voir la recette « ${linkedRecipe.title} »`}
-                        >
-                          🔗 Voir la recette « {linkedRecipe.title} »
-                        </Link>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <p className="mt-4 text-stone-500">Aucun ingrédient renseigné.</p>
-            )}
-          </section>
-
-          <section className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-bold text-orange-600">En cuisine</p>
-
-                <h2 className="text-2xl font-black text-stone-950">
-                  Préparation
-                </h2>
-              </div>
-
-              <Button
-                type="button"
-                onClick={openGuidedCooking}
-                disabled={recipe.steps.length === 0}
-                className="w-full print:hidden sm:w-auto"
-              >
-                ▶ Lancer
-              </Button>
-            </div>
-
-            {recipe.steps.length > 0 ? (
-              <ol className="mt-6 space-y-4">
-                {recipe.steps.map((step, index) => (
-                  <li
-                    key={`${step}-${index}`}
-                    className="flex gap-3 rounded-[1.4rem] bg-cream-50 px-4 py-4 text-stone-700 ring-1 ring-bark sm:gap-4"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-black text-espresso">
-                      {index + 1}
-                    </span>
-
-                    <span className="text-sm leading-7 sm:text-base">
-                      {step}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="mt-4 text-stone-500">Aucune étape renseignée.</p>
-            )}
-          </section>
-        </div>
+        <RecipeIngredientsAndSteps
+          recipe={recipe}
+          decreaseServings={decreaseServings}
+          selectedServings={selectedServings}
+          increaseServings={increaseServings}
+          resetServings={resetServings}
+          setSelectedServings={setSelectedServings}
+          scaledIngredients={scaledIngredients}
+          allRecipes={allRecipes}
+          handleAddIngredientToShoppingList={handleAddIngredientToShoppingList}
+          addingIngredientIndex={addingIngredientIndex}
+          openGuidedCooking={openGuidedCooking}
+        />
 
         </div>
           <div>

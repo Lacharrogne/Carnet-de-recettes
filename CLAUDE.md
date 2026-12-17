@@ -73,7 +73,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   (`src/lib/syncDiff.ts`, `src/lib/cloudSync.ts`), jamais en remplaçant tout.
 - **Logique pure et testée** : `src/lib/*` (courses, portions, nutrition,
   minuteurs d'étapes, import de texte, tri protéines, frigo…), tests à côté.
-- **Pages lourdes** : `RecipeDetailsPage` (mode cuisine guidé),
+- **Pages lourdes** : `RecipeDetailsPage` (blocs dans `src/components/recipes/` : `RecipeHero`, `RecipeQuickActions`, `RecipeIngredientsAndSteps`, `GuidedCookingMode`),
   `MealPlannerPage`, `ShoppingListPage`, `RecipesPage`.
 - **Passerelles** : `src/lib/budgetLink.ts` envoie les courses vers le budget
   (lien prérempli) ; `?tri=proteines&source=sport` vient du sport.
