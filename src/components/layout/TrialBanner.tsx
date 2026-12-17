@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/useAuth'
 import { useEntitlement } from '../../lib/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../../config/subscription'
+import { TRIAL_ENDING_DAYS } from '../../lib/reminders'
 
 const DISMISS_KEY = 'recettes-trial-banner-dismissed'
 
@@ -41,7 +42,7 @@ export default function TrialBanner() {
     }
   }, [])
 
-  if (!user || loading || dismissed) {
+  if (!user || loading) {
     return null
   }
 
@@ -50,6 +51,12 @@ export default function TrialBanner() {
   }
 
   const isExpired = status === 'expired'
+  // Derniers jours d'essai : message plus direct, et plus masquable.
+  const isEnding = !isExpired && daysLeft <= TRIAL_ENDING_DAYS
+
+  if (dismissed && !isEnding) {
+    return null
+  }
 
   function handleDismiss() {
     setDismissed(true)
@@ -71,16 +78,19 @@ export default function TrialBanner() {
         <p className="min-w-0 flex-1 font-semibold text-honey-deep">
           {isExpired
             ? 'Votre essai gratuit est terminé.'
-            : `Essai gratuit — il vous reste ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`}
+            : isEnding
+              ? `Plus que ${daysLeft} jour${daysLeft > 1 ? 's' : ''} d’essai : abonnez-vous pour garder votre carnet.`
+              : `Essai gratuit — il vous reste ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`}
         </p>
 
         <a
           href={SUBSCRIPTION_HUB_URL}
           className="shrink-0 rounded-full bg-terracotta px-4 py-1.5 font-bold text-espresso shadow-soft transition hover:bg-orange-400"
         >
-          {isExpired ? "S'abonner" : "Voir l'offre"}
+          {isExpired || isEnding ? "S'abonner" : "Voir l'offre"}
         </a>
 
+        {!isEnding && (
         <button
           type="button"
           onClick={handleDismiss}
@@ -89,6 +99,7 @@ export default function TrialBanner() {
         >
           ✕
         </button>
+        )}
       </div>
     </div>
   )
