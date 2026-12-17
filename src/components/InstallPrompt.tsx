@@ -123,7 +123,7 @@ export default function InstallPrompt() {
               Installer Carnet de recettes
             </p>
             <p className="mt-0.5 text-xs font-semibold text-cacao/60">
-              Ajoute l'app à ton écran d'accueil pour un accès direct, en plein
+              Ajoutez l'app à votre écran d'accueil pour un accès direct, en plein
               écran.
             </p>
           </div>

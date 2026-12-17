@@ -14,7 +14,8 @@ export default function CursorSelector() {
   return (
     <section
       aria-labelledby="cursor-selector-title"
-      className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark"
+      // Écran tactile seul (téléphone, tablette) : pas de curseur, rien à régler.
+      className="[@media(hover:none)]:hidden rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark"
     >
       <div className="mb-5">
         <p className="font-bold text-orange-700">Apparence</p>

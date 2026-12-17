@@ -12,6 +12,15 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Vérification mobile : petits défauts corrigés
+
+- **Ce qui change** :
+  - **Menu mobile** : en ouvrant le menu, une bande censée adoucir le défilement recouvrait le haut du contenu (le bouton « Accueil »). Elle se place maintenant au-dessus, sans rien masquer.
+  - **Vouvoiement** : les derniers textes au « tu » (accueil, planning, recettes, formulaire, installation, page d'erreur) passent au « vous », comme le reste du carnet.
+  - **Pourcentages** : espace insécable avant « % » (planning, frigo, mode cuisine).
+  - **Profil** : le choix du curseur est masqué sur les écrans tactiles.
+- **Pourquoi** : revue complète du carnet en taille téléphone (360 et 390 px). Aucune page ne déborde en largeur.
+
 ### Les erreurs de sauvegarde remontent enfin au suivi d'erreurs
 
 - **Ce qui change** : en production, chaque `console.error` (sauvegarde ratée, synchro en échec, lecture refusée…) est désormais envoyé dans `client_errors`, avec son contexte (« Erreur lors de la sauvegarde — Failed to fetch »). Les erreurs Supabase (objets `{ message, code }`) sont lues correctement. Une même erreur vue deux fois (ErrorBoundary puis console) ne part qu'une fois.

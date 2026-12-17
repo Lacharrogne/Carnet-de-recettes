@@ -132,7 +132,7 @@ export default function PlannerPrintView({
         <div className="grid grid-cols-4 gap-3">
           <div className="print-card">
             <p className="text-2xl font-black text-orange-600">
-              {weekCompletion} %
+              {weekCompletion}&nbsp;%
             </p>
             <p className="text-xs font-bold">semaine remplie</p>
           </div>

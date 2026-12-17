@@ -71,7 +71,7 @@ export default function CollectionDetailPage() {
 
     const name = await prompt({
       title: 'Renommer la collection',
-      message: 'Choisis un nouveau nom pour cette collection.',
+      message: 'Choisissez un nouveau nom pour cette collection.',
       defaultValue: collection.name,
       placeholder: 'Nom de la collection',
       confirmLabel: 'Renommer',

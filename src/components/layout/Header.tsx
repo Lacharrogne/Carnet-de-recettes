@@ -579,12 +579,12 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <div className="min-h-[calc(100dvh-68px)] max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-bark bg-cream-50 px-4 py-5 shadow-xl lg:hidden">
+        <div className="min-h-[calc(100dvh-68px)] max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-bark bg-cream-50 px-4 pb-5 shadow-xl lg:hidden">
           {/* Fondu épinglé en haut : le contenu qui défile se fond dans le
               crème au lieu d'être coupé net sous l'en-tête. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none sticky top-0 z-10 -mx-4 -mt-5 h-6 bg-cream-50"
+            className="pointer-events-none sticky top-0 z-10 -mx-4 h-5 bg-cream-50"
           />
           <nav className="mx-auto grid grid-cols-1 max-w-7xl gap-3 pb-4">
             <NavLink

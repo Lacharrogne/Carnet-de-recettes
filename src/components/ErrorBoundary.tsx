@@ -59,8 +59,8 @@ export default class ErrorBoundary extends Component<
         </h1>
 
         <p className="mt-3 leading-7 text-hazel">
-          Cette page n'a pas pu s'afficher correctement. Pas de panique, tes
-          recettes sont en sécurité. Recharge la page ou reviens à l'accueil.
+          Cette page n'a pas pu s'afficher correctement. Pas de panique, vos
+          recettes sont en sécurité. Rechargez la page ou revenez à l'accueil.
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">

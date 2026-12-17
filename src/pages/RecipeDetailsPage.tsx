@@ -921,7 +921,7 @@ export default function RecipeDetailsPage() {
                       )}
 
                       <span className="rounded-full bg-cream-50 px-4 py-2 text-sm font-black text-stone-700 ring-1 ring-bark sm:px-5">
-                        {guidedProgress} %
+                        {guidedProgress}&nbsp;%
                       </span>
                     </div>
                   </div>

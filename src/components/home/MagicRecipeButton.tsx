@@ -12,7 +12,7 @@ type MagicRecipeButtonProps = {
 export default function MagicRecipeButton({
   onClick,
   disabled = false,
-  description = 'Clique ici et le carnet te propose une recette au hasard.',
+  description = 'Cliquez ici et le carnet vous propose une recette au hasard.',
 }: MagicRecipeButtonProps) {
   return (
     <button
