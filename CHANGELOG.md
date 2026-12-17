@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Avis : accord pour être affiché sur le site des Carnets (#53)
+
+- **Ce qui change** : la page « Avis » propose une case « J’accepte que mon avis soit affiché sur le site des Carnets (sans mon e-mail) », avec un prénom ou pseudo facultatif (40 caractères). Rien n’est publié automatiquement : l’équipe choisit ensuite, dans la console d’administration, quels avis consentants apparaissent sur la page d’accueil de la vitrine.
+- **Pourquoi** : rendre la vitrine plus convaincante avec de vrais avis d’utilisateurs, sans jamais en afficher un sans l’accord de son auteur.
+- **À savoir** : les colonnes `public_consent` et `public_name` viennent de la migration 0023 (dépôt vitrine-carnet). Tant qu’elle n’est pas appliquée, l’envoi réessaie automatiquement sans ces champs (erreur `PGRST204`/`42703`) : le message n’est jamais perdu, seul l’accord de publication l’est. `src/lib/feedbackRules.ts` reste identique dans les trois carnets.
+
 ### Plus rapide et plus lisible : audit vitesse et accessibilité (#52)
 
 - **Ce qui change** : les polices Fredoka et Nunito sont hébergées par l'app (`public/fonts`, licence OFL jointe) au lieu d'être chargées chez Google ; le logo affiché est une petite version WebP (`logo-192.webp`, 10 Ko au lieu de 52 Ko) ; un `robots.txt` est ajouté ; le service worker garde polices et logo pour le hors-ligne (version de cache incrémentée). Contrastes : tomate profond (`terracotta-deep`), vert profond (`sage-deep`, `green-700`) et `yellow-700` légèrement assombris, textes gris en `stone-500` minimum, badges verrouillés lisibles (plus d'opacité réduite), carte « Ajouter une recette » du profil en Tomate avec texte encre. Libellés ajoutés aux champs photo (recette, avis, profil) ; la page Avis n'a plus deux zones principales imbriquées.
