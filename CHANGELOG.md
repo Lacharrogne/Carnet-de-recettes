@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Code allégé : la fiche recette découpée en blocs (#51)
+
+- **Ce qui change** : `RecipeDetailsPage` délègue désormais son affichage à cinq composants de `src/components/recipes/` : `RecipeHero` (en-tête), `RecipeQuickActions` (actions rapides), `RecipeIngredientsAndSteps` (ingrédients et étapes, avec `RecipeStepsSection`) et `GuidedCookingMode` (mode cuisine guidé plein écran). La page garde l'état, les minuteurs et les actions, qu'elle passe aux blocs.
+- **Pourquoi** : avec 1 741 lignes d'un seul tenant, la page la plus utilisée était aussi la plus risquée à modifier. Rien ne change à l'écran : les blocs ont été déplacés tels quels.
+- **À savoir** : la page tombe à 1 099 lignes. Le reste, c'est la logique (chargement, minuteurs, favoris, planification) : la découper demanderait des hooks dédiés, laissés pour plus tard. Le mode cuisine reçoit la référence du balayage sous le nom `swipeStartRef` (exigence du lint des hooks).
+
 ### Fin d'essai plus claire
 
 - **Ce qui change** : dans les 3 derniers jours d'essai, le bandeau dit « Plus que 2 jours d'essai : abonnez-vous pour garder votre carnet », propose « S'abonner » et ne se masque plus. Chloé le rappelle aussi une fois par jour dans les rappels du jour.
