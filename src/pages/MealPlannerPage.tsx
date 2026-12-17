@@ -777,7 +777,7 @@ export default function MealPlannerPage() {
                     </p>
                   )}
 
-                  <p className="mt-2 text-xs leading-5 text-stone-400">
+                  <p className="mt-2 text-xs leading-5 text-stone-500">
                     Estimation sur {weekNutrition.counted} repas planifié
                     {weekNutrition.counted > 1 ? 's' : ''} (ingrédients reconnus).
                   </p>

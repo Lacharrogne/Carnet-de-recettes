@@ -151,7 +151,7 @@ export default function CollectionsPage() {
                 type="button"
                 onClick={() => handleDelete(collection.id, collection.name)}
                 aria-label={`Supprimer ${collection.name}`}
-                className="absolute right-4 top-4 rounded-full px-2 py-1 text-stone-400 opacity-0 transition hover:bg-orange-50 hover:text-orange-700 group-hover:opacity-100"
+                className="absolute right-4 top-4 rounded-full px-2 py-1 text-stone-500 opacity-0 transition hover:bg-orange-50 hover:text-orange-700 group-hover:opacity-100"
               >
                 ✕
               </button>

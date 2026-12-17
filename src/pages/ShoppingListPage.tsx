@@ -688,7 +688,7 @@ export default function ShoppingListPage() {
                               </p>
 
                               {line.items.length > 1 && (
-                                <p className="mt-0.5 text-xs font-semibold text-stone-400">
+                                <p className="mt-0.5 text-xs font-semibold text-stone-500">
                                   {line.items.length} ajouts regroupés
                                 </p>
                               )}

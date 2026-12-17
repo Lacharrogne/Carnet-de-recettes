@@ -698,6 +698,7 @@ export default function RecipeForm({
 
             <input
               type="file"
+              aria-label="Photo de la recette"
               accept="image/*"
               onChange={(event) => {
                 const selected = event.target.files?.[0] ?? null

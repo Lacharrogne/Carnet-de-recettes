@@ -128,7 +128,7 @@ export default function RecipeNutritionCard({ recipe }: { recipe: Recipe }) {
         <span className="font-black text-stone-900">{formatEuro(totalCost)}</span>
       </p>
 
-      <p className="mt-3 text-xs leading-5 text-stone-400">
+      <p className="mt-3 text-xs leading-5 text-stone-500">
         Estimation basée sur {recognized}/{totalIngredients} ingrédient
         {totalIngredients > 1 ? 's' : ''} reconnu
         {recognized > 1 ? 's' : ''}
@@ -137,7 +137,7 @@ export default function RecipeNutritionCard({ recipe }: { recipe: Recipe }) {
           : '. Les valeurs restent indicatives.'}
       </p>
 
-      <p className="mt-2 text-xs leading-5 text-stone-400">
+      <p className="mt-2 text-xs leading-5 text-stone-500">
         🏃 Ces calories peuvent nourrir votre suivi dans Carnet de sport · 🪙 le
         coût, votre budget repas.
       </p>

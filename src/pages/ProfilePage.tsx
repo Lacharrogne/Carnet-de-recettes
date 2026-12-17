@@ -328,6 +328,7 @@ export default function ProfilePage() {
 
               <input
                 type="file"
+                aria-label="Changer la photo de profil"
                 accept="image/*"
                 onChange={(event) =>
                   setAvatarFile(event.target.files?.[0] ?? null)
@@ -443,13 +444,13 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Link
           to="/add-recipe"
-          className="rounded-[2rem] bg-orange-600 p-6 text-white shadow-sm transition hover:-translate-y-1 hover:bg-orange-700 hover:shadow-md"
+          className="rounded-[2rem] bg-orange-500 p-6 text-espresso shadow-sm transition hover:-translate-y-1 hover:bg-orange-400 hover:shadow-md"
         >
           <p className="text-3xl">➕</p>
 
           <h2 className="mt-4 text-xl font-black">Ajouter une recette</h2>
 
-          <p className="mt-2 text-orange-50">
+          <p className="mt-2 text-espresso/90">
             Créer une nouvelle recette dans le carnet.
           </p>
         </Link>

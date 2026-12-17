@@ -179,9 +179,9 @@ export default function SocialPage() {
               : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
           }`}
         >
-          <p className="text-sm font-bold opacity-80">Amis</p>
+          <p className="text-sm font-bold">Amis</p>
           <p className="mt-3 text-4xl font-black">{friends.length}</p>
-          <p className="mt-1 text-sm font-medium opacity-80">
+          <p className="mt-1 text-sm font-medium">
             relation{friends.length > 1 ? 's' : ''} mutuelle
             {friends.length > 1 ? 's' : ''}
           </p>
@@ -196,9 +196,9 @@ export default function SocialPage() {
               : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
           }`}
         >
-          <p className="text-sm font-bold opacity-80">Abonnés</p>
+          <p className="text-sm font-bold">Abonnés</p>
           <p className="mt-3 text-4xl font-black">{followers.length}</p>
-          <p className="mt-1 text-sm font-medium opacity-80">
+          <p className="mt-1 text-sm font-medium">
             personne{followers.length > 1 ? 's' : ''} suit
             {followers.length > 1 ? 'vent' : ''} votre carnet
           </p>
