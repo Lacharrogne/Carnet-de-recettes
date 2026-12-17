@@ -639,12 +639,12 @@ export default function MealPlannerPage() {
               </div>
 
               <h1 className="max-w-xl text-4xl font-black leading-tight text-stone-950 md:text-6xl">
-                Organise tes repas sans prise de tête.
+                Organisez vos repas sans prise de tête.
               </h1>
 
               <p className="mt-6 max-w-xl text-lg leading-8 text-stone-600">
                 Prévoyez vos déjeuners, vos dîners et vos petites envies de la
-                semaine. Le carnet peut aussi alimenter automatiquement ta liste
+                semaine. Le carnet peut aussi alimenter automatiquement votre liste
                 de courses.
               </p>
 
@@ -656,7 +656,7 @@ export default function MealPlannerPage() {
                     </p>
 
                     <p className="mt-1 text-2xl font-black text-stone-950">
-                      {weekCompletion} % de la semaine remplie
+                      {weekCompletion}&nbsp;% de la semaine remplie
                     </p>
                   </div>
 
@@ -820,8 +820,8 @@ export default function MealPlannerPage() {
               <div className="mt-6 rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
                 <p className="font-black text-stone-950">✨ Surprends-moi</p>
                 <p className="mt-1 text-sm leading-6 text-stone-600">
-                  Génère une semaine équilibrée automatiquement et remplit ta
-                  liste de courses. Tu ajustes ensuite ce que tu veux.
+                  Génère une semaine équilibrée et remplit votre liste de
+                  courses. Vous ajustez ensuite ce que vous voulez.
                 </p>
 
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -967,7 +967,7 @@ export default function MealPlannerPage() {
                 </h2>
 
                 <p className="mt-2 text-stone-600">
-                  Toutes les recettes déjà placées dans ton planning.
+                  Toutes les recettes déjà placées dans votre planning.
                 </p>
               </div>
 

@@ -37,7 +37,7 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
 function buildJsonLd(recipe: Recipe, authorName?: string, rating?: RecipeRating) {
   const description =
     recipe.description?.trim() ||
-    `Découvre la recette « ${recipe.title} » sur ${SITE_NAME}.`
+    `Découvrez la recette « ${recipe.title} » sur ${SITE_NAME}.`
 
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -116,7 +116,7 @@ export default function RecipeSeo({
 
     const description =
       recipe.description?.trim() ||
-      `Découvre la recette « ${recipe.title} » sur ${SITE_NAME}.`
+      `Découvrez la recette « ${recipe.title} » sur ${SITE_NAME}.`
 
     document.title = `${recipe.title} — ${SITE_NAME}`
     upsertMeta('name', 'description', description)

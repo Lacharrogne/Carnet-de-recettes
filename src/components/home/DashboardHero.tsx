@@ -48,7 +48,7 @@ export default function DashboardHero({
           </h1>
 
           <p className="mt-5 max-w-md text-base font-semibold leading-7 text-espresso sm:text-lg sm:leading-8">
-            Ton carnet est prêt. Une envie, une idée&nbsp;? Tout est là, bien au
+            Votre carnet est prêt. Une envie, une idée&nbsp;? Tout est là, bien au
             chaud.
           </p>
 

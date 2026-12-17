@@ -40,7 +40,7 @@ function FridgeResultCard({
             </p>
 
             <p className="mt-1 text-3xl font-black text-stone-950 sm:text-4xl">
-              {match.score} %
+              {match.score}&nbsp;%
             </p>
           </div>
 
@@ -558,7 +558,7 @@ export default function FridgePage() {
               </span>
 
               <span className="rounded-full bg-white px-4 py-2 text-sm font-black text-green-800 shadow-sm ring-1 ring-green-100">
-                meilleur score : {bestScore} %
+                meilleur score : {bestScore}&nbsp;%
               </span>
 
               {priorityIngredient && (

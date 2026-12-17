@@ -492,7 +492,7 @@ export default function RecipeForm({
 
     // Un brouillon n'exige qu'un titre (le reste est facultatif).
     if (!title.trim()) {
-      setDraftError('Donne au moins un titre à ton brouillon pour l’enregistrer.')
+      setDraftError('Donnez au moins un titre à votre brouillon pour l’enregistrer.')
       return
     }
 
@@ -530,7 +530,7 @@ export default function RecipeForm({
         </h2>
 
         <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600 sm:text-base sm:leading-7">
-          Ajoute les détails essentiels de la recette pour pouvoir la retrouver,
+          Ajoutez les détails essentiels de la recette pour pouvoir la retrouver,
           la refaire et la partager facilement.
         </p>
       </div>
@@ -717,7 +717,7 @@ export default function RecipeForm({
 
             {initialValues?.imageUrl && !previewUrl && (
               <p className="mt-2 text-sm leading-6 text-stone-500">
-                Tu peux laisser vide pour garder l’image actuelle.
+                Vous pouvez laisser vide pour garder l’image actuelle.
               </p>
             )}
           </div>

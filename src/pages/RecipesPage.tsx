@@ -740,9 +740,9 @@ export default function RecipesPage() {
         <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
-            eyebrow="Pour toi"
+            eyebrow="Pour vous"
             title="Sélection personnalisée"
-            subtitle="D'après tes favoris et les recettes que tu cuisines — des idées à découvrir."
+            subtitle="D'après vos favoris et les recettes que vous cuisinez — des idées à découvrir."
           />
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -761,9 +761,9 @@ export default function RecipesPage() {
         <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
           <SectionHeader
             className="mb-6 sm:mb-8"
-            eyebrow="Tes habitudes"
-            title="Tes recettes fétiches"
-            subtitle="Celles que tu cuisines le plus souvent."
+            eyebrow="Vos habitudes"
+            title="Vos recettes fétiches"
+            subtitle="Celles que vous cuisinez le plus souvent."
           />
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -805,7 +805,7 @@ export default function RecipesPage() {
             className="mb-6 sm:mb-8"
             eyebrow="Catégories"
             title="Parcourir par grandes familles"
-            subtitle="Choisis une famille pour découvrir les recettes associées."
+            subtitle="Choisissez une famille pour découvrir les recettes associées."
           />
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -968,7 +968,7 @@ export default function RecipesPage() {
                 tone="honey"
                 emoji="🔍"
                 title="Aucune recette trouvée"
-                description="Essaie d’élargir tes filtres (catégorie, difficulté, temps, tags) ou une autre recherche."
+                description="Essayez d’élargir vos filtres (catégorie, difficulté, temps, tags) ou une autre recherche."
                 action={
                   <Button type="button" onClick={resetFilters} size="lg">
                     Réinitialiser les filtres
