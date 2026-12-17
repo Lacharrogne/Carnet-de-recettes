@@ -549,7 +549,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
 
           <div className="mt-5">
             <label className="mb-2 block text-sm font-black text-stone-800">
-              Photo du plat <span className="font-medium text-stone-400">(facultatif)</span>
+              Photo du plat <span className="font-medium text-stone-500">(facultatif)</span>
             </label>
 
             {photoPreview && (
@@ -574,6 +574,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
 
             <input
               type="file"
+              aria-label="Ajouter une photo à votre avis"
               accept="image/*"
               onChange={(event) => {
                 const file = event.target.files?.[0] ?? null
@@ -687,7 +688,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm italic text-stone-400 md:text-[15px]">
+                  <p className="text-sm italic text-stone-500 md:text-[15px]">
                     Aucun commentaire écrit.
                   </p>
                 )}

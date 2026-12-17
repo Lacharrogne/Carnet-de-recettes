@@ -113,7 +113,7 @@ export default function FeedbackPage() {
 
   if (status === 'sent') {
     return (
-      <main className="mx-auto w-full max-w-3xl">
+      <div className="mx-auto w-full max-w-3xl">
         <div className="rounded-[2rem] bg-cream-50 p-6 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-10 text-center">
           <p className="text-5xl" aria-hidden="true">💌</p>
           <h1 className="text-3xl font-black leading-tight text-stone-950 sm:text-5xl mt-4">Merci !</h1>
@@ -127,12 +127,12 @@ export default function FeedbackPage() {
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl">
+    <div className="mx-auto w-full max-w-3xl">
       <div className="rounded-[2rem] bg-cream-50 p-6 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-10">
         <p className="text-sm font-black uppercase tracking-wide text-orange-600">Votre avis</p>
         <h1 className="text-3xl font-black leading-tight text-stone-950 sm:text-5xl mt-3">Aidez-nous à améliorer le Carnet de recettes</h1>
@@ -170,7 +170,7 @@ export default function FeedbackPage() {
                   aria-label={`${value} sur 5`}
                   aria-pressed={rating !== null && value <= rating}
                   className={`h-11 w-11 rounded-full text-3xl leading-none transition ${
-                    rating !== null && value <= rating ? 'text-amber-500' : 'text-stone-400 hover:text-amber-400'
+                    rating !== null && value <= rating ? 'text-amber-500' : 'text-stone-500 hover:text-amber-400'
                   }`}
                 >
                   ★
@@ -234,6 +234,6 @@ export default function FeedbackPage() {
           </button>
         </form>
       </div>
-    </main>
+    </div>
   )
 }

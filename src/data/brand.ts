@@ -3,4 +3,4 @@
 export const APP_NAME = 'Carnet de recettes'
 
 // Logo optimisé (256px, ~12 Ko) servi depuis /public.
-export const LOGO_SRC = '/logo.png'
+export const LOGO_SRC = '/logo-192.webp'

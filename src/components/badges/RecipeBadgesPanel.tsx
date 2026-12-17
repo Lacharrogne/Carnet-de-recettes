@@ -153,7 +153,7 @@ export default function RecipeBadgesPanel({
               className={`rounded-[1.7rem] p-5 shadow-sm ring-1 transition ${
                 unlocked
                   ? 'bg-white ring-bark'
-                  : 'bg-stone-50 opacity-70 ring-stone-100'
+                  : 'bg-stone-50 ring-stone-100'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -169,7 +169,7 @@ export default function RecipeBadgesPanel({
                   className={`rounded-full px-3 py-1 text-xs font-black ${
                     unlocked
                       ? 'bg-green-100 text-green-700'
-                      : 'bg-stone-200 text-stone-500'
+                      : 'bg-stone-200 text-stone-600'
                   }`}
                 >
                   {unlocked ? 'Débloqué' : 'Bloqué'}

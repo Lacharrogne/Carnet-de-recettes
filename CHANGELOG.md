@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Plus rapide et plus lisible : audit vitesse et accessibilité (#52)
+
+- **Ce qui change** : les polices Fredoka et Nunito sont hébergées par l'app (`public/fonts`, licence OFL jointe) au lieu d'être chargées chez Google ; le logo affiché est une petite version WebP (`logo-192.webp`, 10 Ko au lieu de 52 Ko) ; un `robots.txt` est ajouté ; le service worker garde polices et logo pour le hors-ligne (version de cache incrémentée). Contrastes : tomate profond (`terracotta-deep`), vert profond (`sage-deep`, `green-700`) et `yellow-700` légèrement assombris, textes gris en `stone-500` minimum, badges verrouillés lisibles (plus d'opacité réduite), carte « Ajouter une recette » du profil en Tomate avec texte encre. Libellés ajoutés aux champs photo (recette, avis, profil) ; la page Avis n'a plus deux zones principales imbriquées.
+- **Pourquoi** : audit Lighthouse et axe des pages. La feuille de polices Google bloquait l'affichage (jusqu'à 0,9 s) et envoyait l'adresse IP des visiteurs à Google, un point sensible au regard du RGPD. Le contrôle d'accessibilité relevait des textes sous le contraste minimal (4,5:1) et des champs sans nom lisible par un lecteur d'écran.
+- **À savoir** : ne pas remettre de lien vers fonts.googleapis.com. Une nouvelle graisse se déclare dans le bloc `@font-face` en fin de `src/index.css` (les fichiers couvrent déjà 400 à 900). Pour un texte gris secondaire, utiliser `slate-500`/`stone-500` minimum : `-400` est réservé aux icônes et bordures.
+
 ### Code allégé : la fiche recette découpée en blocs (#51)
 
 - **Ce qui change** : `RecipeDetailsPage` délègue désormais son affichage à cinq composants de `src/components/recipes/` : `RecipeHero` (en-tête), `RecipeQuickActions` (actions rapides), `RecipeIngredientsAndSteps` (ingrédients et étapes, avec `RecipeStepsSection`) et `GuidedCookingMode` (mode cuisine guidé plein écran). La page garde l'état, les minuteurs et les actions, qu'elle passe aux blocs.

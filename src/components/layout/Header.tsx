@@ -623,7 +623,7 @@ export default function Header() {
             >
               <summary className="flex cursor-pointer items-center justify-between rounded-2xl px-2 py-2 font-black text-stone-900">
                 <span>📖 Recettes</span>
-                <span className="text-stone-400">▾</span>
+                <span className="text-stone-500">▾</span>
               </summary>
 
               <div className="mt-3 grid grid-cols-1 gap-2">
@@ -657,7 +657,7 @@ export default function Header() {
             >
               <summary className="flex cursor-pointer items-center justify-between rounded-2xl px-2 py-2 font-black text-stone-900">
                 <span>🧰 Outils</span>
-                <span className="text-stone-400">▾</span>
+                <span className="text-stone-500">▾</span>
               </summary>
 
               <div className="mt-3 grid grid-cols-1 gap-2">
@@ -720,7 +720,7 @@ export default function Header() {
                     <span className="min-w-0 truncate">{displayedName}</span>
                   </span>
 
-                  <span className="text-stone-400">▾</span>
+                  <span className="text-stone-500">▾</span>
                 </summary>
 
                 <div className="mt-3 grid grid-cols-1 gap-2">

@@ -190,7 +190,7 @@ export function GuidedCookingMode({
                 {currentStep}
               </p>
 
-              <p className="mt-3 text-xs font-semibold text-stone-400 sm:hidden">
+              <p className="mt-3 text-xs font-semibold text-stone-500 sm:hidden">
                 Glissez vers la gauche ou la droite pour changer d’étape.
               </p>
 

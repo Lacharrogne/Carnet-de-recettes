@@ -171,7 +171,7 @@ export default function PrintableRecipeSheet({
           )}
         </section>
 
-        <footer className="mt-6 border-t border-stone-200 pt-3 text-center text-[9pt] text-stone-400">
+        <footer className="mt-6 border-t border-stone-200 pt-3 text-center text-[9pt] text-stone-500">
           Carnet de recettes — cuisine maison & petits plats
         </footer>
       </article>
