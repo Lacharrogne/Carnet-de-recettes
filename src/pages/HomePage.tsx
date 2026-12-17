@@ -22,7 +22,9 @@ import { getProfile } from '../services/profiles'
 import { getMyRecipes, getRecipes } from '../services/recipes'
 import { getRecipeRatings, type RecipeRating } from '../services/reviews'
 import { getShoppingListItems } from '../services/shoppingList'
-import { PLANNER_STORAGE_KEY } from '../lib/weeklyPlanner'
+import { PLANNER_STORAGE_KEY, getSavedPlanner } from '../lib/weeklyPlanner'
+import { buildKitchenReminders } from '../lib/kitchenReminders'
+import DailyReminder from '../components/playful/DailyReminder'
 import type { Recipe } from '../types/recipe'
 
 const ONBOARDING_DISMISS_KEY = 'cdr-onboarding-dismissed'
@@ -273,9 +275,20 @@ export default function HomePage() {
     setRandomizing(false)
   }
 
+  const dailyReminders =
+    user && !loading
+      ? buildKitchenReminders(
+          getSavedPlanner(),
+          (recipeId) =>
+            recipes.find((recipe) => String(recipe.id) === recipeId)?.title ?? null,
+          shoppingCount,
+        )
+      : []
+
   return (
     <>
       <section className="space-y-8 sm:space-y-10 lg:space-y-14">
+      <DailyReminder reminders={dailyReminders} />
         {user ? (
           ownRecipeCount === 0 && !onboardingDismissed ? (
             <OnboardingCard

@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Rappels du jour avec Chloé
+
+- **Ce qui change** : une fois par jour, à l'ouverture de l'accueil, Chloé surgit en bas de l'écran avec un « petit rappel du jour » : ce qui est au menu ce midi et ce soir, et pour demain un mot sur la liste de courses, d'après le planning. Chaque rappel est un lien. Un interrupteur « Rappels du jour » (activé par défaut) permet de les couper.
+- **Pourquoi** : donner une raison de revenir chaque jour et éviter les oublis.
+- **À savoir** : c'est un rappel **dans l'app**, visible quand on l'ouvre. Une vraie notification sur téléphone fermé demanderait un serveur d'envoi (clés, fonction planifiée), non mis en place. Logique pure et testée dans `src/lib/kitchenReminders.ts` ; socle commun `src/lib/reminders.ts` et `src/components/playful/DailyReminder.tsx` (identiques dans les 3 carnets).
+
 ### Vérification mobile : petits défauts corrigés
 
 - **Ce qui change** :
