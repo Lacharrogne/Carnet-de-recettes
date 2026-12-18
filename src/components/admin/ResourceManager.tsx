@@ -22,6 +22,7 @@ import { useDialogs } from '../../context/dialogContext'
 import Input from '../ui/Input'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
+import { useEscapeKey } from '../../lib/useEscapeKey'
 
 const PAGE_SIZE = 20
 
@@ -548,6 +549,8 @@ function RowEditor({
       setSaving(false)
     }
   }
+
+  useEscapeKey(onClose)
 
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-4">

@@ -12,6 +12,15 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-18
 
+### Audit : corrections de petits défauts (#55)
+
+- **Ce qui change** :
+  - Une recette inexistante ou retirée affiche « Cette recette n’existe pas ou n’est plus disponible » au lieu d'une erreur de chargement (et n'est plus signalée comme une panne).
+  - Une recette sans cuisson affiche « Sans cuisson » au lieu de « 0 min ».
+  - La touche Échap ferme la fenêtre de choix de recette du planning et l'éditeur de la console d'administration.
+- **Pourquoi** : audit complet des carnets.
+- **À savoir** : nouveau hook `useEscapeKey` (`src/lib/useEscapeKey.ts`). Le mode cuisine guidé ne se ferme volontairement pas avec Échap : cela effacerait un minuteur en cours.
+
 ### Planning : calories jour par jour et variété de la semaine (#54)
 
 - **Ce qui change** : le bilan de la semaine du planning montre les calories estimées de chaque jour (le jour le plus copieux en Tomate, la moyenne en pointillés, détail au survol). Une nouvelle carte « Variété de la semaine » découpe les repas planifiés par catégorie et donne un conseil : une catégorie qui écrase les autres, aucun repas végétarien sur une semaine remplie, ou un bravo.
