@@ -123,7 +123,7 @@ export function RecipeHero({
             </p>
     
             <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-              {recipe.cookTime} min
+              {recipe.cookTime > 0 ? `${recipe.cookTime} min` : 'Sans cuisson'}
             </p>
           </div>
     

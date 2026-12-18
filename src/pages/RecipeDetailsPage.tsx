@@ -191,7 +191,12 @@ export default function RecipeDetailsPage() {
     getRecipeById(recipeId)
       .then(async (data) => {
         if (!data) {
-          throw new Error('Recette introuvable.')
+          // Recette supprimée, privée ou lien erroné : ce n'est pas une panne.
+          if (!ignore) {
+            setRecipe(null)
+            setErrorMessage('Cette recette n’existe pas ou n’est plus disponible.')
+          }
+          return
         }
 
         const authorProfilePromise = data.userId
