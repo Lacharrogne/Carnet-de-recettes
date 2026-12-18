@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-18
+
+### Planning : calories jour par jour et variété de la semaine (#54)
+
+- **Ce qui change** : le bilan de la semaine du planning montre les calories estimées de chaque jour (le jour le plus copieux en Tomate, la moyenne en pointillés, détail au survol). Une nouvelle carte « Variété de la semaine » découpe les repas planifiés par catégorie et donne un conseil : une catégorie qui écrase les autres, aucun repas végétarien sur une semaine remplie, ou un bravo.
+- **Pourquoi** : demande de visuels analytiques, mais seulement s'ils servent à décider. Les calories par jour font repérer un jour trop chargé ou trop léger ; la variété dit s'il faut changer un repas.
+- **À savoir** : volontairement, pas de graphique des macros (la ligne « Moyenne / jour » suffit) ni de classement des recettes les plus cuisinées (l'historique ne garde ni dates ni suivi utile). Le graphique des calories respecte le réglage « flouter la nutrition ». Calculs purs et testés dans `src/lib/chartData.ts` ; une catégorie garde toujours sa couleur (Boisson en gris).
+
 ## 2026-12-17
 
 ### Avis : accord pour être affiché sur le site des Carnets (#53)

@@ -40,6 +40,10 @@ import { useNutritionPreference } from '../lib/nutritionPreference'
 import { DIET_OPTIONS, type DietKey } from '../lib/dietFilters'
 import { findBatchCookingGroups } from '../lib/batchCooking'
 import type { Recipe } from '../types/recipe'
+import DayKcalChart from '../components/charts/DayKcalChart'
+import SegmentedBar from '../components/charts/SegmentedBar'
+import { categorySlot, seriesColor, seriesText } from '../components/charts/chartColors'
+import { buildCategoryMix, buildWeekNutrition, plannedMeals, varietyAdvice } from '../lib/chartData'
 
 const LAST_PLAN_IDS_KEY = 'carnet-recettes-last-plan-ids'
 
@@ -281,6 +285,28 @@ export default function MealPlannerPage() {
   }, [plannedRecipeIds, recipesById])
 
   const nutritionDaysDivisor = Math.max(1, plannedDaysCount)
+
+  // Graphiques du bilan : calories par jour et variété des repas.
+  const dailyNutrition = useMemo(
+    () =>
+      buildWeekNutrition(planner, recipesById, (recipe) => {
+        const nutrition = getRecipeNutrition(recipe)
+        return nutrition.recognized > 0 ? nutrition.perServing : null
+      }),
+    [planner, recipesById],
+  )
+  const categoryMix = useMemo(
+    () => buildCategoryMix(plannedMeals(planner, recipesById)),
+    [planner, recipesById],
+  )
+  const categorySegments = categoryMix.map((item) => ({
+    id: item.category,
+    label: item.category,
+    share: item.share,
+    color: seriesColor(categorySlot(item.category)),
+    textColor: seriesText(categorySlot(item.category)),
+    detail: `${item.count} repas`,
+  }))
 
   // Astuces batch-cooking : recettes planifiées qui partagent des ingrédients.
   const batchGroups = useMemo(
@@ -770,17 +796,42 @@ export default function MealPlannerPage() {
                   </div>
 
                   {!blurNutrition && (
-                    <p className="mt-3 text-sm font-semibold text-stone-600">
-                      Moyenne / jour : 💪 {Math.round(weekNutrition.prot / nutritionDaysDivisor)} g ·
-                      🌾 {Math.round(weekNutrition.carb / nutritionDaysDivisor)} g ·
-                      🫒 {Math.round(weekNutrition.fat / nutritionDaysDivisor)} g
-                    </p>
+                    <>
+                      <p className="mt-3 text-sm font-semibold text-stone-600">
+                        Moyenne / jour : 💪 {Math.round(weekNutrition.prot / nutritionDaysDivisor)} g ·
+                        🌾 {Math.round(weekNutrition.carb / nutritionDaysDivisor)} g ·
+                        🫒 {Math.round(weekNutrition.fat / nutritionDaysDivisor)} g
+                      </p>
+                      {dailyNutrition.peakIndex >= 0 && (
+                        <div className="mt-5">
+                          <p className="mb-3 text-sm font-black text-stone-950">
+                            Calories, jour par jour
+                          </p>
+                          <DayKcalChart week={dailyNutrition} />
+                        </div>
+                      )}
+                    </>
                   )}
 
                   <p className="mt-2 text-xs leading-5 text-stone-500">
                     Estimation sur {weekNutrition.counted} repas planifié
                     {weekNutrition.counted > 1 ? 's' : ''} (ingrédients reconnus).
                   </p>
+                </div>
+              )}
+
+              {categorySegments.length > 0 && (
+                <div className="mt-6 rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-lg">
+                      🥗
+                    </span>
+                    <p className="font-black text-stone-950">Variété de la semaine</p>
+                  </div>
+                  <p className="mb-4 mt-1 text-sm leading-6 text-stone-600">
+                    {varietyAdvice(categoryMix)}
+                  </p>
+                  <SegmentedBar segments={categorySegments} label="Repas planifiés par catégorie" />
                 </div>
               )}
 
