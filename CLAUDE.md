@@ -73,6 +73,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   (`src/lib/syncDiff.ts`, `src/lib/cloudSync.ts`), jamais en remplaçant tout.
 - **Logique pure et testée** : `src/lib/*` (courses, portions, nutrition,
   minuteurs d'étapes, import de texte, tri protéines, frigo…), tests à côté.
+- **Graphiques** : composants SVG/HTML maison dans `src/components/charts/` (couleurs et catégories dans `chartColors.ts`, bulle `ChartTooltip`), données calculées dans `src/lib/chartData.ts` (testé). N'ajouter un graphique que s'il aide à décider.
 - **Pages lourdes** : `RecipeDetailsPage` (blocs dans `src/components/recipes/` : `RecipeHero`, `RecipeQuickActions`, `RecipeIngredientsAndSteps`, `GuidedCookingMode`),
   `MealPlannerPage`, `ShoppingListPage`, `RecipesPage`.
 - **Passerelles** : `src/lib/budgetLink.ts` envoie les courses vers le budget
