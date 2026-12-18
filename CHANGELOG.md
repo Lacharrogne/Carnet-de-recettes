@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-18
 
+### Rechargement automatique après une mise en ligne (#56)
+
+- **Ce qui change** : un onglet resté ouvert pendant une mise en ligne se recharge tout seul une fois au lieu de planter en changeant de page.
+- **Pourquoi** : audit avec un compte réel ; le journal d'erreurs de la console d'administration montrait « Failed to fetch dynamically imported module ».
+- **À savoir** : `src/lib/chunkReload.ts` écoute `vite:preloadError` (rechargement au plus une fois toutes les 10 s).
+
 ### Audit : corrections de petits défauts (#55)
 
 - **Ce qui change** :
