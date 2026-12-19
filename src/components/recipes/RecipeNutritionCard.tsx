@@ -133,7 +133,7 @@ export default function RecipeNutritionCard({ recipe }: { recipe: Recipe }) {
         {totalIngredients > 1 ? 's' : ''} reconnu
         {recognized > 1 ? 's' : ''}
         {lowConfidence
-          ? ' — précisez les quantités pour affiner.'
+          ? '. Précisez les quantités pour affiner.'
           : '. Les valeurs restent indicatives.'}
       </p>
 

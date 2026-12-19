@@ -54,7 +54,7 @@ export const RECIPE_CATEGORIES: {
     emoji: '🌱',
     image: '/categories/vegan-vegetarien.svg',
     description:
-      'Des recettes gourmandes sans viande — vegan ou végétariennes, pour se régaler autrement.',
+      'Des recettes sans viande, végétariennes ou vegan.',
   },
 ]
 

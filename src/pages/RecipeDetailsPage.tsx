@@ -699,8 +699,8 @@ export default function RecipeDetailsPage() {
     const shareData: ShareData = {
       title: recipe.title,
       text: recipe.description
-        ? `${recipe.title} — ${recipe.description}`
-        : `${recipe.title} — une recette à découvrir sur Carnet de recettes`,
+        ? `${recipe.title} : ${recipe.description}`
+        : `${recipe.title}, une recette du Carnet de recettes`,
       url,
     }
 
@@ -933,7 +933,7 @@ export default function RecipeDetailsPage() {
                         Mes notes
                       </h3>
                       <p className="text-sm text-stone-500">
-                        Privé — visible de vous seul.
+                        Privé : visible de vous seul.
                       </p>
                     </div>
                   </div>

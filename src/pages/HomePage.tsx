@@ -330,9 +330,9 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-base leading-7 text-stone-600 sm:mt-6 sm:text-lg sm:leading-8">
-                Un carnet de cuisine chaleureux pour réunir toutes vos recettes
-                de famille, planifier la semaine et préparer vos courses — sans
-                jamais rechercher où vous aviez noté ce bon petit plat.
+                Rangez vos recettes de famille, prévoyez les repas de la semaine
+                et faites vos courses avec une liste prête. Fini de chercher où
+                vous aviez noté ce gratin.
               </p>
 
               <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:gap-4">
@@ -371,9 +371,6 @@ export default function HomePage() {
             </div>
 
             <div className="relative">
-              <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-orange-100/70 blur-2xl" />
-              <div className="absolute -bottom-6 -left-6 h-32 w-32 rounded-full bg-amber-100/80 blur-2xl" />
-
               <div className="relative rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.25rem] sm:p-6">
                 <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-5">
                   <div className="relative h-20 w-20 shrink-0 overflow-visible sm:h-24 sm:w-24">
@@ -539,13 +536,7 @@ export default function HomePage() {
                     )}`}
                     className={`group relative flex flex-col overflow-hidden rounded-[1.75rem] border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-[2rem] sm:p-6`}
                   >
-                    <div
-                      className={`pointer-events-none absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full blur-3xl sm:h-28 sm:w-28 ${visualStyle.topGlow}`}
-                    />
 
-                    <div
-                      className={`pointer-events-none absolute bottom-0 left-0 h-20 w-20 -translate-x-6 translate-y-6 rounded-full blur-3xl sm:h-24 sm:w-24 ${visualStyle.bottomGlow}`}
-                    />
 
                     <div className="relative z-10 flex flex-1 flex-col">
                       <span
@@ -695,7 +686,7 @@ export default function HomePage() {
             </p>
 
             <p className="mt-2 text-cacao/80">
-              Ajoutez une recette pour utiliser le bouton magique.
+              Ajoutez une recette pour pouvoir en tirer une au hasard.
             </p>
           </div>
         )}

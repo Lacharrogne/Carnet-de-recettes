@@ -118,7 +118,7 @@ export default function RecipeSeo({
       recipe.description?.trim() ||
       `Découvrez la recette « ${recipe.title} » sur ${SITE_NAME}.`
 
-    document.title = `${recipe.title} — ${SITE_NAME}`
+    document.title = `${recipe.title} · ${SITE_NAME}`
     upsertMeta('name', 'description', description)
     upsertMeta('property', 'og:type', 'article')
     upsertMeta('property', 'og:title', recipe.title)

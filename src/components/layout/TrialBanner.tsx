@@ -80,7 +80,7 @@ export default function TrialBanner() {
             ? 'Votre essai gratuit est terminé.'
             : isEnding
               ? `Plus que ${daysLeft} jour${daysLeft > 1 ? 's' : ''} d’essai : abonnez-vous pour garder votre carnet.`
-              : `Essai gratuit — il vous reste ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`}
+              : `Essai gratuit : il vous reste ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`}
         </p>
 
         <a

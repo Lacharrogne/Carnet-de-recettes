@@ -742,7 +742,7 @@ export default function RecipesPage() {
             className="mb-6 sm:mb-8"
             eyebrow="Pour vous"
             title="Sélection personnalisée"
-            subtitle="D'après vos favoris et les recettes que vous cuisinez — des idées à découvrir."
+            subtitle="Choisies d'après vos favoris et les recettes que vous cuisinez."
           />
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -821,13 +821,7 @@ export default function RecipesPage() {
                   onClick={() => selectCategory(category.value)}
                   className={`group relative flex flex-col overflow-hidden rounded-[1.75rem] border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-[2rem] sm:p-6`}
                 >
-                  <div
-                    className={`pointer-events-none absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full blur-3xl sm:h-28 sm:w-28 ${visualStyle.topGlow}`}
-                  />
 
-                  <div
-                    className={`pointer-events-none absolute bottom-0 left-0 h-20 w-20 -translate-x-6 translate-y-6 rounded-full blur-3xl sm:h-24 sm:w-24 ${visualStyle.bottomGlow}`}
-                  />
 
                   <div className="relative z-10 flex flex-1 flex-col">
                     <span
@@ -895,13 +889,7 @@ export default function RecipesPage() {
         >
           {activeCategoryAmbience && (
             <>
-              <div
-                className={`pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl sm:h-80 sm:w-80 ${activeCategoryAmbience.glowOne}`}
-              />
 
-              <div
-                className={`pointer-events-none absolute -bottom-28 -left-24 h-64 w-64 rounded-full blur-3xl sm:h-80 sm:w-80 ${activeCategoryAmbience.glowTwo}`}
-              />
 
               <div
                 aria-hidden="true"

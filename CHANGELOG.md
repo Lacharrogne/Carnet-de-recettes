@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-19
 
+### Textes réécrits pour ne plus faire « généré par IA » (#58)
+
+- **Ce qui change** : les textes sont plus concrets et décrivent ce que fait l'appli. Les tirets longs « — » sont remplacés par une ponctuation normale, et les formules creuses (« en toute sérénité », « sans prise de tête », « en un clic », « la puissance d'un tableur… », « le même soin ») sont retirées. Les halos flous décoratifs restés dans le code sont supprimés. Zones touchées : Présentation pour les visiteurs, page d'accueil, pied de page, carte de bienvenue, planning (« Remplir la semaine » remplace « ✨ Générer la semaine »), bouton « Pas d'idée ? » à la place de « Bouton magique », et balises de partage, qui tutoyaient alors que l'appli vouvoie.
+- **Pourquoi** : demande explicite. Aucun carnet ne doit donner l'impression d'avoir été écrit par une IA, ce qui serait un signal d'alerte pour les visiteurs.
+- **À savoir** : la règle « Textes sans effet IA » est ajoutée dans `CLAUDE.md`. Le « — » reste admis seul pour une case vide dans un tableau.
+
 ### Chloé n'a plus la tête coupée quand elle saute (#57)
 
 - **Ce qui change** : en bas de page, Chloé n'est plus coupée qu'en bas, derrière le bloc. Quand on la touche et qu'elle saute, sa tête reste entière.

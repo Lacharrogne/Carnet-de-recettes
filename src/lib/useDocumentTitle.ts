@@ -5,7 +5,7 @@ const BASE_TITLE = 'Carnet de recettes'
 export function useDocumentTitle(title?: string | null) {
   useEffect(() => {
     if (title) {
-      document.title = `${title} — ${BASE_TITLE}`
+      document.title = `${title} · ${BASE_TITLE}`
     } else {
       document.title = BASE_TITLE
     }

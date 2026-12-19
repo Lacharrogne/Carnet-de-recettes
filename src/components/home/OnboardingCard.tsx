@@ -15,7 +15,7 @@ const DISCOVERIES = [
     emoji: '📅',
     Icon: CalendarDays,
     title: 'Composer la semaine',
-    description: 'Glissez des repas sur le planning, sans prise de tête.',
+    description: 'Placez des repas sur les jours de la semaine.',
   },
   {
     to: '/frigo',
@@ -66,9 +66,9 @@ export default function OnboardingCard({
         </h2>
 
         <p className="mt-3 max-w-2xl pr-0 font-semibold leading-7 text-espresso sm:pr-52">
-          Votre carnet est prêt. Ajoutez un premier plat de la maison — avec ses
-          ingrédients et ses étapes — et tout le reste (courses, planning,
-          favoris) se mettra en place autour.
+          Votre carnet est prêt. Ajoutez un plat que vous faites souvent, avec
+          ses ingrédients et ses étapes. Vous pourrez ensuite le mettre au
+          planning et l’envoyer dans la liste de courses.
         </p>
 
         <div className="mt-6">
