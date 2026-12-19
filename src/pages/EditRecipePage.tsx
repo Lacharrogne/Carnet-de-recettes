@@ -199,7 +199,7 @@ export default function EditRecipePage() {
 
           <p className="mt-3 max-w-2xl leading-7 text-stone-600">
             {isDraft
-              ? 'Complétez votre brouillon, puis publiez-le pour le partager — ou gardez-le en brouillon pour plus tard.'
+              ? 'Complétez votre brouillon, puis publiez-le pour le partager, ou gardez-le en brouillon pour plus tard.'
               : 'Mettez à jour les informations de votre recette, puis enregistrez les modifications pour les retrouver dans le carnet.'}
           </p>
         </div>

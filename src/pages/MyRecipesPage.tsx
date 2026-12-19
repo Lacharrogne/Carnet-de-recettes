@@ -231,8 +231,8 @@ export default function MyRecipesPage() {
             <div>
               <h2 className="text-2xl font-black text-stone-950">Brouillons</h2>
               <p className="text-sm text-stone-600">
-                {drafts.length} recette{drafts.length > 1 ? 's' : ''} à terminer
-                — visible{drafts.length > 1 ? 's' : ''} de vous seul.
+                {drafts.length} recette{drafts.length > 1 ? 's' : ''} à terminer,
+                visible{drafts.length > 1 ? 's' : ''} de vous seul.
               </p>
             </div>
           </div>

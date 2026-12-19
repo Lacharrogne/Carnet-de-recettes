@@ -100,7 +100,7 @@ export default function CollectionsPage() {
             </h1>
 
             <p className="mt-3 max-w-2xl leading-7 text-stone-600">
-              Rangez vos recettes dans des dossiers thématiques — « Desserts »,
+              Rangez vos recettes dans des dossiers : « Desserts »,
               « Rapide le midi », « Repas de fête »… Une recette peut être dans
               plusieurs collections.
             </p>

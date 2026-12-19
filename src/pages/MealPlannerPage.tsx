@@ -654,9 +654,6 @@ export default function MealPlannerPage() {
 
       <section className="space-y-10">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-cream-50 shadow-sm ring-1 ring-bark">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-orange-100/80 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-amber-100/80 blur-3xl" />
-
           <div className="relative z-10 mx-auto max-w-3xl px-6 py-10 xl:px-10">
             <div>
               <div className="mb-6 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
@@ -665,7 +662,7 @@ export default function MealPlannerPage() {
               </div>
 
               <h1 className="max-w-xl text-4xl font-black leading-tight text-stone-950 md:text-6xl">
-                Organisez vos repas sans prise de tête.
+                Les repas de la semaine, prévus d’avance.
               </h1>
 
               <p className="mt-6 max-w-xl text-lg leading-8 text-stone-600">
@@ -869,7 +866,7 @@ export default function MealPlannerPage() {
               )}
 
               <div className="mt-6 rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
-                <p className="font-black text-stone-950">✨ Surprends-moi</p>
+                <p className="font-black text-stone-950">🎲 Surprends-moi</p>
                 <p className="mt-1 text-sm leading-6 text-stone-600">
                   Génère une semaine équilibrée et remplit votre liste de
                   courses. Vous ajustez ensuite ce que vous voulez.
@@ -897,7 +894,7 @@ export default function MealPlannerPage() {
                     disabled={generating}
                     className="shrink-0"
                   >
-                    {generating ? 'Génération...' : '✨ Générer la semaine'}
+                    {generating ? 'Remplissage…' : '🎲 Remplir la semaine'}
                   </Button>
                 </div>
 
@@ -1053,7 +1050,7 @@ export default function MealPlannerPage() {
 
       {openPickerSlot && (
         <RecipePickerModal
-          title={`${getDayLabel(openPickerSlot.day)} — ${getMealLabel(
+          title={`${getDayLabel(openPickerSlot.day)}, ${getMealLabel(
             openPickerSlot.meal,
           )}`}
           searchValue={searchValue}

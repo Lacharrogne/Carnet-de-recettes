@@ -156,9 +156,6 @@ export default function RecipeCard({
             />
           ) : (
             <div className="relative flex h-full items-center justify-center overflow-hidden">
-              <div
-                className={`absolute h-28 w-28 rounded-full blur-2xl sm:h-32 sm:w-32 ${visualStyle.blob}`}
-              />
 
               <div className="relative flex h-20 w-20 items-center justify-center rounded-[1.5rem] bg-card text-5xl shadow-md transition duration-300 group-hover:scale-105 sm:h-28 sm:w-28 sm:rounded-[2rem] sm:text-7xl">
                 {recipe.image || '🍽️'}

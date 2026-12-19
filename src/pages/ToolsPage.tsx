@@ -110,9 +110,6 @@ export default function ToolsPage() {
   return (
     <section className="space-y-10">
       <div className="relative overflow-hidden rounded-[2.5rem] bg-cream-50 p-8 shadow-sm ring-1 ring-bark md:p-10">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-orange-100/80 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-100/80 blur-3xl" />
-
         <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_0.75fr] lg:items-center">
           <div>
             <div className="mb-6 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
@@ -166,7 +163,7 @@ export default function ToolsPage() {
               <div className="rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark">
                 <p className="text-2xl">📅</p>
                 <p className="mt-2 font-black text-stone-950">
-                  Vous organisez vos repas sans prise de tête.
+                  Vous prévoyez les repas de la semaine.
                 </p>
               </div>
             </div>
@@ -181,9 +178,6 @@ export default function ToolsPage() {
             to={tool.to}
             className={`group relative overflow-hidden rounded-[2.5rem] ${tool.cardBg} p-6 shadow-sm ring-1 ring-bark transition duration-300 hover:-translate-y-1 hover:shadow-card`}
           >
-            <div
-              className={`pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full ${tool.glow} blur-3xl`}
-            />
 
             <div className="relative z-10">
               <div className="mb-6 flex items-start justify-between gap-4">

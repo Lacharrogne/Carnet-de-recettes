@@ -5,7 +5,6 @@ import {
   Lightbulb,
   Refrigerator,
   ShoppingCart,
-  Sparkles,
 } from 'lucide-react'
 
 import { VITRINE_PRICING_URL } from '../../config/site'
@@ -26,42 +25,42 @@ const BENEFITS: Benefit[] = [
     tone: 'terracotta',
     title: 'Toutes vos recettes au même endroit',
     description:
-      'Ajoutez les plats de la maison, retrouvez-les en un instant et gardez la main même sans réseau dans la cuisine.',
+      'Ajoutez les plats de la maison et retrouvez-les par nom, ingrédient ou catégorie, même sans réseau dans la cuisine.',
   },
   {
     icon: ShoppingCart,
     tone: 'sage',
-    title: 'Une liste de courses qui se remplit seule',
+    title: 'La liste de courses faite pour vous',
     description:
-      'Les ingrédients d’une recette filent dans votre liste, regroupés par rayon, prêts pour le marché.',
+      'Les ingrédients des recettes prévues vont dans la liste, rangés par rayon.',
   },
   {
     icon: CalendarDays,
     tone: 'honey',
-    title: 'Un planning de la semaine sans prise de tête',
+    title: 'Le planning de la semaine',
     description:
-      'Glissez vos repas sur la semaine et sachez toujours quoi préparer ce soir.',
+      'Placez vos repas sur les jours de la semaine. Le soir, vous savez déjà quoi préparer.',
   },
   {
     icon: Refrigerator,
     tone: 'sage',
     title: 'Cuisinez avec ce que vous avez déjà',
     description:
-      'Dites ce qu’il reste dans le frigo, le carnet vous propose les recettes possibles. Anti-gaspi.',
+      'Indiquez ce qu’il reste dans le frigo, le carnet vous montre les recettes que vous pouvez faire.',
   },
   {
     icon: Heart,
     tone: 'terracotta',
-    title: 'Vos favoris toujours sous la main',
+    title: 'Vos favoris',
     description:
-      'Mettez de côté les recettes que la famille réclame et revenez-y en un geste.',
+      'Les recettes que la famille réclame, marquées d’un cœur et regroupées sur une page.',
   },
   {
     icon: Lightbulb,
     tone: 'honey',
-    title: 'Ne manque jamais d’inspiration',
+    title: 'Une idée au hasard',
     description:
-      'Un bouton « Inspire-moi » et un fil d’idées pour les soirs où l’on ne sait pas quoi faire.',
+      'Pour les soirs où personne n’a d’idée, le carnet tire une recette au hasard parmi les vôtres.',
   },
 ]
 
@@ -69,17 +68,17 @@ const STEPS = [
   {
     number: '1',
     title: 'Créez votre carnet',
-    description: 'Inscrivez-vous en quelques secondes et ajoutez vos premières recettes.',
+    description: 'Un email et un mot de passe, puis ajoutez vos premières recettes.',
   },
   {
     number: '2',
     title: 'Planifiez & faites vos courses',
-    description: 'Organisez la semaine et laissez la liste de courses se construire toute seule.',
+    description: 'Choisissez les repas de la semaine, la liste de courses suit.',
   },
   {
     number: '3',
-    title: 'Cuisinez sereinement',
-    description: 'Suivez les étapes, ajustez les portions, et régalez la maisonnée.',
+    title: 'Cuisinez',
+    description: 'Les étapes s’affichent une par une, avec les portions ajustées au nombre de personnes.',
   },
 ]
 
@@ -95,7 +94,7 @@ export default function LandingValue() {
           eyebrowClassName="text-terracotta-deep"
           eyebrow="Pourquoi Carnet de recettes"
           title="Tout ce qu’il faut pour la cuisine de tous les jours"
-          subtitle="Pensé comme un vrai carnet de famille : chaleureux, simple, et toujours prêt quand vous cuisinez."
+          subtitle="Les recettes, le planning et les courses, au même endroit."
         />
 
         <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -129,7 +128,7 @@ export default function LandingValue() {
         <SectionHeader
           className="mb-7 sm:mb-9"
           eyebrowClassName="text-sage-deep"
-          eyebrow="En trois temps"
+          eyebrow="En pratique"
           title="Comment ça marche"
         />
 
@@ -157,12 +156,8 @@ export default function LandingValue() {
 
       {/* Appel à l'inscription */}
       <div className="relative overflow-hidden rounded-[2rem] bg-espresso px-6 py-10 text-center shadow-lift sm:rounded-[2.5rem] sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-terracotta/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-honey/20 blur-3xl" />
-
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-cream-100">
-            <Sparkles className="h-4 w-4" />
             Gratuit · sans engagement
           </span>
 
@@ -171,8 +166,8 @@ export default function LandingValue() {
           </h2>
 
           <p className="mx-auto mt-4 max-w-xl leading-7 text-cream-100/85">
-            Rejoignez le carnet et gardez enfin toutes vos recettes, vos courses et
-            vos idées de repas réunies au même endroit.
+            14 jours d’essai gratuit, sans carte bancaire. Vos recettes restent à
+            vous, même si vous arrêtez.
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
