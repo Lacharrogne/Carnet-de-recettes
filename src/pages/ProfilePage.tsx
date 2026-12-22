@@ -74,8 +74,6 @@ export default function ProfilePage() {
           (recipe) => recipe.userId === userId,
         )
 
-        const defaultUsername = user?.email?.split('@')[0] ?? ''
-
         setMyRecipes(userRecipes)
         setFavoriteRecipes(favorites)
 
@@ -84,7 +82,7 @@ export default function ProfilePage() {
           setUsername(userProfile.username)
           setBio(userProfile.bio)
         } else {
-          setUsername(defaultUsername)
+          setUsername('')
           setBio('')
         }
       })
@@ -103,7 +101,7 @@ export default function ProfilePage() {
     return () => {
       ignore = true
     }
-  }, [userId, user?.email])
+  }, [userId])
 
   const latestRecipes = useMemo(() => {
     return myRecipes.slice(0, 3)
@@ -136,7 +134,7 @@ export default function ProfilePage() {
       setUsername(profile.username)
       setBio(profile.bio)
     } else {
-      setUsername(user?.email?.split('@')[0] ?? '')
+      setUsername('')
       setBio('')
     }
   }
