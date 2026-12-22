@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-22
 
+### Brouillons visibles dans le planning (#61)
+
+- **Ce qui change** : un brouillon ajouté au planning de la semaine y apparaît. Le profil ne propose plus le début de l'adresse e-mail comme pseudo.
+- **Pourquoi** : essai complet sur la vraie base. Le repas était enregistré, mais la case restait vide, car le planning ne chargeait que les recettes publiées.
+- **À savoir** : « Remplir la semaine » ne pioche toujours pas dans les brouillons.
+
 ### Curseurs, cartes de catégories et plusieurs minuteurs en cuisine (#60)
 
 - **Ce qui change** : dans le formulaire de recette, la préparation, la cuisson

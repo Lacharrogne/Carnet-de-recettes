@@ -24,7 +24,7 @@ import {
   type MealKey,
   type MealPlannerState,
 } from '../lib/weeklyPlanner'
-import { getRecipes } from '../services/recipes'
+import { getMyRecipes, getRecipes } from '../services/recipes'
 import {
   getCollectionRecipes,
   getCollections,
@@ -207,11 +207,30 @@ export default function MealPlannerPage() {
     }
   }, [])
 
+  // Un brouillon ajouté au planning doit s'y voir, sans être tiré au sort par
+  // « Remplir la semaine » : il reste hors de `recipes`.
+  const [myDrafts, setMyDrafts] = useState<Recipe[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    let ignore = false
+
+    getMyRecipes()
+      .then((mine) => {
+        if (!ignore) setMyDrafts(mine.filter((recipe) => recipe.status === 'draft'))
+      })
+      .catch((error) => console.error(error))
+
+    return () => {
+      ignore = true
+    }
+  }, [user])
+
   const recipesById = useMemo(() => {
     return new Map<string, Recipe>(
-      recipes.map((recipe) => [String(recipe.id), recipe]),
+      [...myDrafts, ...recipes].map((recipe) => [String(recipe.id), recipe]),
     )
-  }, [recipes])
+  }, [myDrafts, recipes])
 
   const plannedRecipeIds = useMemo(() => {
     return getAllPlannedRecipeIds(planner)
