@@ -15,17 +15,14 @@ import { useEntitlement } from '../lib/useEntitlement'
 import { useFavorites } from '../context/useFavorites'
 import { scaleIngredientText } from '../lib/ingredientScaling'
 import { useWakeLock } from '../lib/useWakeLock'
-import { signalAlarm } from '../lib/alarm'
+import { useCookingTimers } from '../lib/useCookingTimers'
 import { getStepIngredientIndexes } from '../lib/stepIngredients'
 import {
   useCookingHistory,
   getCookingEntry,
   getCookingHistory,
 } from '../lib/cookingHistory'
-import {
-  getStepTimers,
-  type StepTimer,
-} from '../lib/stepTimers'
+import { formatTimerTime, getStepTimers } from '../lib/stepTimers'
 import {
   DAYS,
   MEALS,
@@ -53,11 +50,6 @@ import { celebrate } from '../lib/playful'
 import { RecipeIngredientsAndSteps } from '../components/recipes/RecipeIngredientsAndSteps'
 import { RecipeQuickActions } from '../components/recipes/RecipeQuickActions'
 import { RecipeHero } from '../components/recipes/RecipeHero'
-
-/** Horodatage de fin d'un minuteur lancé maintenant (appelé depuis un clic). */
-function deadlineIn(seconds: number) {
-  return Date.now() + seconds * 1000
-}
 
 export default function RecipeDetailsPage() {
   const { confirm } = useDialogs()
@@ -110,14 +102,8 @@ export default function RecipeDetailsPage() {
   // Maintient l'écran allumé pendant la cuisine guidée.
   const screenKeptAwake = useWakeLock(guidedCookingOpen)
 
-  const [activeTimerSeconds, setActiveTimerSeconds] = useState<number | null>(
-    null,
-  )
-  const [activeTimerLabel, setActiveTimerLabel] = useState('')
-  const [remainingTimerSeconds, setRemainingTimerSeconds] = useState(0)
-  const [timerRunning, setTimerRunning] = useState(false)
-  const timerEndsAt = useRef<number | null>(null)
-  const [activeTimerStep, setActiveTimerStep] = useState<number | null>(null)
+  const timers = useCookingTimers()
+  const clearTimers = timers.clear
   // Mise en place : ingrédients cochés « prêts » pendant le mode cuisine.
   const [preparedIngredients, setPreparedIngredients] = useState<number[]>([])
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
@@ -257,10 +243,7 @@ export default function RecipeDetailsPage() {
           setAllRecipes(allRecipes)
           setCurrentStepIndex(0)
           setGuidedCookingOpen(false)
-          setActiveTimerSeconds(null)
-          setActiveTimerLabel('')
-          setRemainingTimerSeconds(0)
-          setTimerRunning(false)
+          clearTimers()
           hideSuccessMessage()
         }
       })
@@ -279,7 +262,7 @@ export default function RecipeDetailsPage() {
     return () => {
       ignore = true
     }
-  }, [invalidRecipeId, recipeId, viewerId])
+  }, [invalidRecipeId, recipeId, viewerId, clearTimers])
 
   // Flèches du clavier pour changer d'étape (sauf pendant une saisie).
   useEffect(() => {
@@ -298,30 +281,6 @@ export default function RecipeDetailsPage() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [guidedCookingOpen, stepCount])
-
-  // Le minuteur se cale sur l'heure réelle (`timerEndsAt`) : il reste juste
-  // même quand le téléphone met la page en veille, et sonne à la fin.
-  useEffect(() => {
-    if (!guidedCookingOpen || !timerRunning) return
-
-    const intervalId = window.setInterval(() => {
-      const endsAt = timerEndsAt.current
-      if (endsAt === null) return
-
-      const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))
-      setRemainingTimerSeconds(left)
-
-      if (left === 0) {
-        timerEndsAt.current = null
-        setTimerRunning(false)
-        signalAlarm()
-      }
-    }, 500)
-
-    return () => {
-      window.clearInterval(intervalId)
-    }
-  }, [guidedCookingOpen, timerRunning])
 
   async function handleDelete() {
     if (!recipe) return
@@ -605,31 +564,22 @@ export default function RecipeDetailsPage() {
     setSelectedServings(Math.max(1, recipe.servings))
   }
 
-  function clearTimerState() {
-    timerEndsAt.current = null
-    setActiveTimerStep(null)
-    setActiveTimerSeconds(null)
-    setActiveTimerLabel('')
-    setRemainingTimerSeconds(0)
-    setTimerRunning(false)
-  }
-
   function openGuidedCooking() {
     if (!recipe || recipe.steps.length === 0) return
 
-    clearTimerState()
-    setPreparedIngredients([])
-    setCurrentStepIndex(0)
+    // Des minuteurs tournent encore : on reprend là où on s'était arrêté.
+    if (timers.timers.length === 0) {
+      setPreparedIngredients([])
+      setCurrentStepIndex(0)
+    }
     setGuidedCookingOpen(true)
   }
 
   function closeGuidedCooking() {
-    clearTimerState()
+    // Les minuteurs lancés continuent et sonnent même une fois l'écran quitté.
     setGuidedCookingOpen(false)
   }
 
-  // Le minuteur continue d'une étape à l'autre (« 30 min au four » pendant
-  // qu'on prépare la suite) : on ne l'efface pas en changeant d'étape.
   function goToPreviousStep() {
     setCurrentStepIndex((currentIndex) => Math.max(currentIndex - 1, 0))
   }
@@ -640,42 +590,6 @@ export default function RecipeDetailsPage() {
     setCurrentStepIndex((currentIndex) =>
       Math.min(currentIndex + 1, recipe.steps.length - 1),
     )
-  }
-
-  function startTimer(timer: StepTimer) {
-    setActiveTimerSeconds(timer.seconds)
-    setActiveTimerLabel(timer.label)
-    setRemainingTimerSeconds(timer.seconds)
-    setActiveTimerStep(currentStepIndex)
-    timerEndsAt.current = deadlineIn(timer.seconds)
-    setTimerRunning(true)
-  }
-
-  function toggleTimer() {
-    if (activeTimerSeconds === null) return
-
-    if (remainingTimerSeconds === 0) {
-      setRemainingTimerSeconds(activeTimerSeconds)
-      timerEndsAt.current = deadlineIn(activeTimerSeconds)
-      setTimerRunning(true)
-      return
-    }
-
-    if (timerRunning) {
-      timerEndsAt.current = null
-      setTimerRunning(false)
-    } else {
-      timerEndsAt.current = deadlineIn(remainingTimerSeconds)
-      setTimerRunning(true)
-    }
-  }
-
-  function resetTimer() {
-    if (activeTimerSeconds === null) return
-
-    timerEndsAt.current = null
-    setRemainingTimerSeconds(activeTimerSeconds)
-    setTimerRunning(false)
   }
 
   async function handleCopyLink() {
@@ -803,6 +717,10 @@ export default function RecipeDetailsPage() {
     else goToPreviousStep()
   }
   const currentStepTimers = getStepTimers(currentStep || '')
+  // Le bouton « revenir en cuisine » montre un minuteur terminé, sinon le prochain à sonner.
+  const nextTimer = timers.timers.some((timer) => timer.remaining === 0)
+    ? undefined
+    : [...timers.timers].sort((a, b) => a.remaining - b.remaining)[0]
 
   const guidedProgress =
     recipe.steps.length > 0
@@ -835,14 +753,7 @@ export default function RecipeDetailsPage() {
           screenKeptAwake={screenKeptAwake}
           currentStep={currentStep}
           currentStepTimers={currentStepTimers}
-          startTimer={startTimer}
-          activeTimerSeconds={activeTimerSeconds}
-          activeTimerLabel={activeTimerLabel}
-          activeTimerStep={activeTimerStep}
-          remainingTimerSeconds={remainingTimerSeconds}
-          toggleTimer={toggleTimer}
-          timerRunning={timerRunning}
-          resetTimer={resetTimer}
+          timers={timers}
           goToPreviousStep={goToPreviousStep}
           handleMarkCooked={handleMarkCooked}
           goToNextStep={goToNextStep}
@@ -858,6 +769,18 @@ export default function RecipeDetailsPage() {
             ← Retour aux recettes
           </Link>
         </div>
+
+        {timers.timers.length > 0 && !guidedCookingOpen && (
+          <button
+            type="button"
+            onClick={openGuidedCooking}
+            className="fixed bottom-24 left-4 right-4 z-[80] rounded-full bg-honey px-5 py-3 text-sm font-black tabular-nums text-espresso shadow-lift transition hover:bg-honey-soft print:hidden sm:bottom-6 sm:left-6 sm:right-auto"
+          >
+            {nextTimer
+              ? `⏱️ Reste ${formatTimerTime(nextTimer.remaining)} · revenir en cuisine`
+              : '⏱️ Minuteur terminé · revenir en cuisine'}
+          </button>
+        )}
 
         {successMessage && (
           <div className="fixed bottom-24 left-4 right-4 z-[90] rounded-2xl bg-espresso px-5 py-4 text-sm font-bold text-white shadow-lift print:hidden sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm">

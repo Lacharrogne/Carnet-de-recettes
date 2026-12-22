@@ -1,3 +1,5 @@
+import { formatMinutes, sliderValueOf } from '../../lib/kitchenDuration'
+import { LONG_RANGE_CURVE } from '../../lib/sliderValues'
 import { wholeNumber } from '../../lib/wholeNumber'
 import {
   useEffect,
@@ -23,7 +25,7 @@ import {
 } from '../../lib/recipeDraftAutosave'
 import Alert from '../ui/Alert'
 import { EmojiPicker } from '../ui/EmojiPicker'
-import Select from '../ui/Select'
+import { PopSlider } from '../ui/PopSlider'
 import ImageCropper from './ImageCropper'
 
 export type RecipeFormValues = {
@@ -213,8 +215,8 @@ export default function RecipeForm({
   }, [steps.length])
 
   const totalTime = useMemo(() => {
-    const prepTimeNumber = Number(prepTime) || 0
-    const cookTimeNumber = Number(cookTime) || 0
+    const prepTimeNumber = sliderValueOf(prepTime) ?? 0
+    const cookTimeNumber = sliderValueOf(cookTime) ?? 0
 
     return prepTimeNumber + cookTimeNumber
   }, [prepTime, cookTime])
@@ -561,39 +563,59 @@ export default function RecipeForm({
           </div>
 
           <div>
-            <label className={labelClass}>Catégorie principale</label>
+            <p id="recipe-category-label" className={labelClass}>Catégorie principale</p>
 
-            <Select
-              value={category}
-              onChange={(event) =>
-                setCategory(event.target.value as RecipeCategory)
-              }
-              aria-label="Catégorie principale"
+            <div
+              role="group"
+              aria-labelledby="recipe-category-label"
+              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3"
             >
-              {RECIPE_CATEGORIES.map((recipeCategory) => (
-                <option key={recipeCategory.value} value={recipeCategory.value}>
-                  {recipeCategory.label}
-                </option>
-              ))}
-            </Select>
+              {RECIPE_CATEGORIES.map((recipeCategory) => {
+                const isChosen = recipeCategory.value === category
+                return (
+                  <button
+                    key={recipeCategory.value}
+                    type="button"
+                    aria-pressed={isChosen}
+                    onClick={() => setCategory(recipeCategory.value)}
+                    className={`flex min-w-0 flex-col items-center gap-2 rounded-2xl p-2.5 text-center text-xs font-bold leading-tight text-espresso transition sm:flex-row sm:p-3 sm:text-left sm:text-sm ${
+                      isChosen ? 'bg-terracotta-soft shadow-md' : 'bg-card ring-1 ring-stone-300 hover:bg-cream-100'
+                    }`}
+                  >
+                    <img
+                      src={recipeCategory.image}
+                      alt=""
+                      loading="lazy"
+                      className="h-14 w-14 shrink-0 rounded-full"
+                    />
+                    <span className="min-w-0">{recipeCategory.label}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           <div>
-            <label className={labelClass}>Difficulté</label>
+            <p id="recipe-difficulty-label" className={labelClass}>Difficulté</p>
 
-            <Select
-              value={difficulty}
-              onChange={(event) =>
-                setDifficulty(event.target.value as Difficulty)
-              }
-              aria-label="Difficulté"
-            >
-              {RECIPE_DIFFICULTIES.map((difficultyValue) => (
-                <option key={difficultyValue} value={difficultyValue}>
-                  {difficultyValue}
-                </option>
-              ))}
-            </Select>
+            <div role="group" aria-labelledby="recipe-difficulty-label" className="grid grid-cols-3 gap-2.5 sm:gap-3">
+              {RECIPE_DIFFICULTIES.map((difficultyValue) => {
+                const isChosen = difficultyValue === difficulty
+                return (
+                  <button
+                    key={difficultyValue}
+                    type="button"
+                    aria-pressed={isChosen}
+                    onClick={() => setDifficulty(difficultyValue)}
+                    className={`rounded-full px-2 py-3 text-sm font-bold text-espresso transition sm:text-base ${
+                      isChosen ? 'bg-terracotta shadow-md' : 'bg-card ring-1 ring-stone-300 hover:bg-cream-100'
+                    }`}
+                  >
+                    {difficultyValue}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -609,61 +631,56 @@ export default function RecipeForm({
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          <div>
-            <label className={labelClass}>Préparation</label>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <PopSlider
+            label="Préparation"
+            value={sliderValueOf(prepTime)}
+            min={0}
+            max={180}
+            step={1}
+            curve={LONG_RANGE_CURVE}
+            restingValue={15}
+            format={formatMinutes}
+            onChange={(value) => setPrepTime(String(value))}
+            text={{ value: prepTime, onChange: setPrepTime, inputMode: 'numeric', placeholder: 'minutes' }}
+          />
 
-              <input
-                type="number"
-                min="0"
-                value={prepTime}
-                onChange={(event) => setPrepTime(event.target.value)}
-                onFocus={(event) => event.currentTarget.select()}
-                placeholder="0"
-                className={inputClass}
-              />
+          <PopSlider
+            label="Cuisson"
+            value={sliderValueOf(cookTime)}
+            min={0}
+            max={240}
+            step={1}
+            curve={LONG_RANGE_CURVE}
+            restingValue={20}
+            format={(value) => (value === 0 ? 'Sans cuisson' : formatMinutes(value))}
+            onChange={(value) => setCookTime(String(value))}
+            text={{ value: cookTime, onChange: setCookTime, inputMode: 'numeric', placeholder: 'minutes' }}
+          />
 
-            <p className="mt-2 text-sm text-stone-500">En minutes</p>
-          </div>
-
-          <div>
-            <label className={labelClass}>Cuisson</label>
-
-              <input
-                type="number"
-                min="0"
-                value={cookTime}
-                onChange={(event) => setCookTime(event.target.value)}
-                onFocus={(event) => event.currentTarget.select()}
-                placeholder="0"
-                className={inputClass}
-              />
-
-            <p className="mt-2 text-sm text-stone-500">En minutes</p>
-          </div>
-
-          <div>
-            <label className={labelClass}>Portions</label>
-
-              <input
-                type="number"
-                min="1"
-                value={servings}
-                onChange={(event) => setServings(event.target.value)}
-                onFocus={(event) => event.currentTarget.select()}
-                placeholder="1"
-                className={inputClass}
-              />
-
-            <p className="mt-2 text-sm text-stone-500">Nombre de personnes</p>
-          </div>
+          <PopSlider
+            label="Portions"
+            value={sliderValueOf(servings)}
+            min={1}
+            max={12}
+            step={1}
+            ticks
+            restingValue={4}
+            format={(value) => `${value} pers.`}
+            onChange={(value) => setServings(String(value))}
+            text={{ value: servings, onChange: setServings, inputMode: 'numeric', placeholder: 'personnes' }}
+          />
         </div>
+
+        <p className="mt-3 text-xs font-semibold text-stone-500">
+          Touchez une valeur pour la taper au clavier : 8 h de mijotage ou un buffet pour 30 personnes, par exemple.
+        </p>
 
         <div className="mt-5 rounded-[1.5rem] bg-linen px-5 py-4 ring-1 ring-bark">
           <p className="text-sm font-bold text-stone-600">Temps total</p>
 
           <p className="mt-1 text-3xl font-black text-stone-950">
-            {totalTime} min
+            {formatMinutes(totalTime)}
           </p>
         </div>
       </div>
@@ -840,7 +857,7 @@ export default function RecipeForm({
           </h3>
 
           <p className="mt-2 text-sm leading-6 text-stone-500">
-            Appuie sur Entrée pour passer à l’ingrédient suivant.
+            Appuyez sur Entrée pour passer à l’ingrédient suivant.
           </p>
         </div>
 
@@ -895,7 +912,7 @@ export default function RecipeForm({
           </h3>
 
           <p className="mt-2 text-sm leading-6 text-stone-500">
-            Appuie sur Entrée pour passer à l’étape suivante. Utilise Shift +
+            Appuyez sur Entrée pour passer à l’étape suivante. Utilisez Maj +
             Entrée pour faire un retour à la ligne dans une étape.
           </p>
         </div>
@@ -954,7 +971,7 @@ export default function RecipeForm({
           </h2>
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600 sm:text-base sm:leading-7">
-            Pointe vers une autre recette utilisée ici (par exemple une pâte
+            Pointez vers une autre recette utilisée ici (par exemple une pâte
             brisée maison). Les liens s'affichent sur la fiche de la recette.
           </p>
 
@@ -1016,6 +1033,7 @@ export default function RecipeForm({
 
       <div className="z-20 space-y-2 rounded-[1.75rem] bg-cream-50 p-2 shadow-lift ring-1 ring-bark print:static">
         {draftError && <Alert tone="error">{draftError}</Alert>}
+        {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
         <button
           type="submit"

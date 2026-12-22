@@ -83,6 +83,8 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Graphiques** : composants SVG/HTML maison dans `src/components/charts/` (couleurs et catégories dans `chartColors.ts`, bulle `ChartTooltip`), données calculées dans `src/lib/chartData.ts` (testé). N'ajouter un graphique que s'il aide à décider.
 - **Pages lourdes** : `RecipeDetailsPage` (blocs dans `src/components/recipes/` : `RecipeHero`, `RecipeQuickActions`, `RecipeIngredientsAndSteps`, `GuidedCookingMode`),
   `MealPlannerPage`, `ShoppingListPage`, `RecipesPage`.
+- **Curseurs** : `src/components/ui/PopSlider.tsx` (valeur exacte au clavier, crans au doigt), calculs dans `src/lib/sliderValues.ts` (testé). Même composant dans le budget, aux couleurs près.
+- **Minuteurs du mode cuisine** : plusieurs à la fois, logique pure dans `src/lib/cookingTimers.ts` (heures de fin, jamais de compteur, testé), état dans `src/lib/useCookingTimers.ts`, affichage dans `src/components/recipes/CookingTimers.tsx`.
 - **Passerelles** : `src/lib/budgetLink.ts` envoie les courses vers le budget
   (lien prérempli) ; `?tri=proteines&source=sport` vient du sport.
 - **Rappels du jour** : `src/lib/reminders.ts` (réglage, une fois par jour) + `src/components/playful/DailyReminder.tsx`, alimentés par `src/lib/kitchenReminders.ts` sur la page d'accueil. Rappel dans l'app, pas de notification serveur.

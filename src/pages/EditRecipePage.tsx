@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import RecipeForm from '../components/recipes/RecipeForm'
+import { saveAdvice } from '../lib/saveAdvice'
 import type { RecipeFormValues } from '../components/recipes/RecipeForm'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
@@ -96,7 +97,7 @@ export default function EditRecipePage() {
       navigate(`/recipes/${updatedRecipe.id}`)
     } catch (error) {
       console.error(error)
-      setErrorMessage('Impossible de modifier la recette.')
+      setErrorMessage(`La recette n'a pas pu être modifiée. ${saveAdvice(error)}`)
       setIsSubmitting(false)
     }
   }
@@ -137,7 +138,7 @@ export default function EditRecipePage() {
       navigate('/my-recipes')
     } catch (error) {
       console.error(error)
-      setErrorMessage("Impossible d'enregistrer le brouillon.")
+      setErrorMessage(`Le brouillon n'a pas pu être enregistré. ${saveAdvice(error)}`)
       setIsSavingDraft(false)
     }
   }
