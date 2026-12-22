@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-22
+
+### Avis et recettes : enregistrements plus sûrs (#59)
+
+- **Ce qui change** : publier ou modifier un avis met à jour l'avis existant, ou le crée s'il n'y en a pas. Les temps de préparation, de cuisson et les portions saisis avec une virgule sont arrondis, y compris dans un brouillon.
+- **Pourquoi** : vérification de tous les enregistrements après une panne dans le carnet de sport. Ces colonnes n'acceptent que des entiers, et les avis s'appuyaient sur une contrainte unique qui n'apparaît dans aucune migration.
+- **À savoir** : ne pas utiliser `upsert` avec `onConflict` sur des colonnes sans contrainte unique ou clé primaire dans les migrations. Arrondi dans `src/lib/wholeNumber.ts`.
+
 ## 2026-12-19
 
 ### Textes réécrits pour ne plus faire « généré par IA » (#58)

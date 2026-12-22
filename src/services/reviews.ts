@@ -219,11 +219,26 @@ export async function saveRecipeReview({
     row.image_url = imageUrl
   }
 
+  // Modifier d'abord, créer seulement s'il n'y a rien : la table n'a pas de
+  // contrainte unique (recette, personne), donc un `upsert` y échoue.
+  const { data: updated, error: updateError } = await supabase
+    .from('recipe_reviews')
+    .update(row)
+    .eq('recipe_id', recipeId)
+    .eq('user_id', userId)
+    .select()
+
+  if (updateError) {
+    throw updateError
+  }
+
+  if (updated && updated.length > 0) {
+    return mapRecipeReview(updated[0] as RecipeReviewRow)
+  }
+
   const { data, error } = await supabase
     .from('recipe_reviews')
-    .upsert(row, {
-      onConflict: 'recipe_id,user_id',
-    })
+    .insert(row)
     .select()
     .single()
 

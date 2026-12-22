@@ -517,7 +517,7 @@ function RowEditor({
           if (text !== '' && Number.isNaN(Number(text))) {
             throw new Error(`Nombre invalide pour « ${field.label} ».`)
           }
-          patch[field.name] = text === '' ? null : Number(text)
+          patch[field.name] = text === '' ? null : Math.round(Number(text))
         } else if (field.type === 'json') {
           const text = String(raw).trim()
           patch[field.name] = text === '' ? null : JSON.parse(text)
