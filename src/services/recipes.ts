@@ -1,3 +1,4 @@
+import { wholeNumber } from '../lib/wholeNumber'
 import { supabase } from '../lib/supabase'
 import type {
   RecipeCategory,
@@ -176,9 +177,9 @@ export async function createRecipe(recipe: {
         title: recipe.title,
         category: recipe.category,
         difficulty: recipe.difficulty,
-        prep_time: recipe.prepTime,
-        cook_time: recipe.cookTime,
-        servings: recipe.servings,
+        prep_time: wholeNumber(recipe.prepTime, 0),
+        cook_time: wholeNumber(recipe.cookTime, 0),
+        servings: wholeNumber(recipe.servings, 1),
         description: recipe.description,
         image: recipe.image,
         image_url: recipe.imageUrl,
@@ -258,9 +259,9 @@ export async function updateRecipe(
       title: recipe.title,
       category: recipe.category,
       difficulty: recipe.difficulty,
-      prep_time: recipe.prepTime,
-      cook_time: recipe.cookTime,
-      servings: recipe.servings,
+      prep_time: wholeNumber(recipe.prepTime, 0),
+      cook_time: wholeNumber(recipe.cookTime, 0),
+      servings: wholeNumber(recipe.servings, 1),
       description: recipe.description,
       image: recipe.image,
       image_url: recipe.imageUrl,

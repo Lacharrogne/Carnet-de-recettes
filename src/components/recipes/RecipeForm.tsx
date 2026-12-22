@@ -1,3 +1,4 @@
+import { wholeNumber } from '../../lib/wholeNumber'
 import {
   useEffect,
   useMemo,
@@ -469,9 +470,9 @@ export default function RecipeForm({
       title: title.trim(),
       category,
       difficulty,
-      prepTime: Math.max(0, Number(prepTime) || 0),
-      cookTime: Math.max(0, Number(cookTime) || 0),
-      servings: Math.max(1, Number(servings) || 1),
+      prepTime: wholeNumber(prepTime, 0),
+      cookTime: wholeNumber(cookTime, 0),
+      servings: wholeNumber(servings, 1),
       description: description.trim(),
       image: image.trim() || '🍽️',
       tags: selectedTags,
