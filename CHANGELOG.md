@@ -12,6 +12,25 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-22
 
+### Curseurs, cartes de catégories et plusieurs minuteurs en cuisine (#60)
+
+- **Ce qui change** : dans le formulaire de recette, la préparation, la cuisson
+  et les portions se règlent avec un curseur à la minute près (toucher la
+  valeur permet de la taper, par exemple 8 h de mijotage). La catégorie se
+  choisit sur des cartes illustrées, la difficulté sur trois boutons. En mode
+  cuisine, on peut lancer plusieurs minuteurs à la fois, ajouter ou retirer une
+  minute, lancer une durée libre, et quitter l'écran sans les perdre : un
+  bouton « revenir en cuisine » affiche le temps restant.
+- **Pourquoi** : reprendre dans ce carnet ce qui a servi dans le carnet de
+  sport. Un seul minuteur ne suffisait pas quand le four et les pâtes tournent
+  en même temps, et lancer le second effaçait le premier.
+- **Aussi corrigé** : quand l'enregistrement échoue, le message dit quoi faire
+  (connexion, session expirée ou valeur refusée) et s'affiche à côté du bouton,
+  plus seulement tout en haut du formulaire. Quelques consignes tutoyaient.
+- **À savoir** : les minuteurs vivent dans la page de la recette. Ils
+  s'arrêtent si on change de recette ou si on ferme l'onglet. `PopSlider` et
+  `sliderValues.ts` sont communs avec le carnet de budget, aux couleurs près.
+
 ### Avis et recettes : enregistrements plus sûrs (#59)
 
 - **Ce qui change** : publier ou modifier un avis met à jour l'avis existant, ou le crée s'il n'y en a pas. Les temps de préparation, de cuisson et les portions saisis avec une virgule sont arrondis, y compris dans un brouillon.

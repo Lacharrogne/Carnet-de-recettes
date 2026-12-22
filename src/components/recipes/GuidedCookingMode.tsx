@@ -1,6 +1,8 @@
 import type { RefObject } from 'react'
-import { formatTimerTime, type StepTimer } from '../../lib/stepTimers'
+import type { StepTimer } from '../../lib/stepTimers'
+import type { CookingTimersControls } from '../../lib/useCookingTimers'
 import type { Recipe } from '../../types/recipe'
+import { CookingTimerList, StepTimerLauncher } from './CookingTimers'
 
 type GuidedCookingModeProps = {
   recipe: Recipe
@@ -17,14 +19,7 @@ type GuidedCookingModeProps = {
   screenKeptAwake: boolean
   currentStep: string
   currentStepTimers: StepTimer[]
-  startTimer: (timer: StepTimer) => void
-  activeTimerSeconds: number | null
-  activeTimerLabel: string
-  activeTimerStep: number | null
-  remainingTimerSeconds: number
-  toggleTimer: () => void
-  timerRunning: boolean
-  resetTimer: () => void
+  timers: CookingTimersControls
   goToPreviousStep: () => void
   handleMarkCooked: () => void
   goToNextStep: () => void
@@ -46,14 +41,7 @@ export function GuidedCookingMode({
   screenKeptAwake,
   currentStep,
   currentStepTimers,
-  startTimer,
-  activeTimerSeconds,
-  activeTimerLabel,
-  activeTimerStep,
-  remainingTimerSeconds,
-  toggleTimer,
-  timerRunning,
-  resetTimer,
+  timers,
   goToPreviousStep,
   handleMarkCooked,
   goToNextStep,
@@ -87,6 +75,8 @@ export function GuidedCookingMode({
             style={{ width: `${guidedProgress}%` }}
           />
         </div>
+
+        <CookingTimerList controls={timers} />
 
         <div className="grid grid-cols-1 flex-1 gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
           <aside className="rounded-[1.75rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2rem] sm:p-6">
@@ -194,69 +184,11 @@ export function GuidedCookingMode({
                 Glissez vers la gauche ou la droite pour changer d’étape.
               </p>
 
-              {currentStepTimers.length > 0 && (
-                <div className="mt-6 rounded-[1.75rem] bg-cream-50 p-5 ring-1 ring-bark sm:mt-8 sm:rounded-[2rem]">
-                  <p className="font-black text-orange-600">
-                    Minuteur détecté
-                  </p>
-
-                  <div className="mt-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
-                    {currentStepTimers.map((timer) => (
-                      <button
-                        key={`${timer.label}-${timer.seconds}`}
-                        type="button"
-                        onClick={() => startTimer(timer)}
-                        className="rounded-full bg-orange-500 px-5 py-3 font-black text-espresso shadow-sm transition hover:bg-orange-400"
-                      >
-                        Lancer {timer.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTimerSeconds !== null && (
-                <div className="mt-6 rounded-[1.75rem] bg-stone-950 p-5 text-white shadow-sm sm:mt-8 sm:rounded-[2rem] sm:p-6">
-                  <p className="text-sm font-black uppercase tracking-wide text-orange-300">
-                    Minuteur {activeTimerLabel}
-                    {activeTimerStep !== null && activeTimerStep !== currentStepIndex
-                      ? ` · étape ${activeTimerStep + 1}`
-                      : ''}
-                  </p>
-
-                  <p className="mt-3 text-4xl font-black sm:text-5xl">
-                    {formatTimerTime(remainingTimerSeconds)}
-                  </p>
-
-                  {remainingTimerSeconds === 0 && (
-                    <p className="mt-3 font-bold text-green-300">
-                      Minuteur terminé !
-                    </p>
-                  )}
-
-                  <div className="mt-5 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
-                    <button
-                      type="button"
-                      onClick={toggleTimer}
-                      className="rounded-full bg-white px-5 py-3 font-black text-stone-950 transition hover:bg-orange-50"
-                    >
-                      {timerRunning
-                        ? 'Pause'
-                        : remainingTimerSeconds === 0
-                          ? 'Relancer'
-                          : 'Reprendre'}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={resetTimer}
-                      className="rounded-full border border-white/20 px-5 py-3 font-black text-white transition hover:bg-white/10"
-                    >
-                      Réinitialiser
-                    </button>
-                  </div>
-                </div>
-              )}
+              <StepTimerLauncher
+                stepIndex={currentStepIndex}
+                stepTimers={currentStepTimers}
+                controls={timers}
+              />
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-2">
@@ -274,6 +206,7 @@ export function GuidedCookingMode({
                   type="button"
                   onClick={() => {
                     handleMarkCooked()
+                    timers.clear()
                     closeGuidedCooking()
                   }}
                   className="rounded-full bg-green-600 px-6 py-4 font-black text-white shadow-sm transition hover:bg-green-700"

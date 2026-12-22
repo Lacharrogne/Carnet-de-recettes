@@ -139,7 +139,7 @@ export default function InstallPrompt() {
 
         {showIosHelp ? (
           <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-terracotta-soft px-3 py-2.5 text-xs font-semibold text-terracotta-deep">
-            Appuie sur
+            Appuyez sur
             <Share className="mx-0.5 inline h-3.5 w-3.5" />
             puis « Sur l'écran d'accueil ».
           </p>
