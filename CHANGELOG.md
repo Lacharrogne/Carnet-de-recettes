@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Message d'inscription plus clair (#63)
+
+- **Ce qui change** : après une inscription, le message dit de toucher le bouton de l'e-mail reçu et de regarder dans les indésirables s'il n'est pas là.
+- **Pourquoi** : les e-mails de confirmation peuvent arriver dans les indésirables, et rien ne le disait.
+
 ### Le planning ne s'efface plus depuis un nouvel appareil (#62)
 
 - **Ce qui change** : ouvrir la page Planning sur un nouvel appareil affiche la semaine enregistrée, et ajouter un repas n'efface plus les autres. De retour dans l'appli, le planning et la liste de courses se mettent à jour avec ce qui a été fait ailleurs. Une modification faite sans réseau repart au retour du réseau, tant que la page reste ouverte.
