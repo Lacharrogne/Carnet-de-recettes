@@ -15,6 +15,12 @@ const PAGES = [
   () => import('../pages/ShoppingListPage'),
   () => import('../pages/MealPlannerPage'),
   () => import('../pages/FavoritesPage'),
+  () => import('../pages/MyRecipesPage'),
+  () => import('../pages/CollectionsPage'),
+  () => import('../pages/CollectionDetailPage'),
+  () => import('../pages/FridgePage'),
+  () => import('../pages/ToolsPage'),
+  () => import('../pages/ProfilePage'),
 ]
 const KEPT_FILES = /\/assets\/|\.(woff2|webp|png|svg)$/
 const MAX_RECIPES = 30
