@@ -1,11 +1,11 @@
 # 🍳 Carnet de recettes
 
-Votre cuisine, enfin organisée : réunissez vos recettes, planifiez vos repas et
-préparez vos courses — dans un seul carnet, simple et chaleureux.
+Un carnet pour garder ses recettes, prévoir les repas de la semaine et préparer
+la liste de courses.
 
 Fait partie de l'écosystème **[Les Carnets](https://lescarnets.app)** (un seul
-compte, un seul abonnement débloque tous les carnets). Identité : terracotta,
-thème clair.
+compte, un seul abonnement débloque tous les carnets). Identité : « Pop
+autocollant », couleur reine Tomate, thème clair.
 
 > Déployé sur **recettes.lescarnets.app**.
 

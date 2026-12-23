@@ -12,6 +12,18 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Grand ménage : recherche commune et code mort retiré (#72)
+
+- **Ce qui change** : rien à l'écran. La recherche et le tri de Recettes, Mes
+  recettes et Mes favoris partagent les mêmes fonctions, désormais testées. Un
+  composant et une feuille de style jamais utilisés sont supprimés.
+- **Pourquoi** : la même recherche était écrite trois fois, donc une amélioration
+  pouvait en oublier une.
+- **À savoir** : l'ancienne copie du webhook de paiement est supprimée. Elle
+  contenait encore un défaut corrigé en août dans vitrine-carnet (un abonné actif
+  pouvait être bloqué) : la redéployer aurait cassé l'abonnement. La notice
+  `SETUP-PAIEMENT.md`, dépassée, part avec elle.
+
 ### Le catalogue peut dépasser 1 000 recettes (#71)
 
 - **Ce qui change** : le catalogue, mes recettes, les favoris et les notes
