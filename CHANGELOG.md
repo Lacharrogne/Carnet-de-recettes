@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Connexion et pages lisibles par un lecteur d'écran (#69)
+
+- **Ce qui change** : sur la connexion, les champs « Email », « Mot de passe » et « Pseudo » sont reliés à leur nom : toucher le nom ouvre le champ, un lecteur d'écran l'annonce, et le téléphone propose le mot de passe enregistré. Titres, menus et bandeau d'essai sont aussi nommés, et le texte de la bio vide est plus lisible.
+- **Pourquoi** : contrôle automatique d'accessibilité passé sur toutes les pages, sur téléphone.
+
 ### Plus de pages prêtes hors ligne, et un message clair pour les autres (#68)
 
 - **Ce qui change** : mes recettes, collections, frigo, outils et profil s'ouvrent

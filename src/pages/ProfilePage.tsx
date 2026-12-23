@@ -261,7 +261,7 @@ export default function ProfilePage() {
                   {profile.bio}
                 </p>
               ) : (
-                <p className="mt-4 max-w-2xl leading-7 text-stone-500">
+                <p className="mt-4 max-w-2xl leading-7 text-stone-700">
                   Ajoutez une petite bio pour personnaliser votre profil.
                 </p>
               )}

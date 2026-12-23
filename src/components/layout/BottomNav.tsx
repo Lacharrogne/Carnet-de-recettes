@@ -45,7 +45,7 @@ export default function BottomNav() {
   ]
 
   return (
-    <nav className="pop-tabbar lg:hidden">
+    <nav className="pop-tabbar lg:hidden" aria-label="Accès rapide">
       <div className="pop-tabbar-row">
         {leftTabs.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>

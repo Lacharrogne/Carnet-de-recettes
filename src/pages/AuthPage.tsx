@@ -172,9 +172,9 @@ export default function AuthPage() {
           className="h-16 w-16 object-contain drop-shadow-md"
         />
 
-        <h2 className="mt-3 text-espresso text-2xl">
+        <h1 className="mt-3 text-espresso text-2xl">
           {mode === 'login' ? 'Heureux de vous revoir !' : 'Créez votre carnet'}
-        </h2>
+        </h1>
 
         <p className="mt-2 leading-7 text-cacao/80">
           {mode === 'login'
@@ -187,11 +187,13 @@ export default function AuthPage() {
         {mode === 'signup' && (
           <>
             <div>
-              <label className="mb-2 block font-bold text-stone-800">
+              <label htmlFor="auth-username" className="mb-2 block font-bold text-stone-800">
                 Pseudo
               </label>
 
               <input
+                id="auth-username"
+                autoComplete="nickname"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -202,9 +204,9 @@ export default function AuthPage() {
             </div>
 
             <div>
-              <label className="mb-2 block font-bold text-stone-800">
+              <p className="mb-2 font-bold text-stone-800">
                 Photo de profil
-              </label>
+              </p>
 
               <div className="flex items-center gap-4">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-100 text-3xl ring-1 ring-orange-200">
@@ -238,9 +240,11 @@ export default function AuthPage() {
         )}
 
         <div>
-          <label className="mb-2 block font-bold text-stone-800">Email</label>
+          <label htmlFor="auth-email" className="mb-2 block font-bold text-stone-800">Email</label>
 
           <input
+            id="auth-email"
+            autoComplete="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -250,12 +254,14 @@ export default function AuthPage() {
         </div>
 
         <div>
-          <label className="mb-2 block font-bold text-stone-800">
+          <label htmlFor="auth-password" className="mb-2 block font-bold text-stone-800">
             Mot de passe
           </label>
 
           <div className="relative">
             <input
+              id="auth-password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
