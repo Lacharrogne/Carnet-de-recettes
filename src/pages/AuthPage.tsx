@@ -137,7 +137,7 @@ export default function AuthPage() {
         }
 
         setMessage(
-          'Compte créé. Vérifiez votre boîte mail avant de vous connecter. Le pseudo a bien été enregistré. La photo pourra être ajoutée depuis votre profil après confirmation du compte.',
+          'Compte créé ! Touchez le bouton de l’e-mail que nous venons de vous envoyer. Il n’est pas là ? Regardez dans les indésirables. Votre pseudo est enregistré, vous pourrez ajouter une photo depuis votre profil.',
         )
       } else {
         const { error } = await supabase.auth.signInWithPassword({
