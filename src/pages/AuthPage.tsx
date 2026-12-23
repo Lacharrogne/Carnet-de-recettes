@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
+import { VITRINE_URL } from '../config/site'
 import { APP_NAME, LOGO_SRC } from '../data/brand'
+import { authErrorMessage } from '../lib/authErrors'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { supabase } from '../lib/supabase'
 
@@ -153,7 +155,9 @@ export default function AuthPage() {
       console.error(error)
 
       const err = error as SupabaseLikeError
-      setErrorMessage(err.message ?? "Impossible de terminer l'action.")
+      setErrorMessage(
+        err.message ? authErrorMessage(err.message) : "Impossible de terminer l'action.",
+      )
     } finally {
       setLoading(false)
     }
@@ -273,6 +277,15 @@ export default function AuthPage() {
             </button>
           </div>
         </div>
+
+        {mode === 'login' && (
+          <a
+            href={`${VITRINE_URL}/#mot-de-passe`}
+            className="w-fit py-1 text-sm font-bold text-terracotta-deep! underline!"
+          >
+            Mot de passe oublié ?
+          </a>
+        )}
 
         {message && <Alert tone="success">{message}</Alert>}
 
