@@ -23,7 +23,8 @@ import {
   fetchCookingHistory,
   upsertCookingEntry,
 } from '../services/cookingHistoryService'
-import { diffHistory, diffPlanner } from './syncDiff'
+import { diffHistory, diffPlanner, isLocalCopyMine } from './syncDiff'
+import { onReturn } from './onReturn'
 
 /**
  * Synchronise le planning de repas et l'historique de cuisine avec le compte.
@@ -38,6 +39,10 @@ import { diffHistory, diffPlanner } from './syncDiff'
  *    **poussé vers le compte** — personne ne perd ce qu'il avait avant la
  *    synchronisation.
  *
+ * Au retour dans l'appli, les changements qui n'avaient pas pu partir (réseau
+ * coupé) sont renvoyés ; sinon on relit le compte, qu'un autre appareil a pu
+ * modifier.
+ *
  * Ce module s'initialise au chargement (importé par `main.tsx`), comme
  * `installPrompt` : il doit être en place avant tout rendu.
  */
@@ -47,6 +52,25 @@ let currentUserId: string | null = null
 /** Dernier état connu du compte, pour ne pousser que ce qui change. */
 let syncedPlanner: MealPlannerState | null = null
 let syncedHistory: CookingHistory | null = null
+
+/** Compte auquel appartient la copie gardée dans ce navigateur. */
+const OWNER_KEY = 'cr-sync-owner'
+
+function readOwner(): string | null {
+  try {
+    return window.localStorage.getItem(OWNER_KEY)
+  } catch {
+    return null
+  }
+}
+
+function rememberOwner(userId: string) {
+  try {
+    window.localStorage.setItem(OWNER_KEY, userId)
+  } catch {
+    // Stockage indisponible : on fera comme à la première connexion.
+  }
+}
 
 /** Empêche l'écho : les écritures venant du compte ne repartent pas vers lui. */
 let applyingRemote = false
@@ -94,8 +118,13 @@ async function hydrateFromAccount(userId: string) {
   // ne pas écraser le compte sur la foi d'une information incomplète.
   if (remotePlanner === null || remoteHistory === null) return
 
+  // Une copie déjà rattachée à un compte ne repart jamais vers le compte : si
+  // celui-ci est vide, c'est qu'on l'a vidé ailleurs, ou que la copie
+  // appartient à quelqu'un d'autre sur le même appareil.
+  const canAdoptLocal = isLocalCopyMine(readOwner())
+
   const localPlanner = getSavedPlanner()
-  if (isEmptyPlanner(remotePlanner) && !isEmptyPlanner(localPlanner)) {
+  if (canAdoptLocal && isEmptyPlanner(remotePlanner) && !isEmptyPlanner(localPlanner)) {
     // Première synchronisation : le planning du navigateur rejoint le compte.
     await pushWholePlanner(userId, localPlanner)
     syncedPlanner = localPlanner
@@ -106,13 +135,15 @@ async function hydrateFromAccount(userId: string) {
 
   const localHistory = getCookingHistory()
   const remoteIsEmpty = Object.keys(remoteHistory).length === 0
-  if (remoteIsEmpty && Object.keys(localHistory).length > 0) {
+  if (canAdoptLocal && remoteIsEmpty && Object.keys(localHistory).length > 0) {
     await pushWholeHistory(userId, localHistory)
     syncedHistory = localHistory
   } else {
     applyRemote(() => replaceLocalHistory(remoteHistory))
     syncedHistory = remoteHistory
   }
+
+  rememberOwner(userId)
 }
 
 /* ------------------------------------------------------------------ */
@@ -120,14 +151,26 @@ async function hydrateFromAccount(userId: string) {
 /* ------------------------------------------------------------------ */
 
 async function pushPlannerDiff(userId: string, next: MealPlannerState) {
-  const ops = diffPlanner(syncedPlanner, next)
+  const previous = syncedPlanner
+  const ops = diffPlanner(previous, next)
   syncedPlanner = next
 
   for (const op of ops) {
-    if (op.type === 'set') {
-      await upsertMealSlot(userId, op.day, op.meal, op.recipeId)
-    } else {
-      await clearMealSlot(userId, op.day, op.meal)
+    const isSaved =
+      op.type === 'set'
+        ? await upsertMealSlot(userId, op.day, op.meal, op.recipeId)
+        : await clearMealSlot(userId, op.day, op.meal)
+
+    if (!isSaved && syncedPlanner && userId === currentUserId) {
+      // Créneau resté à l'ancienne valeur sur le compte : il repartira au
+      // prochain changement ou au retour du réseau.
+      syncedPlanner = {
+        ...syncedPlanner,
+        [op.day]: {
+          ...syncedPlanner[op.day],
+          [op.meal]: previous?.[op.day][op.meal] ?? '',
+        },
+      }
     }
   }
 }
@@ -142,6 +185,35 @@ async function pushHistoryDiff(userId: string, next: CookingHistory) {
     } else {
       await deleteCookingEntry(userId, op.recipeId)
     }
+  }
+}
+
+/** Renvoie ce qui n'était pas parti, puis relit le compte si tout est à jour. */
+async function refreshFromAccount(userId: string, isIdle: () => boolean) {
+  if (!syncedPlanner || !syncedHistory) {
+    await hydrateFromAccount(userId)
+    return
+  }
+
+  const localPlanner = getSavedPlanner()
+  if (diffPlanner(syncedPlanner, localPlanner).length > 0) {
+    await pushPlannerDiff(userId, localPlanner)
+    return
+  }
+
+  const [remotePlanner, remoteHistory] = await Promise.all([
+    fetchMealPlan(userId),
+    fetchCookingHistory(userId),
+  ])
+  if (userId !== currentUserId || !isIdle()) return
+
+  if (remotePlanner && diffPlanner(syncedPlanner, remotePlanner).length > 0) {
+    syncedPlanner = remotePlanner
+    applyRemote(() => persistPlanner(remotePlanner))
+  }
+  if (remoteHistory && diffHistory(syncedHistory, remoteHistory).length > 0) {
+    syncedHistory = remoteHistory
+    applyRemote(() => replaceLocalHistory(remoteHistory))
   }
 }
 
@@ -160,6 +232,14 @@ if (typeof window !== 'undefined') {
   window.addEventListener(COOKING_CHANGE_EVENT, () => {
     if (applyingRemote || !currentUserId) return
     void pushHistoryDiff(currentUserId, getCookingHistory())
+  })
+
+  onReturn((isIdle) => {
+    if (currentUserId) void refreshFromAccount(currentUserId, isIdle)
+  })
+
+  window.addEventListener('online', () => {
+    if (currentUserId) void refreshFromAccount(currentUserId, () => false)
   })
 
   supabase.auth.onAuthStateChange((_event, session) => {

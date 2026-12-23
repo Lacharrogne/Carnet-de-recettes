@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { onReturn } from '../lib/onReturn'
 
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
@@ -73,6 +74,21 @@ export default function ShoppingListPage() {
     return () => {
       ignore = true
     }
+  }, [userId])
+
+  // La liste a pu changer sur un autre appareil : on la relit au retour.
+  useEffect(() => {
+    if (!userId) return
+
+    return onReturn((isIdle) => {
+      getShoppingListItems()
+        .then((data) => {
+          if (isIdle()) setItems(data)
+        })
+        .catch(() => {
+          // Pas de réseau au retour : la liste affichée reste utilisable.
+        })
+    })
   }, [userId])
 
   const visibleItems = useMemo(

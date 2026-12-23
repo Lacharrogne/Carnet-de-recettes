@@ -12,6 +12,7 @@ import { useAuth } from '../context/useAuth'
 import { supabase } from '../lib/supabase'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import {
+  PLANNER_CHANGE_EVENT,
   persistPlanner,
   MEALS,
   MAIN_MEALS,
@@ -124,6 +125,17 @@ export default function MealPlannerPage() {
   const [planner, setPlanner] = useState<MealPlannerState>(() =>
     getSavedPlanner(),
   )
+
+  // Le planning du compte arrive après l'ouverture de la page. Sans cette
+  // écoute, l'écran resterait sur l'ancienne version et le premier repas ajouté
+  // effacerait tous les autres sur le compte.
+  useEffect(() => {
+    const sync = (event: Event) => {
+      setPlanner((event as CustomEvent<MealPlannerState>).detail)
+    }
+    window.addEventListener(PLANNER_CHANGE_EVENT, sync)
+    return () => window.removeEventListener(PLANNER_CHANGE_EVENT, sync)
+  }, [])
 
   const [loading, setLoading] = useState(true)
   const [openPickerSlot, setOpenPickerSlot] = useState<OpenPickerSlot | null>(
