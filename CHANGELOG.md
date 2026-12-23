@@ -12,6 +12,16 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Le catalogue peut dépasser 1 000 recettes (#71)
+
+- **Ce qui change** : le catalogue, mes recettes, les favoris et les notes
+  moyennes sont lus en entier, même au-delà de 1 000 lignes.
+- **Pourquoi** : la base rend au plus 1 000 lignes par lecture, sans le dire. Les
+  notes moyennes auraient été fausses les premières, une ligne étant lue par
+  avis.
+- **À savoir** : `src/lib/readAllRows.ts` (testé), identique dans les trois
+  carnets. Toute nouvelle liste qui grandit avec le temps passe par lui.
+
 ### Planning et courses vides : plus de boutons sans effet (#70)
 
 - **Ce qui change** : tant que la liste de courses ou le planning est vide, les

@@ -1,3 +1,4 @@
+import { readAllRows } from '../lib/readAllRows'
 import { getStoredUser, supabase } from '../lib/supabase'
 
 export type RecipeReviewReply = {
@@ -361,18 +362,16 @@ export async function getRecipeRatings(
     return result
   }
 
-  const { data, error } = await supabase
+  const data = await readAllRows<{ id: number; recipe_id: number; rating: number }>((from, to) => supabase
     .from('recipe_reviews')
-    .select('recipe_id, rating')
+    .select('id, recipe_id, rating')
     .in('recipe_id', recipeIds)
-
-  if (error) {
-    throw error
-  }
+    .order('id')
+    .range(from, to))
 
   const totals = new Map<number, { total: number; count: number }>()
 
-  for (const row of (data ?? []) as { recipe_id: number; rating: number }[]) {
+  for (const row of data) {
     const current = totals.get(row.recipe_id) ?? { total: 0, count: 0 }
     current.total += row.rating
     current.count += 1

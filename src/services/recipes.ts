@@ -1,3 +1,4 @@
+import { readAllRows } from '../lib/readAllRows'
 import { wholeNumber } from '../lib/wholeNumber'
 import { getStoredUser, supabase } from '../lib/supabase'
 import type {
@@ -57,13 +58,26 @@ export const RECIPE_LIST_COLUMNS =
 
 const RECIPE_LIST_COLUMNS_WITH_STATUS = `${RECIPE_LIST_COLUMNS},status`
 
+type RecipePage = Parameters<typeof readAllRows<RecipeRow>>[0]
+
+/** Toutes les recettes, ou l'erreur : l'appelant a un repli sans `status`. */
+async function tryReadAll(readPage: RecipePage) {
+  try {
+    return { data: await readAllRows(readPage), error: null }
+  } catch (error) {
+    return { data: null, error }
+  }
+}
+
 export async function getRecipes(): Promise<Recipe[]> {
   // Catalogue communautaire : on n'affiche que les recettes publiées.
-  const { data, error } = await supabase
+  const { data, error } = await tryReadAll((from, to) => supabase
     .from('recipes')
     .select(RECIPE_LIST_COLUMNS_WITH_STATUS)
     .eq('status', 'published')
     .order('created_at', { ascending: false })
+    .order('id')
+    .range(from, to))
 
   if (error) {
     // Repli si la colonne `status` n'existe pas encore (migration non lancée) :
@@ -313,11 +327,13 @@ export async function getMyRecipes(): Promise<Recipe[]> {
 
   // On récupère aussi les brouillons de l'auteur (colonne `status`), avec repli
   // si la migration n'est pas encore lancée.
-  const { data, error } = await supabase
+  const { data, error } = await tryReadAll((from, to) => supabase
     .from('recipes')
     .select(RECIPE_LIST_COLUMNS_WITH_STATUS)
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
+    .order('id')
+    .range(from, to))
 
   if (error) {
     const fallback = await supabase
