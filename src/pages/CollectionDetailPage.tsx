@@ -116,12 +116,12 @@ export default function CollectionDetailPage() {
 
   if (!collection) {
     return (
-      <section className="rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
+      <section className="bg-white text-center rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-orange-50 text-3xl">
           🗂️
         </div>
 
-        <h2 className="mt-5 text-2xl font-black text-stone-950">
+        <h2 className="mt-5 text-stone-950 text-2xl">
           Collection introuvable
         </h2>
 
@@ -134,7 +134,7 @@ export default function CollectionDetailPage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-100 p-8 shadow-sm ring-1 ring-bark">
+      <div className="pop-hero">
         <Link
           to="/collections"
           className="font-bold text-orange-700 transition hover:text-orange-800"
@@ -144,12 +144,12 @@ export default function CollectionDetailPage() {
 
         <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-5">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.5rem] bg-white text-3xl shadow-sm ring-1 ring-bark">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm">
               {collection.emoji}
             </div>
 
             <div>
-              <h1 className="text-4xl font-black leading-tight text-stone-950">
+              <h1 className="pop-title">
                 {collection.name}
               </h1>
 
@@ -163,7 +163,7 @@ export default function CollectionDetailPage() {
             <button
               type="button"
               onClick={handleRename}
-              className="rounded-2xl bg-card ring-1 ring-bark px-5 py-3 font-bold text-orange-700 transition hover:bg-orange-50"
+              className="pop-btn pop-btn-secondary"
             >
               ✏️ Renommer
             </button>
@@ -171,7 +171,7 @@ export default function CollectionDetailPage() {
             <button
               type="button"
               onClick={handleDeleteCollection}
-              className="rounded-2xl border border-red-200 bg-white px-5 py-3 font-bold text-red-600 transition hover:bg-red-50"
+              className="pop-btn pop-btn-danger"
             >
               🗑️ Supprimer
             </button>
@@ -196,7 +196,7 @@ export default function CollectionDetailPage() {
               <button
                 type="button"
                 onClick={() => handleRemove(recipe.id)}
-                className="rounded-2xl ring-1 ring-bark bg-white px-4 py-2.5 text-sm font-bold text-stone-600 transition hover:border-bark hover:bg-orange-50 hover:text-orange-700"
+                className="pop-btn pop-btn-secondary"
               >
                 Retirer de la collection
               </button>

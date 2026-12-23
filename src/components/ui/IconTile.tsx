@@ -14,7 +14,7 @@ const TONE_CLASS: Record<IconTileTone, string> = {
 const SIZE_CLASS: Record<IconTileSize, string> = {
   sm: 'h-10 w-10 rounded-xl text-xl',
   md: 'h-12 w-12 rounded-2xl text-2xl',
-  lg: 'h-16 w-16 rounded-[1.35rem] text-3xl',
+  lg: 'h-16 w-16 rounded-2xl text-3xl',
 }
 
 type IconTileProps = {

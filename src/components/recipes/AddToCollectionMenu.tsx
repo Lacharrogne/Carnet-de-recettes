@@ -140,7 +140,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-2xl bg-card p-4 text-left shadow-lift ring-1 ring-bark">
+        <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-2xl bg-card p-4 text-left shadow-lg">
           {error && (
             <p className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-bold text-red-700">
               {error}
@@ -189,12 +189,12 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
                   value={newName}
                   onChange={(event) => setNewName(event.target.value)}
                   placeholder="Nouvelle collection…"
-                  className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2 text-sm text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                  className="pop-field min-w-0 flex-1"
                 />
                 <button
                   type="submit"
                   disabled={busy || !newName.trim()}
-                  className="shrink-0 rounded-xl bg-terracotta px-4 py-2 text-sm font-bold text-espresso transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="pop-btn pop-btn-primary pop-btn-sm shrink-0"
                 >
                   {busy ? '…' : 'Créer'}
                 </button>

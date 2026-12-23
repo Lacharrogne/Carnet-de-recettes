@@ -23,13 +23,13 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`flex flex-col items-center rounded-card bg-linen px-6 py-10 text-center ring-1 ring-bark sm:py-12 ${className}`}
+      className={`flex flex-col items-center px-6 py-10 text-center ring-bark sm:py-12 rounded-3xl shadow-sm bg-white ${className}`}
     >
       <IconTile tone={tone} size="lg" className="text-4xl">
         {emoji}
       </IconTile>
 
-      <h3 className="mt-5 text-xl font-bold text-espresso sm:text-2xl">
+      <h3 className="mt-5 text-espresso text-xl">
         {title}
       </h3>
 

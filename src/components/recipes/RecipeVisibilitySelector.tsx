@@ -91,7 +91,7 @@ export default function RecipeVisibilitySelector({
   const friendPicker = isFriendsGroup ? (
     <div className="mt-3">
       <label className="mb-1 block text-xs font-black uppercase tracking-wide text-orange-700">
-        Quels amis ?
+        Quels amis&nbsp;?
       </label>
       <Select
         value={visibility.mode === 'friend' ? (visibility.friendId ?? '') : ''}
@@ -111,7 +111,7 @@ export default function RecipeVisibilitySelector({
       {friends.length === 0 && (
         <p className="mt-2 text-xs font-semibold text-stone-500">
           Vous n’avez pas encore d’amis (abonnements mutuels). En attendant,
-          « Tous mes amis » n’affichera que vos recettes.
+          «&nbsp;Tous mes amis&nbsp;» n’affichera que vos recettes.
         </p>
       )}
     </div>
@@ -121,18 +121,18 @@ export default function RecipeVisibilitySelector({
     return (
       <section
         aria-labelledby="recipe-visibility-title"
-        className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark"
+        className="bg-white rounded-3xl shadow-sm p-5 md:p-6"
       >
         <div className="mb-5">
-          <p className="font-bold text-orange-700">Recettes</p>
+          <p className="pop-eyebrow">Recettes</p>
           <h2
             id="recipe-visibility-title"
-            className="mt-1 text-2xl font-black text-stone-950"
+            className="mt-1 text-stone-950 text-2xl"
           >
             Recettes affichées
           </h2>
           <p className="mt-2 text-stone-600">
-            Choisissez ce que vous voyez dans « Toutes les recettes » : toute la
+            Choisissez ce que vous voyez dans «&nbsp;Toutes les recettes&nbsp;» : toute la
             communauté, seulement les vôtres, ou celles de vos amis.
           </p>
         </div>
@@ -144,7 +144,7 @@ export default function RecipeVisibilitySelector({
   }
 
   return (
-    <div className="rounded-[1.5rem] ring-1 ring-bark bg-white p-4">
+    <div className="p-4 rounded-2xl border border-stone-200 bg-stone-50">
       <p className="mb-2 text-xs font-black uppercase tracking-wide text-orange-700">
         Recettes affichées
       </p>

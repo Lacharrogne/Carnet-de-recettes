@@ -40,7 +40,7 @@ export default function PrintableRecipeSheet({
                 </p>
 
                 <p className="text-xs font-medium text-stone-500">
-                  Cuisine maison & petits plats
+                  Cuisine maison et petits plats
                 </p>
               </div>
             </div>
@@ -78,7 +78,7 @@ export default function PrintableRecipeSheet({
                 </span>
               </div>
 
-              <h1 className="text-3xl font-black leading-tight text-stone-950">
+              <h1 className="pop-title">
                 {recipe.title}
               </h1>
 
@@ -128,7 +128,7 @@ export default function PrintableRecipeSheet({
         </section>
 
         <section className="mb-5 break-inside-avoid">
-          <h2 className="mb-3 text-xl font-black text-stone-950">
+          <h2 className="mb-3 text-xl text-stone-950">
             Ingrédients
           </h2>
 
@@ -147,7 +147,7 @@ export default function PrintableRecipeSheet({
         </section>
 
         <section>
-          <h2 className="mb-3 text-xl font-black text-stone-950">
+          <h2 className="mb-3 text-xl text-stone-950">
             Préparation
           </h2>
 

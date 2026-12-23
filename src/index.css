@@ -1,4 +1,14 @@
 @import "tailwindcss";
+@import "./pop.css";
+
+/* Couleurs du carnet lues par pop.css (fichier commun aux trois carnets). */
+:root {
+  --brand: #ff5b3a;
+  --brand-on: #22183a;
+  --brand-soft: #ffd9cc;
+  --brand-tint: #fff3ef;
+  --brand-deep: #b5321a;
+}
 
 @theme {
   /* ----------------------------------------------------------------- */
@@ -76,21 +86,7 @@
     "Fredoka", "Nunito", "Segoe UI", system-ui, sans-serif;
   --font-hand: "Fredoka", "Nunito", sans-serif;
 
-  /* Rayons */
-  --radius-card: 1.5rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 1.75rem;
 
-  /* Ombres « autocollant » : contour encre + ombre pleine décalée */
-  --shadow-soft: 0 0 0 1.5px #22183a, 2px 2px 0 0 #22183a;
-  --shadow-card: 0 0 0 1.5px #22183a, 4px 4px 0 0 #22183a;
-  --shadow-lift: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
-  --shadow-xs: 0 0 0 1.5px #22183a, 1px 1px 0 0 #22183a;
-  --shadow-sm: 0 0 0 1.5px #22183a, 2px 2px 0 0 #22183a;
-  --shadow-md: 0 0 0 1.5px #22183a, 3px 3px 0 0 #22183a;
-  --shadow-lg: 0 0 0 1.5px #22183a, 4px 4px 0 0 #22183a;
-  --shadow-xl: 0 0 0 1.5px #22183a, 5px 5px 0 0 #22183a;
-  --shadow-2xl: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
 
   /* Accent : orange Tailwind -> Tomate */
   --color-orange-50: #fff3ef;
@@ -145,21 +141,6 @@
   text-rendering: optimizeLegibility;
 }
 
-/* Titres en Fredoka : rond, gourmand, généreux */
-h1,
-h2,
-h3,
-h4 {
-  font-family:
-    "Fredoka",
-    "Nunito",
-    "Segoe UI",
-    system-ui,
-    sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 html {
   scroll-behavior: smooth;
   /* Garde-fou mobile : aucun contenu ne peut déborder horizontalement.
@@ -184,36 +165,9 @@ body {
   box-sizing: border-box;
 }
 
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
 ::selection {
   background-color: #ffcc33;
   color: #22183a;
-}
-
-/* Donne un côté plus doux aux champs */
-input,
-select,
-textarea {
-  background-color: #fffdf8;
 }
 
 /* Fonds de page : aplat crème + semis de points dans la couleur du
@@ -226,7 +180,7 @@ textarea {
 }
 
 .page-background-fridge {
-  background-color: #f2fbf5;
+  background-color: #fff6e9;
   background-image: radial-gradient(circle, rgba(43, 192, 126, 0.22) 1.5px, transparent 1.6px);
   background-size: 28px 28px;
   background-attachment: fixed;

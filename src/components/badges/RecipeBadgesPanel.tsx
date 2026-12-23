@@ -39,14 +39,14 @@ export default function RecipeBadgesPanel({
   const nextBadge = progress.nextBadge
 
   return (
-    <section className="rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-bark md:p-8">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+          <p className="pop-eyebrow">
             Succès de cuisine
           </p>
 
-          <h2 className="mt-2 text-3xl font-black text-stone-950">
+          <h2 className="mt-2 text-stone-950 text-2xl">
             Badges de publication
           </h2>
 
@@ -56,7 +56,7 @@ export default function RecipeBadgesPanel({
           </p>
         </div>
 
-        <div className="rounded-[1.5rem] bg-cream-50 px-5 py-4 text-center shadow-sm ring-1 ring-bark">
+        <div className="px-5 py-4 text-center rounded-2xl border border-stone-200 bg-stone-50">
           <p className="text-3xl font-black text-orange-600">{recipeCount}</p>
           <p className="text-sm font-bold text-stone-600">
             recette{recipeCount > 1 ? 's' : ''} publiée
@@ -65,10 +65,10 @@ export default function RecipeBadgesPanel({
         </div>
       </div>
 
-      <div className="rounded-[2rem] bg-cream-50 p-5 ring-1 ring-bark">
+      <div className="p-5 rounded-2xl border border-stone-200 bg-stone-50">
         {currentBadge ? (
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[1.7rem] bg-orange-500 text-5xl shadow-sm">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-orange-500 text-5xl shadow-sm">
               {currentBadge.emoji}
             </div>
 
@@ -77,7 +77,7 @@ export default function RecipeBadgesPanel({
                 Badge actuel
               </p>
 
-              <h3 className="mt-1 text-2xl font-black text-stone-950">
+              <h3 className="mt-1 text-stone-950 text-xl">
                 {currentBadge.name}
               </h3>
 
@@ -88,7 +88,7 @@ export default function RecipeBadgesPanel({
           </div>
         ) : (
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[1.7rem] bg-stone-100 text-5xl shadow-sm">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-stone-100 text-5xl shadow-sm">
               🔒
             </div>
 
@@ -97,7 +97,7 @@ export default function RecipeBadgesPanel({
                 Aucun badge pour le moment
               </p>
 
-              <h3 className="mt-1 text-2xl font-black text-stone-950">
+              <h3 className="mt-1 text-stone-950 text-xl">
                 Publiez votre première recette
               </h3>
 
@@ -113,7 +113,7 @@ export default function RecipeBadgesPanel({
             <>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="font-bold text-stone-700">
-                  Prochain badge : {nextBadge.emoji} {nextBadge.name}
+                  Prochain badge&nbsp;: {nextBadge.emoji} {nextBadge.name}
                 </p>
 
                 <p className="text-sm font-black text-orange-700">
@@ -122,7 +122,7 @@ export default function RecipeBadgesPanel({
                 </p>
               </div>
 
-              <div className="h-4 overflow-hidden rounded-full bg-white shadow-inner ring-1 ring-bark">
+              <div className="h-4 overflow-hidden rounded-full bg-slate-100 shadow-inner ring-1 ring-bark">
                 <div
                   className="h-full rounded-full bg-orange-500 transition-all"
                   style={{ width: `${progress.percent}%` }}
@@ -134,7 +134,7 @@ export default function RecipeBadgesPanel({
               </p>
             </>
           ) : (
-            <div className="rounded-[1.5rem] bg-orange-500 px-5 py-4 text-espresso">
+            <div className="rounded-2xl bg-orange-500 px-5 py-4 text-espresso">
               <p className="font-black">
                 Tous les badges sont débloqués. Niveau légendaire atteint.
               </p>
@@ -150,7 +150,7 @@ export default function RecipeBadgesPanel({
           return (
             <article
               key={badge.id}
-              className={`rounded-[1.7rem] p-5 shadow-sm ring-1 transition ${
+              className={`p-5 transition rounded-2xl border border-stone-200 bg-stone-50 ${
                 unlocked
                   ? 'bg-white ring-bark'
                   : 'bg-stone-50 ring-stone-100'
@@ -176,7 +176,7 @@ export default function RecipeBadgesPanel({
                 </span>
               </div>
 
-              <h3 className="mt-4 text-lg font-black text-stone-950">
+              <h3 className="mt-4 text-lg text-stone-950">
                 {badge.name}
               </h3>
 

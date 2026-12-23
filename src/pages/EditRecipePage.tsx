@@ -145,7 +145,7 @@ export default function EditRecipePage() {
 
   if (loading) {
     return (
-      <section className="rounded-[2rem] bg-white p-8 shadow-sm ring-1 ring-bark">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <p className="font-medium text-stone-600">
           Chargement de la recette...
         </p>
@@ -155,12 +155,12 @@ export default function EditRecipePage() {
 
   if (!recipe) {
     return (
-      <section className="rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
+      <section className="bg-white text-center rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-orange-50 text-3xl">
           🍽️
         </div>
 
-        <h2 className="mt-5 text-2xl font-black text-stone-950">
+        <h2 className="mt-5 text-stone-950 text-2xl">
           Recette introuvable
         </h2>
 
@@ -183,7 +183,7 @@ export default function EditRecipePage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-linen p-8 shadow-sm ring-1 ring-bark">
+      <div className="pop-hero">
         <Link
           to={`/recipes/${recipe.id}`}
           className="font-bold text-orange-700 transition hover:text-orange-800"
@@ -192,9 +192,9 @@ export default function EditRecipePage() {
         </Link>
 
         <div className="mt-6">
-          <p className="font-bold text-orange-600">Carnet familial</p>
+          <p className="pop-eyebrow">Carnet familial</p>
 
-          <h1 className="mt-2 text-4xl font-black leading-tight text-stone-950">
+          <h1 className="pop-title mt-2">
             {isDraft ? 'Terminer le brouillon' : 'Modifier la recette'}
           </h1>
 
@@ -206,7 +206,7 @@ export default function EditRecipePage() {
         </div>
       </div>
 
-      <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark md:p-8">
+      <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <RecipeForm
           initialValues={recipe}
           availableRecipes={availableRecipes}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 
 import { LOGO_SRC } from '../../data/brand'
@@ -9,24 +9,8 @@ import { VITRINE_URL } from '../../config/site'
 import { RECIPE_CATEGORIES } from '../../data/recipeOptions'
 import { supabase } from '../../lib/supabase'
 import { getProfile, type UserProfile } from '../../services/profiles'
-
-function PlusIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={3}
-      strokeLinecap="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  )
-}
-
-type DropdownName = 'recipes' | 'tools' | 'profile' | null
+import NavDrawer, { MenuIcon, PlusIcon, SuiteIcon } from '../ui/NavDrawer'
+import PopDropdown, { Chevron } from '../ui/PopDropdown'
 
 type NavLinkItem = {
   label: string
@@ -103,38 +87,36 @@ const toolLinks: NavLinkItem[] = [
   },
 ]
 
-function navPillClass(isActive: boolean) {
-  return `rounded-full px-5 py-3 text-sm font-bold transition ${
-    isActive
-      ? 'bg-terracotta-soft text-terracotta-deep'
-      : 'text-cacao hover:bg-linen hover:text-terracotta-deep'
-  }`
-}
-
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  navPillClass(isActive)
-
-function mobileNavClass(isActive: boolean) {
-  return `flex items-center justify-between rounded-2xl px-4 py-4 text-base font-bold shadow-soft ring-1 transition ${
-    isActive
-      ? 'bg-terracotta-soft text-terracotta-deep ring-terracotta-soft'
-      : 'bg-card text-espresso ring-bark hover:bg-linen'
-  }`
-}
-
-const mobileLinkClass =
-  'rounded-2xl bg-cream-50 px-4 py-3.5 font-bold text-cacao transition hover:bg-linen'
-
-function dropdownPanelClass(
-  isOpen: boolean,
-  width = 'w-[420px]',
-  align = 'left-1/2 -translate-x-1/2',
-) {
-  return `absolute ${align} top-full z-50 pt-3 ${width} transition duration-150 ${
-    isOpen
-      ? 'pointer-events-auto translate-y-0 opacity-100'
-      : 'pointer-events-none -translate-y-1 opacity-0'
-  }`
+/** Une ligne de menu : pastille, nom et courte explication. */
+function MenuRow({
+  link,
+  locked,
+  onClick,
+}: {
+  link: NavLinkItem
+  locked: boolean
+  onClick?: () => void
+}) {
+  return (
+    <NavLink
+      to={link.to}
+      onClick={onClick}
+      className={({ isActive }) => `pop-menu-item ${isActive ? 'is-active' : ''}`}
+    >
+      <span className="pop-menu-icon">{link.emoji}</span>
+      <span className="min-w-0">
+        <span className="flex items-center gap-1.5 truncate">
+          {link.label}
+          {locked && link.premium && (
+            <span aria-hidden="true" className="text-xs">
+              🔒
+            </span>
+          )}
+        </span>
+        <span className="pop-menu-hint">{link.description}</span>
+      </span>
+    </NavLink>
+  )
 }
 
 export default function Header() {
@@ -145,7 +127,6 @@ export default function Header() {
   const locked = !hasAccess
 
   const [menuOpen, setMenuOpen] = useState(false)
-  const [openDropdown, setOpenDropdown] = useState<DropdownName>(null)
 
   const [profileState, setProfileState] = useState<{
     userId: string
@@ -165,8 +146,6 @@ export default function Header() {
     location.pathname.startsWith('/shopping-list') ||
     location.pathname.startsWith('/planning') ||
     location.pathname.startsWith('/ideas')
-
-  const isAddRecipeActive = location.pathname.startsWith('/add-recipe')
 
   useEffect(() => {
     let ignore = false
@@ -201,600 +180,264 @@ export default function Header() {
   const displayedAvatarUrl = profile?.avatarUrl ?? ''
   const avatarLetter = displayedName.charAt(0).toUpperCase()
 
-  function closeDropdowns() {
-    setOpenDropdown(null)
-  }
-
-  function closeMenu() {
-    setMenuOpen(false)
-    setOpenDropdown(null)
-  }
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   async function handleLogout() {
     await supabase.auth.signOut()
     setProfileState(null)
     setMenuOpen(false)
-    setOpenDropdown(null)
     navigate('/')
   }
 
+  const avatar = (
+    <span className="pop-avatar">
+      {displayedAvatarUrl ? (
+        <img src={displayedAvatarUrl} alt="" />
+      ) : (
+        avatarLetter
+      )}
+    </span>
+  )
+
+  const brand = (
+    <Link to="/" onClick={closeMenu} className="pop-brand">
+      <img src={LOGO_SRC} alt="" className="pop-brand-logo" />
+      <span className="min-w-0">
+        <span className="pop-brand-name block">Carnet de recettes</span>
+        <span className="pop-brand-tagline hidden sm:block">
+          Cuisine maison et petits plats
+        </span>
+      </span>
+    </Link>
+  )
+
+  const accountCard = user && (
+    <div className="pop-menu-account">
+      {avatar}
+      <div className="min-w-0">
+        <p className="truncate text-sm font-extrabold">{displayedName}</p>
+        <p className="pop-menu-hint">{user.email}</p>
+      </div>
+    </div>
+  )
+
+  const accountActions = (
+    <>
+      <a href={SUBSCRIPTION_HUB_URL} onClick={closeMenu} className="pop-menu-item">
+        <span className="pop-menu-icon">💎</span>
+        <span className="min-w-0">
+          <span className="block">Mon abonnement</span>
+          <span className="pop-menu-hint">S’abonner ou gérer sur Les Carnets</span>
+        </span>
+      </a>
+      <button type="button" onClick={handleLogout} className="pop-menu-item is-danger">
+        <span className="pop-menu-icon">🚪</span>
+        Déconnexion
+      </button>
+    </>
+  )
+
   return (
-    <header className="sticky top-0 z-50 border-b border-bark/80 bg-cream-50 pt-[env(safe-area-inset-top)] print:hidden">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-5">
-        <Link
-          to="/"
-          onClick={closeMenu}
-          className="group flex min-w-0 items-center gap-3 sm:gap-5"
-        >
-          <div className="relative h-12 w-12 shrink-0 overflow-visible sm:h-14 sm:w-14">
-            <img
-              src={LOGO_SRC}
-              alt="Logo Carnet de recettes"
-              className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-lg transition group-hover:-rotate-2 group-hover:scale-105 sm:h-[4.5rem] sm:w-[4.5rem]"
-            />
-          </div>
+    <header className="pop-header">
+      <div className="pop-header-row">
+        {brand}
 
-          <div className="min-w-0">
-            <p className="truncate font-display text-xl font-black leading-tight text-espresso sm:text-2xl">
-              Carnet de recettes
-            </p>
-
-            <p className="hidden truncate text-sm font-semibold text-hazel sm:block">
-              Cuisine maison & petits plats
-            </p>
-          </div>
-        </Link>
-
-        <nav className="hidden items-center gap-2 rounded-full bg-white px-2 py-2 shadow-sm ring-1 ring-bark lg:flex">
-          <NavLink to="/" onClick={closeDropdowns} className={navLinkClass}>
+        <nav className="pop-nav hidden lg:flex" aria-label="Navigation principale">
+          <NavLink
+            to="/"
+            className={({ isActive }) => `pop-nav-item ${isActive ? 'is-active' : ''}`}
+          >
             Accueil
           </NavLink>
 
-          <div
-            className="relative"
-            onMouseEnter={() => setOpenDropdown('recipes')}
-            onMouseLeave={() => setOpenDropdown(null)}
+          <PopDropdown
+            width="28rem"
+            trigger={(isOpen) => (
+              <Link
+                to="/recipes"
+                aria-expanded={isOpen}
+                className={`pop-nav-item ${isRecipesActive ? 'is-active' : ''} ${isOpen ? 'is-open' : ''}`}
+              >
+                Recettes
+                <Chevron />
+              </Link>
+            )}
           >
-            <NavLink
-              to="/recipes"
-              onClick={closeDropdowns}
-              className={() => navPillClass(isRecipesActive)}
-            >
-              Recettes
-            </NavLink>
-
-            <div
-              className={dropdownPanelClass(
-                openDropdown === 'recipes',
-                'w-[520px]',
-              )}
-            >
-              <div className="rounded-[2rem] bg-white p-4 shadow-xl ring-1 ring-bark">
-                <div className="mb-3 flex items-center justify-between gap-4 px-2">
-                  <div>
-                    <p className="text-sm font-black uppercase tracking-wide text-orange-600">
-                      Recettes
-                    </p>
-
-                    <p className="text-sm font-semibold text-stone-500">
-                      Parcourir le carnet par catégorie
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {RECIPE_CATEGORIES.map((category) => (
-                    <Link
-                      key={category.value}
-                      to={`/recipes?category=${encodeURIComponent(
-                        category.value,
-                      )}`}
-                      onClick={closeDropdowns}
-                      className="group/item rounded-2xl p-3 transition hover:bg-orange-50"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-2xl transition group-hover/item:scale-105">
-                          {category.emoji}
-                        </span>
-
-                        <div className="min-w-0">
-                          <p className="truncate font-black text-stone-950">
-                            {category.label}
-                          </p>
-
-                          <p className="truncate text-xs font-semibold text-stone-500">
-                            Voir les recettes
-                          </p>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+            <p className="pop-menu-label">Parcourir par catégorie</p>
+            <Link to="/recipes" className="pop-menu-overview mb-1">
+              Toutes les recettes
+              <span aria-hidden="true">→</span>
+            </Link>
+            <div className="grid grid-cols-2 gap-1">
+              {RECIPE_CATEGORIES.map((category) => (
+                <Link
+                  key={category.value}
+                  to={`/recipes?category=${encodeURIComponent(category.value)}`}
+                  className="pop-menu-item"
+                >
+                  <span className="pop-menu-icon">{category.emoji}</span>
+                  <span className="min-w-0 truncate">{category.label}</span>
+                </Link>
+              ))}
             </div>
-          </div>
+          </PopDropdown>
 
-          <div
-            className="relative"
-            onMouseEnter={() => setOpenDropdown('tools')}
-            onMouseLeave={() => setOpenDropdown(null)}
+          <PopDropdown
+            trigger={(isOpen) => (
+              <Link
+                to="/tools"
+                aria-expanded={isOpen}
+                className={`pop-nav-item ${isToolsActive ? 'is-active' : ''} ${isOpen ? 'is-open' : ''}`}
+              >
+                Outils
+                <Chevron />
+              </Link>
+            )}
           >
-            <NavLink
-              to="/tools"
-              onClick={closeDropdowns}
-              className={() => navPillClass(isToolsActive)}
-            >
-              Outils
-            </NavLink>
-
-            <div
-              className={dropdownPanelClass(
-                openDropdown === 'tools',
-                'w-[430px]',
-              )}
-            >
-              <div className="rounded-[2rem] bg-white p-4 shadow-xl ring-1 ring-bark">
-                <div className="mb-3 px-2">
-                  <p className="text-sm font-black uppercase tracking-wide text-orange-600">
-                    Outils du carnet
-                  </p>
-
-                  <p className="text-sm font-semibold text-stone-500">
-                    Frigo, courses, planning et idées
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-1">
-                  {toolLinks.map((link) => (
-                    <Link
-                      key={link.to}
-                      to={link.to}
-                      onClick={closeDropdowns}
-                      className="group/item rounded-2xl p-3 transition hover:bg-orange-50"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-2xl transition group-hover/item:scale-105">
-                          {link.emoji}
-                        </span>
-
-                        <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 truncate font-black text-stone-950">
-                            {link.label}
-                            {locked && link.premium && (
-                              <span aria-hidden="true" className="text-xs">
-                                🔒
-                              </span>
-                            )}
-                          </p>
-
-                          <p className="truncate text-xs font-semibold text-stone-500">
-                            {link.description}
-                          </p>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+            <p className="pop-menu-label">Frigo, courses, planning et idées</p>
+            <Link to="/tools" className="pop-menu-overview mb-1">
+              Vue d’ensemble
+              <span aria-hidden="true">→</span>
+            </Link>
+            <div className="grid grid-cols-1 gap-1">
+              {toolLinks.map((link) => (
+                <MenuRow key={link.to} link={link} locked={locked} />
+              ))}
             </div>
-          </div>
+          </PopDropdown>
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="flex items-center gap-2">
+          {user && (
+            <Link to="/add-recipe" className="pop-btn pop-btn-primary hidden lg:inline-flex">
+              <PlusIcon />
+              Ajouter
+            </Link>
+          )}
+
           <a
             href={VITRINE_URL}
             target="_blank"
             rel="noopener noreferrer"
             title="Découvrir toute la suite Les Carnets"
-            className="inline-flex items-center gap-2 rounded-full bg-cream-300 px-4 py-2.5 text-sm font-bold text-stone-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-50 hover:text-orange-600"
+            aria-label="Les Carnets"
+            className="pop-icon-button hidden lg:inline-flex xl:px-4"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-              className="h-4 w-4"
-            >
-              <rect x="3" y="3" width="7.5" height="7.5" rx="1.6" />
-              <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" />
-              <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" />
-              <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" />
-            </svg>
-            Les Carnets
+            <SuiteIcon />
+            <span className="hidden xl:inline">Les Carnets</span>
           </a>
 
           {user ? (
-            <>
-              <Link
-                to="/add-recipe"
-                onClick={closeDropdowns}
-                aria-label="Ajouter une recette"
-                className={`group inline-flex items-center gap-2.5 rounded-full py-2.5 pl-2.5 pr-5 font-display font-semibold text-espresso transition duration-150 hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 ${
-                  isAddRecipeActive
-                    ? 'bg-honey shadow-md'
-                    : 'bg-terracotta shadow-md hover:shadow-card'
-                }`}
+            <div className="hidden lg:block">
+              <PopDropdown
+                align="right"
+                trigger={(isOpen) => (
+                  <button
+                    type="button"
+                    aria-label="Mon compte"
+                    aria-expanded={isOpen}
+                    className={`pop-icon-button pl-1.5 pr-3 ${isOpen ? 'is-open' : ''}`}
+                  >
+                    {avatar}
+                    <Chevron />
+                  </button>
+                )}
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-50 transition duration-200 group-hover:rotate-90">
-                  <PlusIcon />
-                </span>
-
-                <span className="whitespace-nowrap">Ajouter une recette</span>
-              </Link>
-
-              <div
-                className="relative"
-                onMouseEnter={() => setOpenDropdown('profile')}
-                onMouseLeave={() => setOpenDropdown(null)}
-              >
-                <Link
-                  to="/profile"
-                  onClick={closeDropdowns}
-                  className="flex items-center gap-3 rounded-full bg-cream-300 px-4 py-2 font-bold text-stone-900 shadow-sm transition hover:bg-orange-50 hover:text-orange-600"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-espresso ring-2 ring-white">
-                    {displayedAvatarUrl ? (
-                      <img
-                        src={displayedAvatarUrl}
-                        alt={displayedName}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      avatarLetter
-                    )}
-                  </div>
-
-                  <span className="max-w-32 truncate">{displayedName}</span>
-                  <span className="text-xs text-stone-500">▾</span>
-                </Link>
-
-                <div
-                  className={dropdownPanelClass(
-                    openDropdown === 'profile',
-                    'w-[390px]',
-                    'right-0',
-                  )}
-                >
-                  <div className="rounded-[2rem] bg-white p-4 shadow-xl ring-1 ring-bark">
-                    <div className="mb-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-lg font-black text-espresso ring-2 ring-white">
-                          {displayedAvatarUrl ? (
-                            <img
-                              src={displayedAvatarUrl}
-                              alt={displayedName}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            avatarLetter
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <p className="truncate text-base font-black text-stone-950">
-                            {displayedName}
-                          </p>
-
-                          <p className="truncate text-xs font-semibold text-stone-500">
-                            {user.email}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-1">
-                      {personalLinks.map((link) => (
-                        <Link
-                          key={link.to}
-                          to={link.to}
-                          onClick={closeDropdowns}
-                          className="group/item rounded-2xl p-2.5 transition hover:bg-orange-50"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-xl transition group-hover/item:scale-105">
-                              {link.emoji}
-                            </span>
-
-                            <div className="min-w-0">
-                              <p className="flex items-center gap-1.5 truncate font-black text-stone-950">
-                                {link.label}
-                                {locked && link.premium && (
-                                  <span aria-hidden="true" className="text-xs">
-                                    🔒
-                                  </span>
-                                )}
-                              </p>
-
-                              <p className="truncate text-xs font-semibold text-stone-500">
-                                {link.description}
-                              </p>
-                            </div>
-                          </div>
-                        </Link>
-                      ))}
-
-                      <a
-                        href={SUBSCRIPTION_HUB_URL}
-                        onClick={closeDropdowns}
-                        className="group/item rounded-2xl p-2.5 transition hover:bg-orange-50"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-xl transition group-hover/item:scale-105">
-                            💎
-                          </span>
-
-                          <div className="min-w-0">
-                            <p className="truncate font-black text-stone-950">
-                              Abonnement
-                            </p>
-
-                            <p className="truncate text-xs font-semibold text-stone-500">
-                              S'abonner ou gérer sur Les Carnets
-                            </p>
-                          </div>
-                        </div>
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="mt-2 rounded-2xl bg-card ring-1 ring-bark p-2.5 text-left transition hover:bg-orange-50"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-xl">
-                            🚪
-                          </span>
-
-                          <div>
-                            <p className="font-black text-red-700">
-                              Déconnexion
-                            </p>
-
-                            <p className="text-xs font-semibold text-stone-500">
-                              Quitter votre compte
-                            </p>
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-                  </div>
+                {accountCard}
+                <div className="mt-1 grid grid-cols-1 gap-1">
+                  {personalLinks.map((link) => (
+                    <MenuRow key={link.to} link={link} locked={locked} />
+                  ))}
+                  {accountActions}
                 </div>
-              </div>
-            </>
+              </PopDropdown>
+            </div>
           ) : (
-            <NavLink to="/auth" className={navLinkClass}>
-              Connexion
-            </NavLink>
+            <Link to="/auth" className="pop-btn pop-btn-secondary hidden lg:inline-flex">
+              Se connecter
+            </Link>
           )}
-        </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((current) => !current)}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 ring-bark bg-white text-2xl font-black text-stone-900 shadow-sm transition hover:bg-orange-50 lg:hidden"
-          aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? '✕' : '☰'}
-        </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="pop-icon-button lg:hidden"
+            aria-label="Ouvrir le menu"
+            aria-expanded={menuOpen}
+          >
+            <MenuIcon />
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
-        <div className="min-h-[calc(100dvh-68px)] max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-bark bg-cream-50 px-4 pb-5 shadow-xl lg:hidden">
-          {/* Fondu épinglé en haut : le contenu qui défile se fond dans le
-              crème au lieu d'être coupé net sous l'en-tête. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none sticky top-0 z-10 -mx-4 h-5 bg-cream-50"
-          />
-          <nav className="mx-auto grid grid-cols-1 max-w-7xl gap-3 pb-4">
+        <NavDrawer onClose={closeMenu} brand={brand}>
+          <nav className="mt-4 grid grid-cols-1 gap-1" aria-label="Menu">
             <NavLink
               to="/"
               onClick={closeMenu}
-              className={({ isActive }) => mobileNavClass(isActive)}
+              className={({ isActive }) => `pop-menu-item ${isActive ? 'is-active' : ''}`}
             >
-              <span>🏠 Accueil</span>
-              <span>→</span>
+              <span className="pop-menu-icon">🏠</span>
+              Accueil
             </NavLink>
-
-            {user && (
-              <Link
-                to="/add-recipe"
-                onClick={closeMenu}
-                className={`flex items-center justify-between rounded-2xl px-4 py-4 font-display font-semibold text-espresso shadow-md transition ${
-                  isAddRecipeActive
-                    ? 'bg-honey'
-                    : 'bg-terracotta'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20">
-                    <PlusIcon className="h-5 w-5" />
-                  </span>
-                  Ajouter une recette
-                </span>
-
-                <span aria-hidden="true">→</span>
-              </Link>
-            )}
-
-            <details
-              open={isRecipesActive}
-              className="rounded-[1.5rem] bg-white p-3 shadow-sm ring-1 ring-bark [&>summary::-webkit-details-marker]:hidden"
-            >
-              <summary className="flex cursor-pointer items-center justify-between rounded-2xl px-2 py-2 font-black text-stone-900">
-                <span>📖 Recettes</span>
-                <span className="text-stone-500">▾</span>
+            <details open={isRecipesActive} className="[&>summary::-webkit-details-marker]:hidden">
+              <summary className={`pop-menu-item ${isRecipesActive ? 'is-active' : ''}`}>
+                <span className="pop-menu-icon">📖</span>
+                <span className="flex-1">Recettes</span>
+                <Chevron />
               </summary>
-
-              <div className="mt-3 grid grid-cols-1 gap-2">
-                <Link
-                  to="/recipes"
-                  onClick={closeMenu}
-                  className="rounded-2xl bg-orange-500 px-4 py-3.5 font-black text-espresso shadow-sm"
-                >
-                  Toutes les catégories
+              <div className="mt-1 grid grid-cols-1 gap-1 pl-4">
+                <Link to="/recipes" onClick={closeMenu} className="pop-menu-overview">
+                  Toutes les recettes
+                  <span aria-hidden="true">→</span>
                 </Link>
-
                 {RECIPE_CATEGORIES.map((category) => (
                   <Link
                     key={category.value}
-                    to={`/recipes?category=${encodeURIComponent(
-                      category.value,
-                    )}`}
+                    to={`/recipes?category=${encodeURIComponent(category.value)}`}
                     onClick={closeMenu}
-                    className={mobileLinkClass}
+                    className="pop-menu-item"
                   >
-                    <span className="mr-2">{category.emoji}</span>
+                    <span className="pop-menu-icon">{category.emoji}</span>
                     {category.label}
                   </Link>
                 ))}
               </div>
             </details>
 
-            <details
-              open={isToolsActive}
-              className="rounded-[1.5rem] bg-white p-3 shadow-sm ring-1 ring-bark [&>summary::-webkit-details-marker]:hidden"
-            >
-              <summary className="flex cursor-pointer items-center justify-between rounded-2xl px-2 py-2 font-black text-stone-900">
-                <span>🧰 Outils</span>
-                <span className="text-stone-500">▾</span>
-              </summary>
+            <p className="pop-menu-label mt-3">Outils</p>
+            {toolLinks.map((link) => (
+              <MenuRow key={link.to} link={link} locked={locked} onClick={closeMenu} />
+            ))}
 
-              <div className="mt-3 grid grid-cols-1 gap-2">
-                <Link
-                  to="/tools"
-                  onClick={closeMenu}
-                  className="rounded-2xl bg-orange-500 px-4 py-3.5 font-black text-espresso shadow-sm"
-                >
-                  Tous les outils
-                </Link>
-
-                {toolLinks.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    onClick={closeMenu}
-                    className="rounded-2xl bg-cream-50 px-4 py-3.5 transition hover:bg-orange-50"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-xl">
-                        {link.emoji}
-                      </span>
-
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 font-black text-stone-900">
-                          {link.label}
-                          {locked && link.premium && (
-                            <span aria-hidden="true" className="text-xs">
-                              🔒
-                            </span>
-                          )}
-                        </p>
-
-                        <p className="truncate text-sm font-semibold text-stone-500">
-                          {link.description}
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </details>
-
+            <p className="pop-menu-label mt-3">Mon espace</p>
             {user ? (
-              <details className="rounded-[1.5rem] bg-white p-3 shadow-sm ring-1 ring-bark [&>summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between rounded-2xl px-2 py-2 font-black text-stone-900">
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-espresso ring-2 ring-white">
-                      {displayedAvatarUrl ? (
-                        <img
-                          src={displayedAvatarUrl}
-                          alt={displayedName}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        avatarLetter
-                      )}
-                    </span>
-
-                    <span className="min-w-0 truncate">{displayedName}</span>
-                  </span>
-
-                  <span className="text-stone-500">▾</span>
-                </summary>
-
-                <div className="mt-3 grid grid-cols-1 gap-2">
-                  {personalLinks.map((link) => (
-                    <Link
-                      key={link.to}
-                      to={link.to}
-                      onClick={closeMenu}
-                      className="rounded-2xl bg-cream-50 px-4 py-3.5 transition hover:bg-orange-50"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-xl">
-                          {link.emoji}
-                        </span>
-
-                        <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 font-black text-stone-900">
-                            {link.label}
-                            {locked && link.premium && (
-                              <span aria-hidden="true" className="text-xs">
-                                🔒
-                              </span>
-                            )}
-                          </p>
-
-                          <p className="truncate text-sm font-semibold text-stone-500">
-                            {link.description}
-                          </p>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-
-                  <a
-                    href={SUBSCRIPTION_HUB_URL}
-                    onClick={closeMenu}
-                    className="rounded-2xl bg-cream-50 px-4 py-3.5 transition hover:bg-orange-50"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-xl">
-                        💎
-                      </span>
-
-                      <div className="min-w-0">
-                        <p className="font-black text-stone-900">Abonnement</p>
-
-                        <p className="truncate text-sm font-semibold text-stone-500">
-                          S'abonner ou gérer sur Les Carnets
-                        </p>
-                      </div>
-                    </div>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3.5 text-left font-black text-red-700 transition hover:bg-red-100"
-                  >
-                    🚪 Déconnexion
-                  </button>
-                </div>
-              </details>
+              <>
+                {personalLinks.map((link) => (
+                  <MenuRow key={link.to} link={link} locked={locked} onClick={closeMenu} />
+                ))}
+                {accountActions}
+              </>
             ) : (
-              <NavLink
-                to="/auth"
-                onClick={closeMenu}
-                className={({ isActive }) => mobileNavClass(isActive)}
-              >
-                <span>👤 Connexion</span>
-                <span>→</span>
-              </NavLink>
+              <Link to="/auth" onClick={closeMenu} className="pop-menu-item">
+                <span className="pop-menu-icon">👤</span>
+                Se connecter
+              </Link>
             )}
           </nav>
-        </div>
+
+          <a
+            href={VITRINE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeMenu}
+            className="pop-btn pop-btn-secondary mt-4 shrink-0"
+          >
+            <SuiteIcon />
+            Les Carnets
+          </a>
+        </NavDrawer>
       )}
     </header>
   )

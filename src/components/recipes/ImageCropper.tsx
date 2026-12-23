@@ -233,9 +233,9 @@ export default function ImageCropper({
         role="dialog"
         aria-modal="true"
         aria-label="Recadrer la photo"
-        className="w-full max-w-lg rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:p-6"
+        className="w-full max-w-lg rounded-3xl bg-card p-5 sm:p-6 shadow-lg"
       >
-        <h2 className="text-xl font-black text-stone-950">
+        <h2 className="text-xl text-stone-950">
           Cadrer la photo
         </h2>
 
@@ -250,7 +250,7 @@ export default function ImageCropper({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           style={{ aspectRatio: String(aspect), touchAction: 'none' }}
-          className="relative mt-4 w-full cursor-grab overflow-hidden rounded-[1.5rem] bg-linen ring-1 ring-bark active:cursor-grabbing"
+          className="relative mt-4 w-full cursor-grab overflow-hidden active:cursor-grabbing rounded-2xl border border-stone-200 bg-stone-50"
         >
           {imageUrl && ready && (
             <img
@@ -288,7 +288,7 @@ export default function ImageCropper({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full bg-linen px-6 py-3 font-bold text-cacao ring-1 ring-bark transition hover:bg-sand"
+            className="pop-btn pop-btn-secondary"
           >
             Annuler
           </button>
@@ -297,7 +297,7 @@ export default function ImageCropper({
             type="button"
             onClick={handleConfirm}
             disabled={!ready || processing}
-            className="rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="pop-btn pop-btn-primary"
           >
             {processing ? 'Traitement…' : 'Valider le cadrage'}
           </button>

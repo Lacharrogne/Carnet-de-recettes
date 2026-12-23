@@ -56,14 +56,14 @@ export default function RecipeImportBar({
   }
 
   return (
-    <div className="rounded-[1.75rem] bg-honey-soft p-5 ring-2 ring-bark shadow-md sm:p-6">
+    <div className="bg-honey-soft rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-start gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm ring-1 ring-bark">
           🪄
         </span>
 
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-black text-cacao">
+          <h2 className="text-xl text-cacao">
             Importer une recette
           </h2>
 
@@ -89,7 +89,7 @@ export default function RecipeImportBar({
                 }}
                 className={`rounded-full px-4 py-1.5 text-sm font-black transition ${
                   mode === value
-                    ? 'bg-cacao text-white'
+                    ? 'bg-orange-500 text-espresso'
                     : 'text-cacao hover:bg-white'
                 }`}
               >
@@ -105,7 +105,7 @@ export default function RecipeImportBar({
             >
               <p className="text-sm leading-6 text-hazel">
                 Collez une recette copiée d’un site, d’un message ou de vos
-                notes : titre, ingrédients et étapes sont rangés pour vous.
+                notes&nbsp;: titre, ingrédients et étapes sont rangés pour vous.
               </p>
               <textarea
                 value={text}
@@ -118,7 +118,7 @@ export default function RecipeImportBar({
                   'Crêpes\nPour 4 personnes\n\nIngrédients\n250 g de farine\n4 œufs\n\nPréparation\n1. Mélangez la farine et les œufs…'
                 }
                 aria-label="Texte de la recette à importer"
-                className="w-full resize-y rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel/70 focus:ring-2 focus:ring-bark focus:shadow-md"
+                className="pop-field resize-y"
               />
               <Button type="submit" disabled={!text.trim()}>
                 Remplir le formulaire
@@ -127,7 +127,7 @@ export default function RecipeImportBar({
           ) : (
             <>
           <p className="mt-3 text-sm leading-6 text-hazel">
-            Collez l’adresse d’une recette trouvée sur un site de cuisine : le
+            Collez l’adresse d’une recette trouvée sur un site de cuisine&nbsp;: le
             formulaire se remplit pour vous (ingrédients, étapes, temps, photo).
           </p>
 

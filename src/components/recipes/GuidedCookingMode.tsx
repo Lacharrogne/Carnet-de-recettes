@@ -51,11 +51,11 @@ export function GuidedCookingMode({
       <div className="mx-auto flex min-h-full max-w-5xl flex-col">
         <div className="mb-5 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-wide text-orange-600 sm:text-sm">
+            <p className="pop-eyebrow">
               Mode cuisson guidée
             </p>
 
-            <h1 className="mt-2 line-clamp-2 text-2xl font-black text-stone-950 sm:text-3xl md:text-5xl">
+            <h1 className="pop-title mt-2 line-clamp-2">
               {recipe.title}
             </h1>
           </div>
@@ -63,7 +63,7 @@ export function GuidedCookingMode({
           <button
             type="button"
             onClick={closeGuidedCooking}
-            className="w-full rounded-full bg-card ring-1 ring-bark px-5 py-3 font-black text-orange-700 shadow-sm transition hover:bg-orange-50 sm:w-auto"
+            className="pop-btn pop-btn-secondary w-full sm:w-auto"
           >
             Quitter
           </button>
@@ -79,7 +79,7 @@ export function GuidedCookingMode({
         <CookingTimerList controls={timers} />
 
         <div className="grid grid-cols-1 flex-1 gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
-          <aside className="rounded-[1.75rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2rem] sm:p-6">
+          <aside className="rounded-3xl bg-white p-5 sm:rounded-3xl sm:p-6 shadow-lg">
             <p className="font-black text-orange-600">Ingrédients</p>
 
             <p className="mt-1 text-sm font-semibold text-stone-500">
@@ -128,7 +128,7 @@ export function GuidedCookingMode({
           </aside>
 
           <main
-            className="flex flex-col justify-between rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-8 md:rounded-[2.5rem] md:p-10"
+            className="flex flex-col justify-between rounded-3xl bg-white p-5 shadow-sm ring-1 ring-bark sm:p-8 md:rounded-3xl md:p-10"
             onTouchStart={(event) => {
               const touch = event.touches[0]
               swipeStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null
@@ -163,7 +163,7 @@ export function GuidedCookingMode({
               {currentStepIngredientIndexes.length > 0 && (
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                   <span className="text-sm font-black text-orange-600">
-                    Pour cette étape :
+                    Pour cette étape&nbsp;:
                   </span>
                   {currentStepIngredientIndexes.map((index) => (
                     <span
@@ -196,7 +196,7 @@ export function GuidedCookingMode({
                 type="button"
                 onClick={goToPreviousStep}
                 disabled={currentStepIndex === 0}
-                className="rounded-full bg-card ring-1 ring-bark px-6 py-4 font-black text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="pop-btn pop-btn-secondary pop-btn-lg"
               >
                 ← Précédent
               </button>
@@ -217,7 +217,7 @@ export function GuidedCookingMode({
                 <button
                   type="button"
                   onClick={goToNextStep}
-                  className="rounded-full bg-orange-500 px-6 py-4 font-black text-espresso shadow-sm transition hover:bg-orange-400"
+                  className="pop-btn pop-btn-primary pop-btn-lg"
                 >
                   Suivant →
                 </button>

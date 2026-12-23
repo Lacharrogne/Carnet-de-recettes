@@ -37,14 +37,14 @@ export default function RecipePickerModal({
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Choisir une recette" className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 px-4 py-6">
-      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-[2rem] bg-cream-50 p-6 shadow-2xl ring-1 ring-bark md:p-8">
+      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-3xl bg-cream-50 p-6 md:p-8 shadow-lg">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+            <p className="pop-eyebrow">
               Ajouter une recette
             </p>
 
-            <h2 className="mt-2 text-3xl font-black text-stone-950">{title}</h2>
+            <h2 className="mt-2 text-stone-950 text-2xl">{title}</h2>
 
             <p className="mt-2 max-w-2xl font-semibold leading-7 text-stone-500">
               Recherche une recette, filtre par catégorie, puis ajoute-la au
@@ -55,7 +55,7 @@ export default function RecipePickerModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-card ring-1 ring-bark px-5 py-3 font-black text-orange-700 transition hover:bg-orange-50"
+            className="pop-btn pop-btn-secondary"
           >
             Fermer
           </button>
@@ -116,7 +116,7 @@ export default function RecipePickerModal({
 
         <div className="mt-6 min-h-0 flex-1 overflow-y-auto pr-2">
           {filteredRecipes.length === 0 ? (
-            <div className="rounded-[1.5rem] bg-white p-6 text-center text-stone-500 shadow-sm ring-1 ring-bark">
+            <div className="p-6 text-center text-stone-500 rounded-2xl border border-stone-200 bg-stone-50">
               Aucune recette trouvée.
             </div>
           ) : (
@@ -133,9 +133,9 @@ export default function RecipePickerModal({
                     type="button"
                     onClick={() => onChooseRecipe(recipe)}
                     disabled={isSyncing}
-                    className="group flex w-full items-center gap-4 rounded-[1.5rem] bg-white p-4 text-left shadow-sm ring-1 ring-bark transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[1.2rem] bg-cream-200 text-3xl">
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-cream-200 text-3xl">
                       {isImageUrl ? (
                         <img
                           src={image}

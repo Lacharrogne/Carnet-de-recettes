@@ -164,7 +164,7 @@ export default function AuthPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-[2rem] bg-card p-8 shadow-card ring-1 ring-bark">
+    <section className="mx-auto max-w-md rounded-3xl shadow-sm bg-white p-5 md:p-6">
       <div className="mb-6 flex flex-col items-center text-center">
         <img
           src={LOGO_SRC}
@@ -172,7 +172,7 @@ export default function AuthPage() {
           className="h-16 w-16 object-contain drop-shadow-md"
         />
 
-        <h2 className="mt-3 font-display text-3xl font-black text-espresso">
+        <h2 className="mt-3 text-espresso text-2xl">
           {mode === 'login' ? 'Heureux de vous revoir !' : 'Créez votre carnet'}
         </h2>
 
@@ -196,7 +196,7 @@ export default function AuthPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Exemple : Toudou"
-                className="w-full rounded-2xl bg-white ring-2 ring-bark px-4 py-3 outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                className="pop-field"
                 required
               />
             </div>
@@ -219,7 +219,7 @@ export default function AuthPage() {
                   )}
                 </div>
 
-                <label className="cursor-pointer rounded-full bg-card ring-1 ring-bark px-5 py-3 text-sm font-bold text-orange-700 transition hover:bg-orange-50">
+                <label className="cursor-pointer rounded-full bg-card px-5 py-3 text-sm font-bold text-orange-700 transition hover:bg-orange-50 shadow-sm">
                   Choisir une photo
                   <input
                     type="file"
@@ -231,7 +231,7 @@ export default function AuthPage() {
               </div>
 
               <p className="mt-2 text-xs font-medium text-stone-500">
-                Image conseillée : carrée, maximum 2 Mo.
+                Image conseillée&nbsp;: carrée, maximum 2 Mo.
               </p>
             </div>
           </>
@@ -244,7 +244,7 @@ export default function AuthPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+            className="pop-field"
             required
           />
         </div>
@@ -259,7 +259,7 @@ export default function AuthPage() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 pr-14 outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+              className="pop-field pr-14"
               required
             />
 
@@ -283,7 +283,7 @@ export default function AuthPage() {
             href={`${VITRINE_URL}/#mot-de-passe`}
             className="w-fit py-1 text-sm font-bold text-terracotta-deep! underline!"
           >
-            Mot de passe oublié ?
+            Mot de passe oublié&nbsp;?
           </a>
         )}
 

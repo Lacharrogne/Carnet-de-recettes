@@ -34,11 +34,11 @@ export function RecipeIngredientsAndSteps({
 }: RecipeIngredientsAndStepsProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
-      <section className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-6">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div>
-          <p className="font-bold text-orange-600">À préparer</p>
+          <p className="pop-eyebrow">À préparer</p>
     
-          <h2 className="text-2xl font-black text-stone-950">
+          <h2 className="text-stone-950 text-2xl">
             Ingrédients
           </h2>
     
@@ -48,7 +48,7 @@ export function RecipeIngredientsAndSteps({
           </p>
         </div>
     
-        <div className="mt-6 rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark print:hidden sm:p-5">
+        <div className="mt-6 p-4 print:hidden sm:p-5 rounded-2xl border border-stone-200 bg-stone-50">
           <p className="text-sm font-black uppercase tracking-wide text-orange-600">
             Adapter les portions
           </p>
@@ -64,7 +64,7 @@ export function RecipeIngredientsAndSteps({
               type="button"
               onClick={decreaseServings}
               disabled={selectedServings <= 1}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-card ring-1 ring-bark text-xl font-black text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-xl font-black text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40 shadow-sm"
             >
               −
             </button>
@@ -84,7 +84,7 @@ export function RecipeIngredientsAndSteps({
             <button
               type="button"
               onClick={resetServings}
-              className="w-full rounded-full bg-card ring-1 ring-bark px-5 py-3 text-sm font-bold text-orange-700 transition hover:bg-orange-50 sm:w-auto"
+              className="pop-btn pop-btn-secondary w-full sm:w-auto"
             >
               Revenir à {recipe.servings} pers.
             </button>
@@ -120,7 +120,7 @@ export function RecipeIngredientsAndSteps({
               return (
                 <li
                   key={`${ingredient}-${index}`}
-                  className="rounded-[1.4rem] bg-cream-100 px-4 py-3 text-stone-700"
+                  className="rounded-2xl bg-cream-100 px-4 py-3 text-stone-700"
                 >
                   <div className="flex items-center gap-3">
                     <span className="font-black text-orange-600">•</span>
@@ -149,7 +149,7 @@ export function RecipeIngredientsAndSteps({
                       className="mt-2 ml-6 inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700 transition hover:bg-orange-200 print:hidden"
                       title={`Voir la recette « ${linkedRecipe.title} »`}
                     >
-                      🔗 Voir la recette « {linkedRecipe.title} »
+                      🔗 Voir la recette «&nbsp;{linkedRecipe.title}&nbsp;»
                     </Link>
                   )}
                 </li>

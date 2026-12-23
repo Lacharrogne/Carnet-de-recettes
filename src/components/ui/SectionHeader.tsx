@@ -17,7 +17,7 @@ export default function SectionHeader({
   title,
   subtitle,
   action,
-  eyebrowClassName = 'text-orange-600',
+  eyebrowClassName = '',
   className = '',
 }: SectionHeaderProps) {
   return (
@@ -25,9 +25,9 @@ export default function SectionHeader({
       className={`flex flex-col gap-4 md:flex-row md:items-end md:justify-between ${className}`}
     >
       <div>
-        <p className={`font-bold ${eyebrowClassName}`}>{eyebrow}</p>
+        <p className={`pop-eyebrow ${eyebrowClassName}`}>{eyebrow}</p>
 
-        <h2 className="text-2xl font-black text-stone-950 sm:text-3xl md:text-4xl">
+        <h2 className="text-stone-950 text-2xl">
           {title}
         </h2>
 

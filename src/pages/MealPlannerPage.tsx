@@ -684,16 +684,11 @@ export default function MealPlannerPage() {
       />
 
       <section className="space-y-10">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-cream-50 shadow-sm ring-1 ring-bark">
-          <div className="relative z-10 mx-auto max-w-3xl px-6 py-10 xl:px-10">
-            <div>
-              <div className="mb-6 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
-                <span>🗓️</span>
-                <span>Planning de semaine</span>
-              </div>
+        <div className="pop-hero">
+              <p className="pop-eyebrow">Planning de semaine</p>
 
-              <h1 className="max-w-xl text-4xl font-black leading-tight text-stone-950 md:text-6xl">
-                Les repas de la semaine, prévus d’avance.
+              <h1 className="pop-title">
+                Les repas de la semaine, prévus d’avance
               </h1>
 
               <p className="mt-6 max-w-xl text-lg leading-8 text-stone-600">
@@ -702,7 +697,7 @@ export default function MealPlannerPage() {
                 de courses.
               </p>
 
-              <div className="mt-8 rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+              <div className="mt-8 p-5 rounded-2xl border border-stone-200 bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-black uppercase tracking-wide text-orange-600">
@@ -727,8 +722,8 @@ export default function MealPlannerPage() {
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-[1.4rem] bg-white p-4 shadow-sm ring-1 ring-bark">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
                   <p className="text-3xl font-black text-orange-600">
                     {plannedMealsCount}
                   </p>
@@ -737,7 +732,7 @@ export default function MealPlannerPage() {
                   </p>
                 </div>
 
-                <div className="rounded-[1.4rem] bg-white p-4 shadow-sm ring-1 ring-bark">
+                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
                   <p className="text-3xl font-black text-green-800">
                     {plannedDaysCount}
                   </p>
@@ -746,7 +741,7 @@ export default function MealPlannerPage() {
                   </p>
                 </div>
 
-                <div className="rounded-[1.4rem] bg-white p-4 shadow-sm ring-1 ring-bark">
+                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
                   <p className="text-3xl font-black text-stone-950">
                     {estimatedIngredientsCount}
                   </p>
@@ -755,7 +750,7 @@ export default function MealPlannerPage() {
                   </p>
                 </div>
 
-                <div className="rounded-[1.4rem] bg-white p-4 shadow-sm ring-1 ring-bark">
+                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
                   <p className="text-3xl font-black text-stone-950">
                     {estimatedCookingTime}
                   </p>
@@ -765,8 +760,45 @@ export default function MealPlannerPage() {
                 </div>
               </div>
 
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button to="/shopping-list">
+                  Voir ma liste de courses
+                </Button>
+
+                <Button to="/recipes" variant="secondary">
+                  Parcourir les catégories
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={handlePrintPlanning}
+                  disabled={plannedRecipeIds.length === 0}
+                  className="pop-btn pop-btn-secondary"
+                >
+                  Imprimer le planning
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleClearPlanning}
+                  disabled={plannedRecipeIds.length === 0}
+                  className="pop-btn pop-btn-danger"
+                >
+                  Vider le planning
+                </button>
+              </div>
+
+              {!user && (
+                <div className="mt-6 p-4 text-sm font-bold leading-6 text-stone-600 rounded-2xl border border-stone-200 bg-stone-50">
+                  💡 Votre planning est enregistré sur cet appareil. Connectez-vous
+                  pour synchroniser automatiquement la liste de courses.
+                </div>
+              )}
+            </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
               {weekNutrition.counted > 0 && (
-                <div className="mt-6 rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+                <div className="pop-card">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-lg">
@@ -784,7 +816,7 @@ export default function MealPlannerPage() {
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     {!blurNutrition && (
                       <>
-                        <div className="rounded-[1.25rem] bg-cream-50 p-4 ring-1 ring-bark">
+                        <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                           <p className="text-2xl font-black text-orange-600">
                             {weekNutrition.kcal.toLocaleString('fr-FR')}
                           </p>
@@ -792,7 +824,7 @@ export default function MealPlannerPage() {
                             kcal / semaine
                           </p>
                         </div>
-                        <div className="rounded-[1.25rem] bg-cream-50 p-4 ring-1 ring-bark">
+                        <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                           <p className="text-2xl font-black text-stone-900">
                             {Math.round(
                               weekNutrition.kcal / nutritionDaysDivisor,
@@ -805,7 +837,7 @@ export default function MealPlannerPage() {
                       </>
                     )}
 
-                    <div className="rounded-[1.25rem] bg-cream-50 p-4 ring-1 ring-bark">
+                    <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                       <p className="text-2xl font-black text-green-700">
                         {formatEuro(weekNutrition.cost)}
                       </p>
@@ -813,7 +845,7 @@ export default function MealPlannerPage() {
                         coût / semaine
                       </p>
                     </div>
-                    <div className="rounded-[1.25rem] bg-cream-50 p-4 ring-1 ring-bark">
+                    <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                       <p className="text-2xl font-black text-stone-900">
                         {formatEuro(weekNutrition.cost / nutritionDaysDivisor)}
                       </p>
@@ -826,13 +858,13 @@ export default function MealPlannerPage() {
                   {!blurNutrition && (
                     <>
                       <p className="mt-3 text-sm font-semibold text-stone-600">
-                        Moyenne / jour : 💪 {Math.round(weekNutrition.prot / nutritionDaysDivisor)} g ·
+                        Moyenne / jour&nbsp;: 💪 {Math.round(weekNutrition.prot / nutritionDaysDivisor)} g ·
                         🌾 {Math.round(weekNutrition.carb / nutritionDaysDivisor)} g ·
                         🫒 {Math.round(weekNutrition.fat / nutritionDaysDivisor)} g
                       </p>
                       {dailyNutrition.peakIndex >= 0 && (
                         <div className="mt-5">
-                          <p className="mb-3 text-sm font-black text-stone-950">
+                          <p className="mb-6 text-sm font-black text-stone-950">
                             Calories, jour par jour
                           </p>
                           <DayKcalChart week={dailyNutrition} />
@@ -849,7 +881,7 @@ export default function MealPlannerPage() {
               )}
 
               {categorySegments.length > 0 && (
-                <div className="mt-6 rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+                <div className="pop-card">
                   <div className="flex items-center gap-2">
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-lg">
                       🥗
@@ -864,7 +896,7 @@ export default function MealPlannerPage() {
               )}
 
               {batchGroups.length > 0 && (
-                <div className="mt-6 rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+                <div className="pop-card">
                   <div className="flex items-center gap-2">
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-lg">
                       🧑‍🍳
@@ -874,7 +906,7 @@ export default function MealPlannerPage() {
                     </p>
                   </div>
                   <p className="mt-1 text-sm leading-6 text-stone-600">
-                    Ces recettes partagent des ingrédients : prépare-les ensemble
+                    Ces recettes partagent des ingrédients&nbsp;: préparez-les ensemble
                     pour gagner du temps et limiter le gaspillage.
                   </p>
 
@@ -882,13 +914,13 @@ export default function MealPlannerPage() {
                     {batchGroups.map((group) => (
                       <li
                         key={group.recipes.map((r) => r.id).join('-')}
-                        className="rounded-[1.1rem] bg-cream-50 p-3 ring-1 ring-bark"
+                        className="p-3 rounded-2xl border border-stone-200 bg-white"
                       >
                         <p className="text-sm font-bold text-stone-900">
                           {group.recipes.map((r) => r.title).join(' + ')}
                         </p>
                         <p className="mt-1 text-xs font-semibold text-orange-700">
-                          En commun : {group.shared.slice(0, 4).join(', ')}
+                          En commun&nbsp;: {group.shared.slice(0, 4).join(', ')}
                         </p>
                       </li>
                     ))}
@@ -896,7 +928,7 @@ export default function MealPlannerPage() {
                 </div>
               )}
 
-              <div className="mt-6 rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+              <div className="pop-card">
                 <p className="font-black text-stone-950">🎲 Surprends-moi</p>
                 <p className="mt-1 text-sm leading-6 text-stone-600">
                   Génère une semaine équilibrée et remplit votre liste de
@@ -984,43 +1016,6 @@ export default function MealPlannerPage() {
                   </div>
                 </div>
               </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Button to="/shopping-list" size="lg" fullWidth>
-                  Voir ma liste de courses
-                </Button>
-
-                <Button to="/recipes" variant="secondary" size="lg" fullWidth>
-                  Parcourir les catégories
-                </Button>
-
-                <button
-                  type="button"
-                  onClick={handlePrintPlanning}
-                  disabled={plannedRecipeIds.length === 0}
-                  className="rounded-full bg-card ring-1 ring-bark px-6 py-4 font-black text-stone-900 transition hover:-translate-y-0.5 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Imprimer le planning
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleClearPlanning}
-                  disabled={plannedRecipeIds.length === 0}
-                  className="rounded-full border border-red-100 bg-white px-6 py-4 font-black text-red-600 transition hover:-translate-y-0.5 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Vider le planning
-                </button>
-              </div>
-
-              {!user && (
-                <div className="mt-6 rounded-[1.5rem] bg-white p-4 text-sm font-bold leading-6 text-stone-600 ring-1 ring-bark">
-                  💡 Votre planning est enregistré sur cet appareil. Connectez-vous
-                  pour synchroniser automatiquement la liste de courses.
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
         {errorMessage && (
@@ -1036,12 +1031,12 @@ export default function MealPlannerPage() {
         )}
 
         {uniquePlannedRecipes.length > 0 && (
-          <section className="rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-bark md:p-8">
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-bold text-orange-600">Récapitulatif</p>
+                <p className="pop-eyebrow">Récapitulatif</p>
 
-                <h2 className="text-3xl font-black text-stone-950">
+                <h2 className="text-stone-950 text-2xl">
                   Recettes prévues cette semaine
                 </h2>
 

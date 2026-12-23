@@ -43,7 +43,7 @@ export function RecipeQuickActions({
   handleUndoCooked,
 }: RecipeQuickActionsProps) {
   return (
-    <div className="rounded-[1.75rem] bg-white p-4 shadow-sm ring-1 ring-bark print:hidden sm:rounded-[2rem] sm:p-5">
+    <div className="bg-white print:hidden rounded-3xl shadow-sm p-5 md:p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
               <p className="text-xs font-black uppercase tracking-wide text-orange-600 sm:text-sm">
                 Actions rapides

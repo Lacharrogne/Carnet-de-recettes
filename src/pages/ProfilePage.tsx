@@ -1,3 +1,4 @@
+import StatCard from '../components/ui/StatCard'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -187,7 +188,7 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <section className="rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
+      <section className="bg-white text-center rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-orange-50 text-3xl">
           👤
         </div>
@@ -209,10 +210,10 @@ export default function ProfilePage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-100 shadow-sm ring-1 ring-bark">
-        <div className="grid grid-cols-1 gap-8 p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+      <div className="pop-hero">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex flex-col gap-6 md:flex-row md:items-center">
-            <div className="relative">
+            <div className="relative w-fit shrink-0">
               <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-4xl font-black text-white shadow-sm ring-4 ring-white">
                 {displayedAvatarUrl ? (
                   <img
@@ -234,9 +235,9 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <p className="font-bold text-orange-700">Espace personnel</p>
+              <p className="pop-eyebrow">Espace personnel</p>
 
-              <h1 className="mt-2 text-4xl font-black leading-tight text-stone-950">
+              <h1 className="pop-title mt-2">
                 {displayedName}
               </h1>
 
@@ -245,7 +246,7 @@ export default function ProfilePage() {
               </div>
 
               <p className="mt-3 text-stone-600">
-                Connecté avec :{' '}
+                Connecté avec&nbsp;:{' '}
                 <span className="font-bold text-stone-900">{user.email}</span>
               </p>
 
@@ -291,12 +292,12 @@ export default function ProfilePage() {
       {isEditing && (
         <form
           onSubmit={handleSaveProfile}
-          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark"
+          className="bg-white rounded-3xl shadow-sm p-5 md:p-6"
         >
           <div className="mb-6">
-            <p className="font-bold text-orange-700">Profil public</p>
+            <p className="pop-eyebrow">Profil public</p>
 
-            <h2 className="mt-1 text-2xl font-black text-stone-950">
+            <h2 className="mt-1 text-stone-950 text-2xl">
               Modifier mes informations
             </h2>
 
@@ -331,7 +332,7 @@ export default function ProfilePage() {
                 onChange={(event) =>
                   setAvatarFile(event.target.files?.[0] ?? null)
                 }
-                className="mt-5 w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao text-sm outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                className="mt-5 pop-field text-sm"
               />
 
               <p className="mt-2 text-sm text-stone-500">
@@ -349,7 +350,7 @@ export default function ProfilePage() {
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   placeholder="Exemple : Chloé, Maxime, Studio C&M..."
-                  className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                  className="pop-field"
                 />
               </div>
 
@@ -363,7 +364,7 @@ export default function ProfilePage() {
                   onChange={(event) => setBio(event.target.value)}
                   rows={5}
                   placeholder="Une petite description de votre profil..."
-                  className="w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                  className="pop-field"
                 />
               </div>
             </div>
@@ -386,46 +387,27 @@ export default function ProfilePage() {
         </form>
       )}
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">
-            📖
-          </div>
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
+        <StatCard
+          title="Recettes créées"
+          value={myRecipes.length}
+          icon="📖"
+          variant="amber"
+        />
 
-          <p className="mt-5 text-sm font-bold text-stone-500">
-            Recettes créées
-          </p>
+        <StatCard
+          title="Favoris"
+          value={favoriteRecipes.length}
+          icon="♥"
+          variant="emerald"
+        />
 
-          <p className="mt-2 text-4xl font-black text-stone-950">
-            {myRecipes.length}
-          </p>
-        </div>
-
-        <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">
-            ♥
-          </div>
-
-          <p className="mt-5 text-sm font-bold text-stone-500">Favoris</p>
-
-          <p className="mt-2 text-4xl font-black text-stone-950">
-            {favoriteRecipes.length}
-          </p>
-        </div>
-
-        <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">
-            🏷️
-          </div>
-
-          <p className="mt-5 text-sm font-bold text-stone-500">
-            Catégories utilisées
-          </p>
-
-          <p className="mt-2 text-4xl font-black text-stone-950">
-            {usedCategories}
-          </p>
-        </div>
+        <StatCard
+          title="Catégories utilisées"
+          value={usedCategories}
+          icon="🏷️"
+          variant="violet"
+        />
       </div>
 
       <RecipeBadgesPanel recipeCount={myRecipes.length} />
@@ -442,11 +424,11 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Link
           to="/add-recipe"
-          className="rounded-[2rem] bg-orange-500 p-6 text-espresso shadow-sm transition hover:-translate-y-1 hover:bg-orange-400 hover:shadow-md"
+          className="rounded-3xl bg-orange-500 p-6 text-espresso shadow-sm transition hover:-translate-y-1 hover:bg-orange-400 hover:shadow-md"
         >
           <p className="text-3xl">➕</p>
 
-          <h2 className="mt-4 text-xl font-black">Ajouter une recette</h2>
+          <h2 className="mt-4 text-xl">Ajouter une recette</h2>
 
           <p className="mt-2 text-espresso/90">
             Créer une nouvelle recette dans le carnet.
@@ -455,11 +437,11 @@ export default function ProfilePage() {
 
         <Link
           to="/my-recipes"
-          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
+          className="rounded-3xl bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
         >
           <p className="text-3xl">📖</p>
 
-          <h2 className="mt-4 text-xl font-black text-stone-950">
+          <h2 className="mt-4 text-xl text-stone-950">
             Mes recettes
           </h2>
 
@@ -470,11 +452,11 @@ export default function ProfilePage() {
 
         <Link
           to="/favorites"
-          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
+          className="rounded-3xl bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
         >
           <p className="text-3xl">♥</p>
 
-          <h2 className="mt-4 text-xl font-black text-stone-950">Favoris</h2>
+          <h2 className="mt-4 text-xl text-stone-950">Favoris</h2>
 
           <p className="mt-2 text-stone-600">
             Retrouver les recettes enregistrées en favoris.
@@ -483,11 +465,11 @@ export default function ProfilePage() {
 
         <Link
           to="/shopping-list"
-          className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
+          className="rounded-3xl bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:bg-white hover:shadow-md"
         >
           <p className="text-3xl">🛒</p>
 
-          <h2 className="mt-4 text-xl font-black text-stone-950">
+          <h2 className="mt-4 text-xl text-stone-950">
             Liste de courses
           </h2>
 
@@ -497,12 +479,12 @@ export default function ProfilePage() {
         </Link>
       </div>
 
-      <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+      <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="font-bold text-orange-700">Activité récente</p>
+            <p className="pop-eyebrow">Activité récente</p>
 
-            <h2 className="mt-1 text-2xl font-black text-stone-950">
+            <h2 className="mt-1 text-stone-950 text-2xl">
               Mes dernières recettes
             </h2>
           </div>
@@ -516,7 +498,7 @@ export default function ProfilePage() {
         </div>
 
         {latestRecipes.length === 0 ? (
-          <div className="rounded-[2rem] bg-cream-100 p-6 text-center">
+          <div className="rounded-3xl bg-cream-100 p-6 text-center">
             <p className="font-bold text-stone-900">
               Aucune recette créée pour le moment.
             </p>
@@ -535,7 +517,7 @@ export default function ProfilePage() {
               <Link
                 key={recipe.id}
                 to={`/recipes/${recipe.id}`}
-                className="overflow-hidden rounded-[2rem] bg-white transition hover:-translate-y-1 hover:shadow-md"
+                className="overflow-hidden rounded-3xl bg-white transition hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="flex h-36 items-center justify-center bg-orange-50">
                   {recipe.imageUrl ? (
@@ -554,7 +536,7 @@ export default function ProfilePage() {
                     {recipe.category}
                   </span>
 
-                  <h3 className="mt-3 font-black text-stone-950">
+                  <h3 className="mt-3 text-stone-950">
                     {recipe.title}
                   </h3>
 

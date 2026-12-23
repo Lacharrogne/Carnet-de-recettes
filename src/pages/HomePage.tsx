@@ -9,7 +9,6 @@ import { LOGO_SRC } from '../data/brand'
 import RecipeCard from '../components/recipes/RecipeCard'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
-import Chip from '../components/ui/Chip'
 import IconTile, { type IconTileTone } from '../components/ui/IconTile'
 import Modal from '../components/ui/Modal'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -318,15 +317,13 @@ export default function HomePage() {
             />
           )
         ) : (
-          <div className="overflow-hidden rounded-[2rem] bg-cream-50 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem]">
-          <div className="grid grid-cols-1 gap-8 px-5 py-8 md:grid-cols-[1.1fr_0.9fr] md:px-12 md:py-14">
+          <div className="pop-hero">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.1fr_0.9fr]">
             <div className="flex flex-col justify-center">
-              <Chip emoji="🍲" className="mb-5">
-                Carnet de cuisine familial
-              </Chip>
+              <p className="pop-eyebrow">Carnet de cuisine familial</p>
 
-              <h1 className="max-w-3xl text-3xl font-black leading-tight text-stone-950 sm:text-5xl md:text-6xl">
-                Les recettes de la maison, toujours sous la main.
+              <h1 className="pop-title">
+                Les recettes de la maison, toujours sous la main
               </h1>
 
               <p className="mt-5 max-w-2xl text-base leading-7 text-stone-600 sm:mt-6 sm:text-lg sm:leading-8">
@@ -371,7 +368,7 @@ export default function HomePage() {
             </div>
 
             <div className="relative">
-              <div className="relative rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.25rem] sm:p-6">
+              <div className="relative p-5 sm:p-6 rounded-2xl border border-stone-200 bg-stone-50">
                 <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-5">
                   <div className="relative h-20 w-20 shrink-0 overflow-visible sm:h-24 sm:w-24">
                     <img
@@ -386,7 +383,7 @@ export default function HomePage() {
                       Aujourd’hui
                     </p>
                     <p className="font-display text-xl font-bold text-espresso sm:text-2xl">
-                      On cuisine quoi ?
+                      On cuisine quoi&nbsp;?
                     </p>
                   </div>
                 </div>
@@ -397,7 +394,7 @@ export default function HomePage() {
                   description="Cliquez ici et le carnet choisit une recette au hasard."
                 />
 
-                <div className="mt-5 rounded-[1.5rem] bg-linen p-4 sm:p-5">
+                <div className="mt-5 rounded-2xl bg-linen p-4 sm:p-5">
                   <p className="text-sm font-bold text-hazel">
                     Dernière recette ajoutée
                   </p>
@@ -412,8 +409,8 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <div className="mt-5 rounded-[1.5rem] border border-dashed border-honey/50 bg-honey-soft/50 p-4 text-sm font-medium leading-6 text-cacao sm:mt-6">
-                  💡 Astuce : ajoutez vos recettes du quotidien, vos favoris et
+                <div className="mt-5 rounded-2xl border border-dashed border-honey/50 bg-honey-soft/50 p-4 text-sm font-medium leading-6 text-cacao sm:mt-6">
+                  💡 Astuce&nbsp;: ajoutez vos recettes du quotidien, vos favoris et
                   les ingrédients à votre liste de courses.
                 </div>
               </div>
@@ -427,7 +424,7 @@ export default function HomePage() {
             <Link
               key={link.to}
               to={link.to}
-              className="group flex items-center gap-3 rounded-card bg-card p-4 shadow-card ring-1 ring-bark transition hover:-translate-y-0.5 hover:shadow-lift"
+              className="group flex items-center gap-3 rounded-card bg-card p-4 shadow-md transition hover:-translate-y-0.5 hover:shadow-lift"
             >
               <IconTile tone={link.tone} size="md">
                 {link.emoji}
@@ -449,7 +446,7 @@ export default function HomePage() {
 
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
-        <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-3xl shadow-sm bg-white p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Nouveautés"
@@ -470,7 +467,7 @@ export default function HomePage() {
           {loading ? (
             <RecipeCardGridSkeleton count={3} />
           ) : latestRecipes.length === 0 ? (
-            <div className="rounded-[1.5rem] bg-white p-6 text-center shadow-sm ring-1 ring-bark sm:rounded-[2rem] sm:p-8">
+            <div className="p-6 text-center sm:p-8 rounded-2xl border border-stone-200 bg-stone-50">
               <p className="text-lg font-bold text-stone-950">
                 Aucune recette pour le moment.
               </p>
@@ -501,7 +498,7 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="rounded-3xl shadow-sm bg-white p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Explorer"
@@ -534,7 +531,7 @@ export default function HomePage() {
                     to={`/recipes?category=${encodeURIComponent(
                       category.value,
                     )}`}
-                    className={`group relative flex flex-col overflow-hidden rounded-[1.75rem] border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-[2rem] sm:p-6`}
+                    className={`group relative flex flex-col overflow-hidden rounded-3xl border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-3xl sm:p-6`}
                   >
 
 
@@ -556,18 +553,7 @@ export default function HomePage() {
                         />
                       </div>
 
-                      <div className="mb-4 flex gap-2">
-                        {visualStyle.miniIcons.map((icon) => (
-                          <span
-                            key={icon}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm shadow-sm ring-1 ring-black/5 sm:h-9 sm:w-9 sm:text-base"
-                          >
-                            {icon}
-                          </span>
-                        ))}
-                      </div>
-
-                      <h3 className="mb-3 flex min-h-[3.5rem] items-start text-xl font-black leading-tight text-stone-950 sm:min-h-[4rem] sm:text-2xl">
+                      <h3 className="mb-3 flex min-h-[3.5rem] items-start text-stone-950 sm:min-h-[4rem] text-xl">
                         {category.label}
                       </h3>
 
@@ -600,15 +586,15 @@ export default function HomePage() {
       <Modal open={randomModalOpen} onClose={closeRandomModal}>
         {randomizing ? (
           <div className="flex min-h-[300px] flex-col items-center justify-center text-center sm:min-h-[340px]">
-            <div className="mb-7 flex h-24 w-24 items-center justify-center rounded-[1.75rem] bg-terracotta text-5xl shadow-card sm:mb-8 sm:h-28 sm:w-28 sm:rounded-[2rem] sm:text-6xl">
+            <div className="mb-7 flex h-24 w-24 items-center justify-center rounded-3xl bg-terracotta text-5xl shadow-card sm:mb-8 sm:h-28 sm:w-28 sm:rounded-3xl sm:text-6xl">
               <span className="animate-spin">🎲</span>
             </div>
 
-            <p className="text-sm font-bold uppercase tracking-[0.12em] text-terracotta-deep">
+            <p className="pop-eyebrow">
               Le carnet choisit...
             </p>
 
-            <h2 className="mt-3 text-2xl font-bold text-espresso sm:text-3xl">
+            <h2 className="mt-3 text-espresso text-2xl">
               On mélange les idées
             </h2>
 
@@ -632,11 +618,11 @@ export default function HomePage() {
               </div>
 
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
+                <p className="pop-eyebrow">
                   Recette surprise
                 </p>
 
-                <h2 className="line-clamp-2 text-xl font-bold text-espresso sm:text-2xl">
+                <h2 className="line-clamp-2 text-espresso text-2xl">
                   {randomRecipe.title}
                 </h2>
               </div>

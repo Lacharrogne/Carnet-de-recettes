@@ -5,7 +5,6 @@ import { ChevronDown, Search, X } from 'lucide-react'
 import RecipeCard from '../components/recipes/RecipeCard'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
-import Chip from '../components/ui/Chip'
 import EmptyState from '../components/ui/EmptyState'
 import Select from '../components/ui/Select'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -515,14 +514,12 @@ export default function RecipesPage() {
 
   return (
     <section className="space-y-8 sm:space-y-10">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="pop-hero">
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-[0.9fr_1fr] lg:items-center">
           <div>
-            <Chip emoji="📖" className="mb-4">
-              Le carnet
-            </Chip>
+            <p className="pop-eyebrow">Le carnet</p>
 
-            <h1 className="text-3xl font-black leading-tight text-stone-950 sm:text-5xl md:text-7xl">
+            <h1 className="pop-title">
               Trouver une recette
             </h1>
 
@@ -532,7 +529,7 @@ export default function RecipesPage() {
             </p>
           </div>
 
-          <div className="rounded-[1.75rem] bg-card p-4 shadow-card ring-1 ring-bark sm:rounded-[2rem] sm:p-6">
+          <div className="p-4 sm:p-6 rounded-2xl border border-stone-200 bg-stone-50">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-hazel" />
 
@@ -548,7 +545,7 @@ export default function RecipesPage() {
                 }}
                 aria-label="Rechercher une recette"
                 placeholder="Exemple : tarte, poulet, chocolat..."
-                className="w-full rounded-2xl bg-white py-4 pl-12 pr-12 text-base text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                className="pop-field pl-12 pr-12"
               />
 
               {search && (
@@ -575,7 +572,7 @@ export default function RecipesPage() {
               </div>
             )}
 
-            <div className="mt-4 rounded-[1.5rem] ring-1 ring-bark bg-white p-4">
+            <div className="mt-4 p-4 rounded-2xl border border-stone-200 bg-white">
               <p className="mb-2 text-xs font-black uppercase tracking-wide text-orange-700">
                 Régime <span className="font-semibold normal-case">(estimé)</span>
               </p>
@@ -729,7 +726,7 @@ export default function RecipesPage() {
 
       {cameFromSport && sort === 'protein' && (
         <Alert tone="success" icon={<span aria-hidden="true">💪</span>}>
-          Belle séance ! Pour bien récupérer, voici d’abord les recettes les
+          Belle séance&nbsp;! Pour bien récupérer, voici d’abord les recettes les
           plus riches en protéines (estimation par portion).
         </Alert>
       )}
@@ -737,7 +734,7 @@ export default function RecipesPage() {
       {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
       {!hasActiveFilters && recommendedRecipes.length >= 3 && (
-        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Pour vous"
@@ -758,7 +755,7 @@ export default function RecipesPage() {
       )}
 
       {!hasActiveFilters && favoriteCookedRecipes.length > 0 && (
-        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Vos habitudes"
@@ -779,7 +776,7 @@ export default function RecipesPage() {
       )}
 
       {!hasActiveFilters && trendingRecipes.length >= 3 && (
-        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Tendances"
@@ -800,7 +797,7 @@ export default function RecipesPage() {
       )}
 
       {!hasActiveFilters && (
-        <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Catégories"
@@ -819,7 +816,7 @@ export default function RecipesPage() {
                   data-burst={getCategoryBurst(category.label)}
                   data-burst-count="16"
                   onClick={() => selectCategory(category.value)}
-                  className={`group relative flex flex-col overflow-hidden rounded-[1.75rem] border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-[2rem] sm:p-6`}
+                  className={`group relative flex flex-col overflow-hidden rounded-3xl border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-3xl sm:p-6`}
                 >
 
 
@@ -841,18 +838,7 @@ export default function RecipesPage() {
                       />
                     </div>
 
-                    <div className="mb-4 flex gap-2">
-                      {visualStyle.miniIcons.map((icon) => (
-                        <span
-                          key={icon}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm shadow-sm ring-1 ring-black/5 sm:h-9 sm:w-9 sm:text-base"
-                        >
-                          {icon}
-                        </span>
-                      ))}
-                    </div>
-
-                    <h3 className="mb-3 flex min-h-[3.5rem] items-start text-xl font-black leading-tight text-stone-950 sm:min-h-[4rem] sm:text-2xl">
+                    <h3 className="mb-3 flex min-h-[3.5rem] items-start text-stone-950 sm:min-h-[4rem] text-xl">
                       {category.label}
                     </h3>
 
@@ -881,7 +867,7 @@ export default function RecipesPage() {
 
       {hasActiveFilters && (
         <div
-          className={`relative overflow-hidden rounded-[2rem] p-5 shadow-sm ring-1 sm:rounded-[2.5rem] sm:p-8 md:p-10 ${
+          className={`relative overflow-hidden rounded-3xl shadow-sm bg-white p-5 md:p-6 ${
             activeCategoryAmbience
               ? `${activeCategoryAmbience.pageBg} ${activeCategoryAmbience.ring}`
               : 'bg-white ring-bark'

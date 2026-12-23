@@ -453,12 +453,12 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
   }
 
   return (
-    <section className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark md:p-7">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="font-bold text-orange-600">Avis de la famille</p>
+          <p className="pop-eyebrow">Avis de la famille</p>
 
-          <h2 className="mt-1 text-2xl font-black text-stone-950 md:text-3xl">
+          <h2 className="mt-1 text-stone-950 text-2xl">
             Notes et commentaires
           </h2>
 
@@ -470,7 +470,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
         </div>
 
         {reviews.length > 0 && (
-          <div className="rounded-[1.5rem] bg-cream-100 px-5 py-4 text-left md:text-right">
+          <div className="rounded-2xl bg-cream-100 px-5 py-4 text-left md:text-right">
             <p className="text-xl font-black text-orange-500">
               {renderStars(Math.round(averageRating))}
             </p>
@@ -497,9 +497,9 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
       {user ? (
         <form
           onSubmit={handleSubmit}
-          className="mb-7 rounded-[2rem] bg-cream-50 p-5 ring-1 ring-bark"
+          className="mb-7 p-5 rounded-2xl border border-stone-200 bg-stone-50"
         >
-          <h3 className="text-xl font-black text-stone-950">
+          <h3 className="text-xl text-stone-950">
             {myReview ? 'Modifier mon avis' : 'Donner mon avis'}
           </h3>
 
@@ -565,7 +565,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                     setPhotoFile(null)
                     setPhotoPreview(null)
                   }}
-                  className="rounded-full ring-1 ring-bark bg-white px-4 py-2 text-sm font-bold text-stone-600 transition hover:bg-orange-50"
+                  className="pop-btn pop-btn-secondary pop-btn-sm"
                 >
                   Retirer la photo
                 </button>
@@ -607,7 +607,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
           </div>
         </form>
       ) : (
-        <div className="mb-7 rounded-[2rem] bg-cream-50 p-5 ring-1 ring-bark">
+        <div className="mb-7 p-5 rounded-2xl border border-stone-200 bg-stone-50">
           <p className="font-bold text-stone-900">
             Connectez-vous pour donner votre avis.
           </p>
@@ -624,7 +624,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
       )}
 
       {reviews.length === 0 ? (
-        <div className="rounded-[2rem] bg-cream-50 p-6 text-center ring-1 ring-bark">
+        <div className="p-6 text-center rounded-2xl border border-stone-200 bg-stone-50">
           <p className="font-bold text-stone-900">
             Aucun commentaire pour le moment.
           </p>
@@ -649,7 +649,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
             return (
               <article
                 key={review.id}
-                className="rounded-[2rem] bg-cream-50 p-4 ring-1 ring-bark md:p-5"
+                className="p-4 md:p-5 rounded-2xl border border-stone-200 bg-stone-50"
               >
                 <div className="mb-4 flex items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-base font-black text-espresso ring-2 ring-white md:h-12 md:w-12">
@@ -740,7 +740,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                       )
                       clearMessages()
                     }}
-                    className="rounded-full bg-white px-4 py-2 text-sm font-black text-stone-700 ring-1 ring-bark transition hover:bg-orange-50 hover:text-orange-700"
+                    className="pop-btn pop-btn-secondary pop-btn-sm"
                   >
                     Répondre
                     {replyCount > 0 ? ` · ${replyCount}` : ''}
@@ -750,7 +750,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                 {replyingReviewId === review.id && (
                   <form
                     onSubmit={(event) => handleReplySubmit(event, review.id)}
-                    className="mt-4 rounded-[1.5rem] bg-white p-4 ring-1 ring-bark"
+                    className="mt-4 p-4 rounded-2xl border border-stone-200 bg-white"
                   >
                     <label className="mb-2 block text-sm font-black text-stone-800">
                       Votre réponse
@@ -806,7 +806,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                       return (
                         <div
                           key={reply.id}
-                          className="rounded-[1.5rem] bg-white p-4 ring-1 ring-bark"
+                          className="p-4 rounded-2xl border border-stone-200 bg-white"
                         >
                           <div className="mb-3 flex items-center gap-3">
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-sm font-black text-espresso ring-2 ring-white">

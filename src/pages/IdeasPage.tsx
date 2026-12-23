@@ -19,7 +19,7 @@ const IDEA_CATEGORIES = [
   {
     value: 'amelioration',
     label: 'Amélioration',
-    emoji: '✨',
+    emoji: '🔧',
   },
   {
     value: 'bug',
@@ -236,16 +236,13 @@ export default function IdeasPage() {
 
   return (
     <section className="space-y-8">
-      <div className="rounded-[2.5rem] bg-cream-50 p-8 shadow-sm ring-1 ring-bark">
-        <div className="mb-6 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
-          <span>💡</span>
-          <span>Boîte à idées</span>
-        </div>
+      <div className="pop-hero">
+        <p className="pop-eyebrow">Boîte à idées</p>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_0.9fr] lg:items-start">
           <div>
-            <h1 className="text-4xl font-black leading-tight text-stone-950 md:text-6xl">
-              Proposez vos idées pour améliorer le site.
+            <h1 className="pop-title">
+              Proposez vos idées pour améliorer le site
             </h1>
 
             <p className="mt-5 max-w-2xl text-lg leading-8 text-stone-600">
@@ -254,12 +251,12 @@ export default function IdeasPage() {
             </p>
           </div>
 
-          <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-            <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+          <div className="p-6 rounded-2xl border border-stone-200 bg-stone-50">
+            <p className="pop-eyebrow">
               Participer
             </p>
 
-            <h2 className="mt-2 text-2xl font-black text-stone-950">
+            <h2 className="mt-2 text-stone-950 text-2xl">
               Laisser une idée
             </h2>
 
@@ -295,7 +292,7 @@ export default function IdeasPage() {
                       setErrorMessage('')
                     }}
                     placeholder="Exemple : Ajouter un mode anti-gaspillage"
-                    className="w-full rounded-2xl bg-white px-4 py-3 font-semibold text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                    className="pop-field"
                   />
                 </div>
 
@@ -312,7 +309,7 @@ export default function IdeasPage() {
                     }}
                     rows={5}
                     placeholder="Expliquez votre idée en quelques phrases..."
-                    className="w-full rounded-2xl bg-white px-4 py-3 text-sm font-semibold leading-7 text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                    className="pop-field"
                   />
                 </div>
 
@@ -321,7 +318,7 @@ export default function IdeasPage() {
                 </Button>
               </form>
             ) : (
-              <div className="mt-5 rounded-[1.5rem] bg-cream-50 p-5 ring-1 ring-bark">
+              <div className="mt-5 p-5 rounded-2xl border border-stone-200 bg-white">
                 <p className="font-bold text-stone-900">
                   Connectez-vous pour proposer une idée.
                 </p>
@@ -344,14 +341,14 @@ export default function IdeasPage() {
 
       {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
-      <section className="rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-bark md:p-8">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+            <p className="pop-eyebrow">
               Suggestions
             </p>
 
-            <h2 className="mt-2 text-3xl font-black text-stone-950">
+            <h2 className="mt-2 text-stone-950 text-2xl">
               Idées proposées
             </h2>
           </div>
@@ -385,7 +382,7 @@ export default function IdeasPage() {
               return (
                 <article
                   key={idea.id}
-                  className="rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-bark"
+                  className="p-5 rounded-2xl border border-stone-200 bg-stone-50"
                 >
                   <div className="mb-4 flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-3">
@@ -425,7 +422,7 @@ export default function IdeasPage() {
                     <span>{categoryInfo.label}</span>
                   </div>
 
-                  <h3 className="text-xl font-black text-stone-950">
+                  <h3 className="text-xl text-stone-950">
                     {idea.title}
                   </h3>
 
@@ -438,7 +435,7 @@ export default function IdeasPage() {
                       type="button"
                       onClick={() => handleDeleteIdea(idea)}
                       disabled={deletingIdeaId === idea.id}
-                      className="mt-5 rounded-full border border-red-100 bg-white px-4 py-2 text-sm font-black text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="pop-btn pop-btn-danger pop-btn-sm mt-5"
                     >
                       {deletingIdeaId === idea.id
                         ? 'Suppression...'

@@ -14,12 +14,12 @@ export default function PremiumLockScreen() {
   const isExpired = status === 'expired'
 
   return (
-    <section className="mx-auto max-w-xl rounded-card bg-card p-8 text-center shadow-card ring-1 ring-bark sm:p-10">
+    <section className="mx-auto max-w-xl text-center rounded-3xl shadow-md bg-white p-6 md:p-8">
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-terracotta-soft">
         <Lock className="h-7 w-7 text-terracotta-deep" />
       </div>
 
-      <h1 className="mt-6 font-display text-2xl font-black text-espresso sm:text-3xl">
+      <h1 className="pop-title mt-6">
         {isExpired
           ? 'Votre essai gratuit est terminé'
           : 'Une fonctionnalité de l’abonnement'}
@@ -28,21 +28,21 @@ export default function PremiumLockScreen() {
       <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-cacao/80">
         Créer et enregistrer des recettes, le planning, la liste de courses et
         le mode frigo font partie de l’abonnement <strong>Les Carnets</strong>.
-        Bonne nouvelle : <strong>parcourir et consulter les recettes reste
+        Bonne nouvelle&nbsp;: <strong>parcourir et consulter les recettes reste
         gratuit</strong>.
       </p>
 
       <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <a
           href={SUBSCRIPTION_HUB_URL}
-          className="w-full rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition hover:bg-orange-400 sm:w-auto"
+          className="pop-btn pop-btn-primary w-full sm:w-auto"
         >
           Voir l’offre
         </a>
 
         <Link
           to="/recipes"
-          className="w-full rounded-full px-6 py-3 font-bold text-cacao ring-1 ring-bark transition hover:bg-linen sm:w-auto"
+          className="pop-btn pop-btn-secondary w-full sm:w-auto"
         >
           Continuer à parcourir les recettes
         </Link>

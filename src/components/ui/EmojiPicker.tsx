@@ -128,7 +128,7 @@ export function EmojiPicker({
         <div
           role="dialog"
           aria-label="Choisir un emoji"
-          className="absolute left-0 top-full z-50 mt-2 w-72 max-w-[80vw] rounded-2xl bg-card p-3 shadow-card ring-1 ring-bark"
+          className="absolute left-0 top-full z-50 mt-2 w-72 max-w-[80vw] rounded-2xl bg-card p-3 shadow-lg"
         >
           <input
             type="text"
@@ -137,7 +137,7 @@ export function EmojiPicker({
             placeholder="Rechercher (poulet, dessert, légume...)"
             aria-label="Rechercher un emoji"
             autoFocus
-            className="mb-3 w-full rounded-xl bg-white px-3 py-2.5 text-sm text-cacao outline-none ring-2 ring-bark transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+            className="pop-field mb-3"
           />
 
           <div className="max-h-60 overflow-y-auto pr-1">

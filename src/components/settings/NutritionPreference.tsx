@@ -33,21 +33,21 @@ export default function NutritionPreference() {
   return (
     <section
       aria-labelledby="nutrition-preference-title"
-      className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark"
+      className="bg-white rounded-3xl shadow-sm p-5 md:p-6"
     >
       <div className="mb-5">
-        <p className="font-bold text-orange-700">Confort</p>
+        <p className="pop-eyebrow">Confort</p>
 
         <h2
           id="nutrition-preference-title"
-          className="mt-1 text-2xl font-black text-stone-950"
+          className="mt-1 text-stone-950 text-2xl"
         >
           Infos nutritionnelles
         </h2>
 
         <p className="mt-2 text-stone-600">
-          Vous préférez ne pas voir les calories ? Choisissez de flouter la
-          carte « Nutrition &amp; coût » des recettes.
+          Vous préférez ne pas voir les calories&nbsp;? Choisissez de flouter la
+          carte «&nbsp;Nutrition &amp; coût&nbsp;» des recettes.
         </p>
       </div>
 
@@ -66,7 +66,7 @@ export default function NutritionPreference() {
               role="radio"
               aria-checked={selected}
               onClick={() => setBlur(option.value)}
-              className={`flex items-center gap-4 rounded-[1.5rem] border p-4 text-left transition ${
+              className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition ${
                 selected
                   ? 'border-bark bg-terracotta-soft shadow-md'
                   : 'border-bark bg-white hover:border-bark hover:bg-orange-50'

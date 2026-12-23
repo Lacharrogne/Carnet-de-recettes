@@ -35,7 +35,7 @@ export default function PlannerWeekGrid({
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}
-            className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark"
+            className="bg-white rounded-3xl shadow-sm p-5 md:p-6"
           >
             <Skeleton className="h-5 w-32" />
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-5">
@@ -59,16 +59,16 @@ export default function PlannerWeekGrid({
         return (
           <section
             key={day.key}
-            className="overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-bark"
+            className="overflow-hidden bg-white rounded-3xl shadow-sm"
           >
             <div className="flex items-center justify-between gap-3 border-b border-bark bg-cream-50 px-5 py-4">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{day.emoji}</span>
                 <div>
-                  <p className="text-xs font-black uppercase tracking-wide text-orange-600">
+                  <p className="pop-eyebrow">
                     {day.shortLabel}
                   </p>
-                  <h2 className="text-2xl font-black leading-tight text-stone-950">
+                  <h2 className="text-stone-950 text-2xl">
                     {day.label}
                   </h2>
                 </div>
@@ -87,7 +87,7 @@ export default function PlannerWeekGrid({
                 return (
                   <div
                     key={meal.key}
-                    className="flex flex-col rounded-[1.4rem] bg-cream-50 p-3 ring-1 ring-bark"
+                    className="flex flex-col p-3 rounded-2xl border border-stone-200 bg-stone-50"
                   >
                     <p className="mb-2 flex items-center gap-1.5 text-sm font-black text-stone-800">
                       <span>{meal.emoji}</span>
@@ -136,7 +136,7 @@ export default function PlannerWeekGrid({
                       <button
                         type="button"
                         onClick={() => onPick(day.key, meal.key)}
-                        className="flex min-h-24 flex-1 flex-col items-center justify-center gap-2 rounded-[1.1rem] border border-dashed border-bark bg-white px-2 py-4 text-center transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-sm"
+                        className="flex min-h-24 flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-bark bg-white px-2 py-4 text-center transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-sm"
                       >
                         <span className="text-2xl text-hazel">+</span>
                         <span className="text-xs font-bold text-stone-500">

@@ -20,12 +20,12 @@ export default function MagicRecipeButton({
       data-burst="🎲,✨,🪄,🍽️"
       onClick={onClick}
       disabled={disabled}
-      className="group w-full rounded-[1.75rem] bg-orange-500 p-5 text-left text-espresso shadow-md transition hover:-translate-y-1 hover:shadow-card disabled:cursor-not-allowed disabled:opacity-80 sm:rounded-[2rem] sm:p-7"
+      className="group w-full rounded-3xl bg-orange-500 p-5 text-left text-espresso shadow-md transition hover:-translate-y-1 hover:shadow-card disabled:cursor-not-allowed disabled:opacity-80 sm:rounded-3xl sm:p-7"
     >
       <div className="flex items-center justify-between gap-4 sm:gap-5">
         <div className="min-w-0">
           <p className="text-xs font-black uppercase tracking-wide text-espresso sm:text-sm">
-            Pas d’idée ?
+            Pas d’idée&nbsp;?
           </p>
 
           <p className="mt-3 font-display text-2xl font-bold leading-tight sm:mt-4 sm:text-3xl">
@@ -37,7 +37,7 @@ export default function MagicRecipeButton({
           </p>
         </div>
 
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.25rem] bg-white text-3xl shadow-sm transition group-hover:rotate-12 group-hover:scale-105 sm:h-20 sm:w-20 sm:rounded-[1.5rem] sm:text-4xl">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm transition group-hover:rotate-12 group-hover:scale-105 sm:h-20 sm:w-20 sm:rounded-2xl sm:text-4xl">
           🎲
         </div>
       </div>

@@ -12,12 +12,12 @@ export function RecipeStepsSection({
   recipe,
 }: RecipeStepsSectionProps) {
   return (
-    <section className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:p-6">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-bold text-orange-600">En cuisine</p>
+          <p className="pop-eyebrow">En cuisine</p>
     
-          <h2 className="text-2xl font-black text-stone-950">
+          <h2 className="text-stone-950 text-2xl">
             Préparation
           </h2>
         </div>
@@ -37,7 +37,7 @@ export function RecipeStepsSection({
           {recipe.steps.map((step, index) => (
             <li
               key={`${step}-${index}`}
-              className="flex gap-3 rounded-[1.4rem] bg-cream-50 px-4 py-4 text-stone-700 ring-1 ring-bark sm:gap-4"
+              className="flex gap-3 px-4 py-4 text-stone-700 sm:gap-4 rounded-2xl border border-stone-200 bg-stone-50"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-black text-espresso">
                 {index + 1}

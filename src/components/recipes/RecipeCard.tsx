@@ -157,19 +157,8 @@ export default function RecipeCard({
           ) : (
             <div className="relative flex h-full items-center justify-center overflow-hidden">
 
-              <div className="relative flex h-20 w-20 items-center justify-center rounded-[1.5rem] bg-card text-5xl shadow-md transition duration-300 group-hover:scale-105 sm:h-28 sm:w-28 sm:rounded-[2rem] sm:text-7xl">
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-card text-5xl shadow-md transition duration-300 group-hover:scale-105 sm:h-28 sm:w-28 sm:rounded-3xl sm:text-7xl">
                 {recipe.image || '🍽️'}
-              </div>
-
-              <div className="absolute bottom-3 right-3 flex gap-1.5 sm:bottom-4 sm:right-4 sm:gap-2">
-                {visualStyle.decorations.map((decoration) => (
-                  <span
-                    key={decoration}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-card text-base shadow-soft sm:h-10 sm:w-10 sm:rounded-2xl sm:text-lg"
-                  >
-                    {decoration}
-                  </span>
-                ))}
               </div>
             </div>
           )}
@@ -230,7 +219,7 @@ export default function RecipeCard({
             </p>
           )}
 
-          <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug text-espresso transition group-hover:text-terracotta-deep sm:text-xl">
+          <h3 className="line-clamp-2 text-lg leading-snug text-espresso transition group-hover:text-terracotta-deep sm:text-xl">
             {recipe.title}
           </h3>
 
@@ -245,7 +234,7 @@ export default function RecipeCard({
           </p>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3">
-            <div className="rounded-[1.15rem] bg-card px-3 py-3 ring-1 ring-bark sm:rounded-[1.25rem] sm:px-4">
+            <div className="px-3 py-3 sm:px-4 rounded-2xl border border-stone-200 bg-stone-50">
               <p className="text-xs font-medium text-hazel">Temps total</p>
 
               <p className="mt-1 text-sm font-bold text-espresso sm:text-base">
@@ -253,7 +242,7 @@ export default function RecipeCard({
               </p>
             </div>
 
-            <div className="rounded-[1.15rem] bg-card px-3 py-3 ring-1 ring-bark sm:rounded-[1.25rem] sm:px-4">
+            <div className="px-3 py-3 sm:px-4 rounded-2xl border border-stone-200 bg-stone-50">
               <p className="text-xs font-medium text-hazel">Portions</p>
 
               <p className="mt-1 text-sm font-bold text-espresso sm:text-base">
@@ -281,7 +270,7 @@ export default function RecipeCard({
             </div>
           )}
 
-          <div className="mt-auto flex items-center justify-between border-t border-bark/60 pt-4">
+          <div className="mt-auto flex items-center justify-between pt-5">
             <span className={`text-sm font-bold ${visualStyle.accentText}`}>
               Voir la recette
             </span>
