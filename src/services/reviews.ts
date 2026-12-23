@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getStoredUser, supabase } from '../lib/supabase'
 
 export type RecipeReviewReply = {
   id: number
@@ -90,7 +90,7 @@ async function getCurrentUserId() {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (error) {
     throw error
@@ -107,7 +107,7 @@ async function getMaybeCurrentUserId() {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (error) {
     return null

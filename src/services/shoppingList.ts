@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getStoredUser, supabase } from '../lib/supabase'
 
 export type ShoppingListItem = {
   id: number
@@ -41,7 +41,7 @@ async function getCurrentUserId() {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (error) {
     throw error
@@ -54,15 +54,11 @@ async function getCurrentUserId() {
   return user.id
 }
 
-export async function getShoppingListItems() {
-  const userId = await getCurrentUserId()
-
+export async function fetchShoppingItems(userId: string): Promise<ShoppingListItem[]> {
   const { data, error } = await supabase
     .from('shopping_list_items')
     .select('*')
     .eq('user_id', userId)
-    .order('checked', { ascending: true })
-    .order('created_at', { ascending: false })
 
   if (error) {
     throw error
@@ -73,30 +69,75 @@ export async function getShoppingListItems() {
   )
 }
 
-export async function addShoppingListItem(text: string) {
-  const userId = await getCurrentUserId()
+/**
+ * Envoie les changements de la liste. Un identifiant négatif est un article
+ * ajouté ici, que la base ne connaît pas encore : on rend la ligne créée.
+ */
+export async function sendShoppingChanges(
+  changed: ShoppingListItem[],
+  removedIds: number[],
+  userId: string,
+): Promise<Record<string, ShoppingListItem>> {
+  const created: Record<string, ShoppingListItem> = {}
+  const added = changed.filter((item) => item.id < 0)
 
-  const cleanedText = text.trim()
+  if (added.length > 0) {
+    // La réponse d'un premier envoi a pu se perdre : l'heure exacte de l'ajout
+    // dit si l'article est déjà là, pour ne pas le créer deux fois.
+    const { data: existing, error: readError } = await supabase
+      .from('shopping_list_items')
+      .select('*')
+      .eq('user_id', userId)
+      .in('created_at', added.map((item) => item.createdAt))
+    if (readError) throw readError
+    const known = (existing ?? []).map((row) => mapShoppingListItem(row as ShoppingListItemRow))
 
-  if (!cleanedText) {
-    throw new Error('Le nom de l’ingrédient est obligatoire.')
+    for (const item of added) {
+      const found = known.find(
+        (row) => row.text === item.text && Date.parse(row.createdAt) === Date.parse(item.createdAt),
+      )
+      if (found) {
+        created[item.id] = { ...found, checked: item.checked }
+        if (found.checked !== item.checked) changed = [...changed, created[item.id]]
+        continue
+      }
+      const { data, error } = await supabase
+        .from('shopping_list_items')
+        .insert({
+          user_id: userId,
+          text: item.text,
+          checked: item.checked,
+          created_at: item.createdAt,
+        })
+        .select()
+        .single()
+      if (error) throw error
+      created[item.id] = mapShoppingListItem(data as ShoppingListItemRow)
+    }
   }
 
-  const { data, error } = await supabase
-    .from('shopping_list_items')
-    .insert({
-      user_id: userId,
-      text: cleanedText,
-      checked: false,
-    })
-    .select()
-    .single()
-
-  if (error) {
-    throw error
+  for (const checked of [true, false]) {
+    const ids = changed.filter((item) => item.id > 0 && item.checked === checked).map((item) => item.id)
+    if (ids.length === 0) continue
+    const { error } = await supabase
+      .from('shopping_list_items')
+      .update({ checked })
+      .eq('user_id', userId)
+      .in('id', ids)
+    if (error) throw error
   }
 
-  return mapShoppingListItem(data as ShoppingListItemRow)
+  const knownIds = removedIds.filter((id) => id > 0)
+  if (knownIds.length > 0) {
+    const { error } = await supabase
+      .from('shopping_list_items')
+      .delete()
+      .eq('user_id', userId)
+      .in('id', knownIds)
+    if (error) throw error
+  }
+
+  return created
 }
 
 export async function addRecipeIngredientsToShoppingList(
@@ -169,66 +210,4 @@ export async function addRecipeIngredientsToShoppingList(
   return (data ?? []).map((row) =>
     mapShoppingListItem(row as ShoppingListItemRow),
   )
-}
-
-export async function updateShoppingListItemChecked(
-  itemId: number,
-  checked: boolean,
-) {
-  const userId = await getCurrentUserId()
-
-  const { data, error } = await supabase
-    .from('shopping_list_items')
-    .update({ checked })
-    .eq('id', itemId)
-    .eq('user_id', userId)
-    .select()
-    .single()
-
-  if (error) {
-    throw error
-  }
-
-  return mapShoppingListItem(data as ShoppingListItemRow)
-}
-
-export async function deleteShoppingListItem(itemId: number) {
-  const userId = await getCurrentUserId()
-
-  const { error } = await supabase
-    .from('shopping_list_items')
-    .delete()
-    .eq('id', itemId)
-    .eq('user_id', userId)
-
-  if (error) {
-    throw error
-  }
-}
-
-export async function deleteCheckedShoppingListItems() {
-  const userId = await getCurrentUserId()
-
-  const { error } = await supabase
-    .from('shopping_list_items')
-    .delete()
-    .eq('user_id', userId)
-    .eq('checked', true)
-
-  if (error) {
-    throw error
-  }
-}
-
-export async function deleteAllShoppingListItems() {
-  const userId = await getCurrentUserId()
-
-  const { error } = await supabase
-    .from('shopping_list_items')
-    .delete()
-    .eq('user_id', userId)
-
-  if (error) {
-    throw error
-  }
 }

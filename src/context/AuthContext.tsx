@@ -1,16 +1,25 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase } from '../lib/supabase'
+import { readStoredSession, supabase } from '../lib/supabase'
 import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [session, setSession] = useState<Session | null>(() => readStoredSession())
+  const [loading, setLoading] = useState(session === null)
+
+  // Même personne, même jeton : garder l'objet évite de tout recharger.
+  const updateSession = (next: Session | null) =>
+    setSession((current) =>
+      current?.access_token === next?.access_token && current?.user.id === next?.user.id
+        ? current
+        : next,
+    )
 
   useEffect(() => {
     async function loadSession() {
       const { data } = await supabase.auth.getSession()
-      setSession(data.session)
+      // Session expirée et réseau absent : la personne reste connectée.
+      updateSession(data.session ?? readStoredSession())
       setLoading(false)
     }
 
@@ -18,8 +27,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession)
+    } = supabase.auth.onAuthStateChange((event, newSession) => {
+      updateSession(newSession ?? (event === 'SIGNED_OUT' ? null : readStoredSession()))
       setLoading(false)
     })
 

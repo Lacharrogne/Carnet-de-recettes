@@ -15,7 +15,8 @@ import RecipeVisibilitySettings from '../components/settings/RecipeVisibilitySet
 import { ProfileSkeleton } from '../components/ui/Skeleton'
 import { getRecipePublicationBadge } from '../data/recipeBadges'
 import { useAuth } from '../context/useAuth'
-import { supabase } from '../lib/supabase'
+import { leaveAccount } from '../lib/leaveAccount'
+import { useToast } from '../context/useToast'
 import { getFavoriteRecipes } from '../services/favorites'
 import {
   getProfile,
@@ -120,8 +121,13 @@ export default function ProfilePage() {
   const profileBadgeEmoji = currentBadge?.emoji ?? '🍳'
   const profileBadgeName = currentBadge?.name ?? 'Aucun badge débloqué'
 
+  const { showToast } = useToast()
+
   async function handleLogout() {
-    await supabase.auth.signOut()
+    if (!(await leaveAccount())) {
+      showToast({ message: 'La déconnexion a besoin du réseau. Réessayez une fois connecté.', tone: 'error' })
+      return
+    }
     navigate('/')
   }
 

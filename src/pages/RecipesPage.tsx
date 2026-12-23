@@ -524,7 +524,7 @@ export default function RecipesPage() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-base leading-7 text-stone-600 sm:mt-6 sm:text-lg sm:leading-8">
-              Recherche par nom, ingrédient ou catégorie, puis retrouve
+              Cherchez par nom, ingrédient ou catégorie, puis retrouvez
               rapidement tous les petits plats de la maison.
             </p>
           </div>

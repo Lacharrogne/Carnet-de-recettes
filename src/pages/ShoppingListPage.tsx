@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { onReturn } from '../lib/onReturn'
 
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
@@ -16,16 +15,10 @@ import {
   type ShoppingSection,
 } from '../lib/shoppingAggregation'
 import { useAuth } from '../context/useAuth'
+import { saveAdvice } from '../lib/saveAdvice'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import {
-  addShoppingListItem,
-  deleteAllShoppingListItems,
-  deleteCheckedShoppingListItems,
-  deleteShoppingListItem,
-  getShoppingListItems,
-  type ShoppingListItem,
-  updateShoppingListItemChecked,
-} from '../services/shoppingList'
+import { newShoppingItem, refreshShopping, shoppingList } from '../lib/shoppingSync'
+import type { ShoppingListItem } from '../services/shoppingList'
 
 export default function ShoppingListPage() {
   const { confirm } = useDialogs()
@@ -33,68 +26,34 @@ export default function ShoppingListPage() {
   const { user } = useAuth()
   const userId = user?.id ?? null
 
-  const [items, setItems] = useState<ShoppingListItem[]>([])
+  const [items, setItems] = useState<ShoppingListItem[]>(() => shoppingList.get())
   const [newItemText, setNewItemText] = useState('')
-  const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
-
-  const [adding, setAdding] = useState(false)
-  const [bulkActionLoading, setBulkActionLoading] = useState(false)
+  const [isLoaded, setIsLoaded] = useState(false)
 
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [showCheckedItems, setShowCheckedItems] = useState(true)
 
   useEffect(() => {
+    if (!userId) return
     let ignore = false
 
-    if (!userId) {
-      return () => {
-        ignore = true
+    const stop = shoppingList.subscribe(() => setItems(shoppingList.get()))
+    void refreshShopping().then((hasAnswered) => {
+      if (ignore) return
+      setIsLoaded(true)
+      if (!hasAnswered && !shoppingList.hasCopy()) {
+        setErrorMessage('Impossible de charger la liste de courses. Vérifiez votre connexion.')
       }
-    }
-
-    getShoppingListItems()
-      .then((data) => {
-        if (!ignore) {
-          setItems(data)
-          setLoadedUserId(userId)
-          setErrorMessage('')
-        }
-      })
-      .catch((error) => {
-        console.error(error)
-
-        if (!ignore) {
-          setItems([])
-          setLoadedUserId(userId)
-          setErrorMessage('Impossible de charger la liste de courses.')
-        }
-      })
+    })
 
     return () => {
       ignore = true
+      stop()
     }
   }, [userId])
 
-  // La liste a pu changer sur un autre appareil : on la relit au retour.
-  useEffect(() => {
-    if (!userId) return
-
-    return onReturn((isIdle) => {
-      getShoppingListItems()
-        .then((data) => {
-          if (isIdle()) setItems(data)
-        })
-        .catch(() => {
-          // Pas de réseau au retour : la liste affichée reste utilisable.
-        })
-    })
-  }, [userId])
-
-  const visibleItems = useMemo(
-    () => (userId && loadedUserId === userId ? items : []),
-    [userId, loadedUserId, items],
-  )
+  const visibleItems = useMemo(() => (userId ? items : []), [userId, items])
 
   const activeItems = useMemo(() => {
     return visibleItems.filter((item) => !item.checked)
@@ -124,97 +83,49 @@ export default function ShoppingListPage() {
     return activeSections.length
   }, [activeSections])
 
-  const loading = !!userId && loadedUserId !== userId
+  const loading = !isLoaded && visibleItems.length === 0
 
-  async function handleAddItem(event: FormEvent<HTMLFormElement>) {
+  /** L'écran change tout de suite ; l'envoi suit, au besoin au retour du réseau. */
+  function changeItems(edit: (current: ShoppingListItem[]) => ShoppingListItem[]) {
+    setErrorMessage('')
+    setSuccessMessage('')
+    const current = shoppingList.get()
+    const saving = shoppingList.save(current, edit(current))
+    setItems(shoppingList.get())
+    saving.catch((error) => {
+      console.error(error)
+      setItems(shoppingList.get())
+      setSuccessMessage('')
+      setErrorMessage(`La liste n’a pas pu être enregistrée. ${saveAdvice(error)}`)
+    })
+  }
+
+  function setChecked(changedItems: ShoppingListItem[], checked: boolean) {
+    const ids = new Set(changedItems.map((item) => item.id))
+    changeItems((current) =>
+      current.map((item) => (ids.has(item.id) ? { ...item, checked } : item)),
+    )
+  }
+
+  function handleAddItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const cleanedText = newItemText.trim()
-
-    if (!cleanedText) {
+    if (!newItemText.trim() || !userId) {
       setErrorMessage('Écrivez un ingrédient avant de l’ajouter.')
       return
     }
 
-    try {
-      setAdding(true)
-      setErrorMessage('')
-      setSuccessMessage('')
-
-      const createdItem = await addShoppingListItem(cleanedText)
-
-      setItems((currentItems) => [createdItem, ...currentItems])
-      setNewItemText('')
-      setSuccessMessage('Ingrédient ajouté à votre liste de courses.')
-    } catch (error) {
-      console.error(error)
-      setSuccessMessage('')
-      setErrorMessage('Impossible d’ajouter cet ingrédient.')
-    } finally {
-      setAdding(false)
-    }
+    changeItems((current) => [newShoppingItem(newItemText, userId), ...current])
+    setNewItemText('')
+    setSuccessMessage('Ingrédient ajouté à votre liste de courses.')
   }
 
-  async function handleToggleLine(line: ShoppingLine) {
-    try {
-      setBulkActionLoading(true)
-      setErrorMessage('')
-      setSuccessMessage('')
-
-      const nextCheckedValue = !line.checked
-
-      const updatedItems = await Promise.all(
-        line.items.map((item) =>
-          updateShoppingListItemChecked(item.id, nextCheckedValue),
-        ),
-      )
-
-      setItems((currentItems) =>
-        currentItems.map((currentItem) => {
-          const updatedItem = updatedItems.find(
-            (item) => item.id === currentItem.id,
-          )
-
-          return updatedItem ?? currentItem
-        }),
-      )
-    } catch (error) {
-      console.error(error)
-      setErrorMessage('Impossible de modifier cet ingrédient.')
-    } finally {
-      setBulkActionLoading(false)
-    }
+  function handleToggleLine(line: ShoppingLine) {
+    setChecked(line.items, !line.checked)
   }
 
-  async function handleToggleSection(section: ShoppingSection, checked: boolean) {
-    try {
-      setBulkActionLoading(true)
-      setErrorMessage('')
-      setSuccessMessage('')
-
-      const sectionItems = section.lines.flatMap((line) => line.items)
-
-      const updatedItems = await Promise.all(
-        sectionItems.map((item) =>
-          updateShoppingListItemChecked(item.id, checked),
-        ),
-      )
-
-      setItems((currentItems) =>
-        currentItems.map((currentItem) => {
-          const updatedItem = updatedItems.find(
-            (item) => item.id === currentItem.id,
-          )
-
-          return updatedItem ?? currentItem
-        }),
-      )
-    } catch (error) {
-      console.error(error)
-      setErrorMessage('Impossible de modifier ce rayon.')
-    } finally {
-      setBulkActionLoading(false)
-    }
+  function handleToggleSection(section: ShoppingSection, checked: boolean) {
+    setChecked(section.lines.flatMap((line) => line.items), checked)
   }
 
   async function handleDeleteLine(line: ShoppingLine) {
@@ -229,24 +140,8 @@ export default function ShoppingListPage() {
       return
     }
 
-    try {
-      setBulkActionLoading(true)
-      setErrorMessage('')
-      setSuccessMessage('')
-
-      await Promise.all(line.items.map((item) => deleteShoppingListItem(item.id)))
-
-      const deletedIds = new Set(line.items.map((item) => item.id))
-
-      setItems((currentItems) =>
-        currentItems.filter((item) => !deletedIds.has(item.id)),
-      )
-    } catch (error) {
-      console.error(error)
-      setErrorMessage('Impossible de supprimer cet ingrédient.')
-    } finally {
-      setBulkActionLoading(false)
-    }
+    const deletedIds = new Set(line.items.map((item) => item.id))
+    changeItems((current) => current.filter((item) => !deletedIds.has(item.id)))
   }
 
   async function handleDeleteCheckedItems() {
@@ -265,25 +160,8 @@ export default function ShoppingListPage() {
       return
     }
 
-    try {
-      setBulkActionLoading(true)
-      setErrorMessage('')
-      setSuccessMessage('')
-
-      await deleteCheckedShoppingListItems()
-
-      setItems((currentItems) =>
-        currentItems.filter((currentItem) => !currentItem.checked),
-      )
-
-      setSuccessMessage('Les ingrédients cochés ont été supprimés.')
-    } catch (error) {
-      console.error(error)
-      setSuccessMessage('')
-      setErrorMessage('Impossible de supprimer les ingrédients cochés.')
-    } finally {
-      setBulkActionLoading(false)
-    }
+    changeItems((current) => current.filter((item) => !item.checked))
+    setSuccessMessage('Les ingrédients cochés ont été supprimés.')
   }
 
   async function handleDeleteAllItems() {
@@ -302,22 +180,8 @@ export default function ShoppingListPage() {
       return
     }
 
-    try {
-      setBulkActionLoading(true)
-      setErrorMessage('')
-      setSuccessMessage('')
-
-      await deleteAllShoppingListItems()
-
-      setItems([])
-      setSuccessMessage('La liste de courses a été vidée.')
-    } catch (error) {
-      console.error(error)
-      setSuccessMessage('')
-      setErrorMessage('Impossible de vider la liste de courses.')
-    } finally {
-      setBulkActionLoading(false)
-    }
+    changeItems(() => [])
+    setSuccessMessage('La liste de courses a été vidée.')
   }
 
   function handlePrint() {
@@ -451,7 +315,7 @@ export default function ShoppingListPage() {
                 type="button"
                 variant="secondary"
                 onClick={handleDeleteCheckedItems}
-                disabled={checkedItems.length === 0 || bulkActionLoading}
+                disabled={checkedItems.length === 0}
               >
                 Supprimer les cochés
               </Button>
@@ -460,7 +324,7 @@ export default function ShoppingListPage() {
                 type="button"
                 variant="danger"
                 onClick={handleDeleteAllItems}
-                disabled={visibleItems.length === 0 || bulkActionLoading}
+                disabled={visibleItems.length === 0}
               >
                 Vider la liste
               </Button>
@@ -493,8 +357,8 @@ export default function ShoppingListPage() {
                 className="pop-field"
               />
 
-              <Button type="submit" size="lg" disabled={adding}>
-                {adding ? 'Ajout en cours...' : 'Ajouter à la liste'}
+              <Button type="submit" size="lg">
+                Ajouter à la liste
               </Button>
             </form>
 
@@ -582,7 +446,6 @@ export default function ShoppingListPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleSection(section, true)}
-                          disabled={bulkActionLoading}
                           className="pop-btn pop-btn-secondary pop-btn-sm"
                         >
                           Cocher le rayon
@@ -598,7 +461,6 @@ export default function ShoppingListPage() {
                             <button
                               type="button"
                               onClick={() => handleToggleLine(line)}
-                              disabled={bulkActionLoading}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-bark text-sm font-black text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
                               aria-label={`Cocher ${line.displayText}`}
                             >
@@ -620,7 +482,6 @@ export default function ShoppingListPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteLine(line)}
-                              disabled={bulkActionLoading}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-black text-red-500 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                               aria-label={`Supprimer ${line.displayText}`}
                             >
@@ -672,7 +533,6 @@ export default function ShoppingListPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleSection(section, false)}
-                          disabled={bulkActionLoading}
                           className="pop-btn pop-btn-secondary pop-btn-sm"
                         >
                           Remettre le rayon
@@ -688,7 +548,6 @@ export default function ShoppingListPage() {
                             <button
                               type="button"
                               onClick={() => handleToggleLine(line)}
-                              disabled={bulkActionLoading}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-sm font-black text-green-700 transition hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
                               aria-label={`Remettre ${line.displayText}`}
                             >
@@ -710,7 +569,6 @@ export default function ShoppingListPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteLine(line)}
-                              disabled={bulkActionLoading}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-black text-red-500 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                               aria-label={`Supprimer ${line.displayText}`}
                             >

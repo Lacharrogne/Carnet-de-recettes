@@ -12,6 +12,21 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Recettes et liste de courses utilisables sans réseau (#67)
+
+- **Ce qui change** : sans réseau, le carnet s'ouvre dans sa dernière version,
+  sans redemander de connexion. Le catalogue, les fiches déjà ouvertes, les
+  recettes du planning et les favoris restent lisibles. La liste de courses se
+  coche, se complète et se vide hors ligne : les changements partent au retour
+  du réseau. Un bandeau jaune dit quand on voit une copie.
+- **Pourquoi** : au supermarché ou dans une cuisine mal couverte, le carnet
+  rouvrait une vieille version, affichait la page de connexion ou une liste vide.
+- **À savoir** : les autres modifications (ajouter une recette, une note, un avis)
+  demandent toujours du réseau. Les 30 premières recettes du planning et des
+  favoris sont préparées une fois par jour. Les copies s'effacent à la
+  déconnexion ; des courses pas encore envoyées restent sur l'appareil et partent
+  à la reconnexion du même compte.
+
 ### La recette en cours et les changements hors ligne ne se perdent plus (#66)
 
 - **Ce qui change** : en mode cuisine, l'étape, les ingrédients prêts et les

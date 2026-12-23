@@ -9,7 +9,7 @@ import Button from '../components/ui/Button'
 import { useDialogs } from '../context/dialogContext'
 import Select from '../components/ui/Select'
 import { useAuth } from '../context/useAuth'
-import { supabase } from '../lib/supabase'
+import { getStoredUser, supabase } from '../lib/supabase'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import {
   PLANNER_CHANGE_EVENT,
@@ -95,7 +95,7 @@ async function deleteRecipeIngredientsFromShoppingList(recipeId: Recipe['id']) {
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (userError) {
     throw userError

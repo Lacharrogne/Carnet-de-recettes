@@ -9,7 +9,7 @@ import {
   getFriends,
   type SocialProfile,
 } from '../services/social'
-import { supabase } from '../lib/supabase'
+import { getStoredUser } from '../lib/supabase'
 
 type SocialTab = 'friends' | 'followers' | 'following'
 
@@ -74,7 +74,7 @@ export default function SocialPage() {
         setLoading(true)
         setErrorMessage('')
 
-        const { data, error } = await supabase.auth.getUser()
+        const { data, error } = await getStoredUser()
 
         if (error) {
           throw error
