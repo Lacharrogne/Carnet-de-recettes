@@ -15,7 +15,7 @@ function TimerCard({ timer, controls }: { timer: CookingTimer; controls: Cooking
   }`
 
   return (
-    <li className={`px-4 py-3 rounded-3xl shadow-sm bg-white ${isDone ? 'bg-honey text-espresso' : 'bg-espresso text-white'}`}>
+    <li className={`rounded-3xl px-4 py-3 shadow-sm ${isDone ? 'bg-honey text-espresso' : 'bg-espresso text-white'}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className={`truncate text-xs font-black ${isDone ? 'text-espresso' : 'text-orange-300'}`}>
@@ -82,7 +82,7 @@ function TimerCard({ timer, controls }: { timer: CookingTimer; controls: Cooking
       </div>
 
       {!isDone && (
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100/20" aria-hidden="true">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden="true">
           <div
             className="h-full rounded-full bg-orange-500 transition-[width] duration-500 ease-linear"
             style={{ width: `${Math.min(100, (timer.remaining / timer.duration) * 100)}%` }}

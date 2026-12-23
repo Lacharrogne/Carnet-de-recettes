@@ -83,3 +83,46 @@ export function diffHistory(
 
   return ops
 }
+
+export function applyPlannerOp(planner: MealPlannerState, op: PlannerOp): MealPlannerState {
+  return {
+    ...planner,
+    [op.day]: { ...planner[op.day], [op.meal]: op.type === 'set' ? op.recipeId : '' },
+  }
+}
+
+export function applyHistoryOp(history: CookingHistory, op: HistoryOp): CookingHistory {
+  const next = { ...history }
+  if (op.type === 'delete') delete next[op.recipeId]
+  else next[op.recipeId] = { count: op.count, lastCookedAt: op.lastCookedAt }
+  return next
+}
+
+/**
+ * Reporte sur le compte les plats cuisinés sur cet appareil depuis `base`. Les
+ * compteurs s'ajoutent : un plat fait ici et un autre ailleurs comptent deux fois.
+ */
+export function mergeHistory(
+  base: CookingHistory,
+  local: CookingHistory,
+  remote: CookingHistory,
+): CookingHistory {
+  const next = { ...remote }
+  for (const op of diffHistory(base, local)) {
+    const { recipeId } = op
+    const added = (local[recipeId]?.count ?? 0) - (base[recipeId]?.count ?? 0)
+    const count = (remote[recipeId]?.count ?? 0) + added
+    if (count <= 0) {
+      delete next[recipeId]
+      continue
+    }
+    const dates = [remote[recipeId]?.lastCookedAt, local[recipeId]?.lastCookedAt].filter(
+      (date): date is string => Boolean(date),
+    )
+    next[recipeId] = {
+      count,
+      lastCookedAt: dates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a)),
+    }
+  }
+  return next
+}

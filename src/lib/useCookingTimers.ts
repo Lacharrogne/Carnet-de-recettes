@@ -28,7 +28,14 @@ export function useCookingTimers() {
   const change = (id: number, update: (timer: CookingTimer) => CookingTimer) =>
     apply(latest.current.map((timer) => (timer.id === id ? update(timer) : timer)))
 
-  const clear = useCallback(() => apply([]), [apply])
+  /** Remplace tous les minuteurs (recette reprise, ou aucune). */
+  const restore = useCallback(
+    (saved: CookingTimer[]) => {
+      nextId.current = Math.max(0, ...saved.map((timer) => timer.id)) + 1
+      apply(saved)
+    },
+    [apply],
+  )
 
   return {
     timers,
@@ -38,7 +45,7 @@ export function useCookingTimers() {
     toggle: (id: number) => change(id, (timer) => toggleTimer(timer, Date.now())),
     adjust: (id: number, delta: number) => change(id, (timer) => adjustTimer(timer, delta, Date.now())),
     remove: (id: number) => apply(latest.current.filter((timer) => timer.id !== id)),
-    clear,
+    restore,
   }
 }
 

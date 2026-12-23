@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { diffHistory, diffPlanner } from './syncDiff'
+import { applyPlannerOp, diffHistory, diffPlanner, mergeHistory } from './syncDiff'
 import { createEmptyPlanner } from './weeklyPlanner'
 import type { CookingHistory } from './cookingHistory'
 
@@ -81,5 +81,32 @@ describe('diffHistory', () => {
 
   it('n’envoie AUCUNE suppression sans état de référence', () => {
     expect(diffHistory(null, {})).toEqual([])
+  })
+})
+
+describe('applyPlannerOp', () => {
+  it('rejoue les différences jusqu’au nouvel état', () => {
+    const before = plannerWith({ 'monday.lunch': '1', 'friday.dinner': '3' })
+    const after = plannerWith({ 'monday.lunch': '2', 'sunday.dessert': '4' })
+    expect(diffPlanner(before, after).reduce(applyPlannerOp, before)).toEqual(after)
+  })
+})
+
+describe('mergeHistory', () => {
+  const at = (day: number) => `2026-12-${String(day).padStart(2, '0')}T12:00:00.000Z`
+  it('ajoute les plats cuisinés sur deux appareils', () => {
+    expect(
+      mergeHistory(
+        { 7: { count: 3, lastCookedAt: at(1) } },
+        { 7: { count: 4, lastCookedAt: at(20) } },
+        { 7: { count: 5, lastCookedAt: at(18) }, 9: { count: 1, lastCookedAt: at(2) } },
+      ),
+    ).toEqual({ 7: { count: 6, lastCookedAt: at(20) }, 9: { count: 1, lastCookedAt: at(2) } })
+  })
+
+  it('retire un plat annulé ici, et garde le compte quand rien n’a changé', () => {
+    const base = { 7: { count: 1, lastCookedAt: at(1) } }
+    expect(mergeHistory(base, {}, base)).toEqual({})
+    expect(mergeHistory(base, base, {})).toEqual({})
   })
 })

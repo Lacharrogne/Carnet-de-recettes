@@ -15,6 +15,7 @@ import { useEntitlement } from '../lib/useEntitlement'
 import { useFavorites } from '../context/useFavorites'
 import { scaleIngredientText } from '../lib/ingredientScaling'
 import { useWakeLock } from '../lib/useWakeLock'
+import { loadCookingSession, saveCookingSession } from '../lib/cookingSession'
 import { useCookingTimers } from '../lib/useCookingTimers'
 import { getStepIngredientIndexes } from '../lib/stepIngredients'
 import {
@@ -103,7 +104,9 @@ export default function RecipeDetailsPage() {
   const screenKeptAwake = useWakeLock(guidedCookingOpen)
 
   const timers = useCookingTimers()
-  const clearTimers = timers.clear
+  const restoreTimers = timers.restore
+  // Plat marqué comme cuisiné : plus rien à reprendre, sauf un minuteur qui tourne.
+  const [isCooked, setIsCooked] = useState(false)
   // Mise en place : ingrédients cochés « prêts » pendant le mode cuisine.
   const [preparedIngredients, setPreparedIngredients] = useState<number[]>([])
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
@@ -139,6 +142,7 @@ export default function RecipeDetailsPage() {
     if (!recipe) return
     const before = getCookingHistory()
     recordCooked(recipe.id)
+    setIsCooked(true)
     showSuccessMessage('Bravo ! Recette marquée comme cuisinée 🎉')
     // Un palier franchi (premier plat, 10 recettes différentes…) : Chloé le fête.
     const achievement = pickCookingCelebration(before, getCookingHistory())
@@ -148,6 +152,7 @@ export default function RecipeDetailsPage() {
   function handleUndoCooked() {
     if (!recipe) return
     undoCooked(recipe.id)
+    setIsCooked(false)
     showSuccessMessage('Enregistrement annulé.')
   }
 
@@ -237,13 +242,20 @@ export default function RecipeDetailsPage() {
 
         if (!ignore) {
           setRecipe(data)
-          setSelectedServings(Math.max(1, data.servings))
+          // Recette laissée en cours (page rechargée, autre page ouverte) : on y revient.
+          const saved = loadCookingSession()
+          const cooking = saved?.recipeId === String(data.id) ? saved : null
+          setSelectedServings(cooking?.servings ?? Math.max(1, data.servings))
           setAuthorProfile(loadedAuthorProfile)
           setSimilarRecipes(relatedRecipes)
           setAllRecipes(allRecipes)
-          setCurrentStepIndex(0)
-          setGuidedCookingOpen(false)
-          clearTimers()
+          setCurrentStepIndex(
+            Math.min(cooking?.stepIndex ?? 0, Math.max(0, data.steps.length - 1)),
+          )
+          setPreparedIngredients(cooking?.prepared ?? [])
+          setGuidedCookingOpen(cooking?.isOpen ?? false)
+          setIsCooked(false)
+          restoreTimers(cooking?.timers ?? [])
           hideSuccessMessage()
         }
       })
@@ -262,7 +274,35 @@ export default function RecipeDetailsPage() {
     return () => {
       ignore = true
     }
-  }, [invalidRecipeId, recipeId, viewerId, clearTimers])
+  }, [invalidRecipeId, recipeId, viewerId, restoreTimers])
+
+  // Garde la recette en cours sur l'appareil. Un minuteur en marche est décrit par
+  // son heure de fin : le temps restant ne compte pas, sinon on écrirait chaque seconde.
+  const cookingSnapshot =
+    recipe && ((guidedCookingOpen && !isCooked) || timers.timers.length > 0)
+      ? JSON.stringify({
+          recipeId: String(recipe.id),
+          title: recipe.title,
+          stepIndex: currentStepIndex,
+          stepCount: recipe.steps.length,
+          servings: selectedServings,
+          prepared: preparedIngredients,
+          timers: timers.timers.map((timer) =>
+            timer.endsAt === null ? timer : { ...timer, remaining: timer.duration },
+          ),
+          isOpen: guidedCookingOpen,
+        })
+      : null
+  const loadedRecipeId = recipe ? String(recipe.id) : null
+
+  useEffect(() => {
+    if (loadedRecipeId === null) return
+    if (cookingSnapshot) {
+      saveCookingSession({ ...JSON.parse(cookingSnapshot), savedAt: Date.now() })
+    } else if (loadCookingSession()?.recipeId === loadedRecipeId) {
+      saveCookingSession(null)
+    }
+  }, [cookingSnapshot, loadedRecipeId])
 
   // Flèches du clavier pour changer d'étape (sauf pendant une saisie).
   useEffect(() => {
@@ -571,6 +611,7 @@ export default function RecipeDetailsPage() {
     if (timers.timers.length === 0) {
       setPreparedIngredients([])
       setCurrentStepIndex(0)
+      setIsCooked(false)
     }
     setGuidedCookingOpen(true)
   }

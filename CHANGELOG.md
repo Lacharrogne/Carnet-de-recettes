@@ -12,6 +12,24 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### La recette en cours et les changements hors ligne ne se perdent plus (#66)
+
+- **Ce qui change** : en mode cuisine, l'étape, les ingrédients prêts et les
+  minuteurs survivent à un rechargement. Sur les autres pages, une barre montre
+  le temps restant, sonne à la fin et ramène à l'étape. Le planning et les plats
+  cuisinés modifiés sans réseau partent vers le compte plus tard, même si
+  l'appli a été fermée entre-temps.
+- **Corrigé aussi** : les minuteurs lancés s'affichaient en blanc sur blanc
+  depuis l'harmonisation des styles (#65).
+- **Pourquoi** : une séance de sport perdue a fait chercher le même défaut ici.
+  Un téléphone qui recharge la page effaçait les minuteurs ; à la réouverture,
+  le compte écrasait ce qui avait été noté hors ligne.
+- **À savoir** : `src/lib/accountSync.ts` garde sur l'appareil le dernier état
+  confirmé par le compte, et compare. Fichier identique dans le carnet de sport.
+  Une recette en cours est oubliée après six heures. La sonnerie demande que
+  l'appli soit ouverte : pas de notification quand le téléphone est verrouillé.
+
+
 ### Le même style visuel dans les trois carnets (#65)
 
 - **Ce qui change** : barre du haut, menus déroulants, menu mobile, barre
