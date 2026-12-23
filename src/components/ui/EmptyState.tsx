@@ -29,9 +29,9 @@ export default function EmptyState({
         {emoji}
       </IconTile>
 
-      <h3 className="mt-5 text-espresso text-xl">
+      <h2 className="mt-5 text-espresso text-xl">
         {title}
-      </h3>
+      </h2>
 
       {description && (
         <p className="mt-2 max-w-md leading-7 text-cacao/80">{description}</p>

@@ -69,7 +69,7 @@ export default function TrialBanner() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-5 md:px-8 print:hidden">
+    <section aria-label="Essai gratuit" className="mx-auto max-w-6xl px-4 pt-5 md:px-8 print:hidden">
       <div className={`pop-trial mb-0 ${isEnding || isExpired ? 'is-ending' : ''}`}>
         <span className="text-lg" aria-hidden="true">
           {isExpired ? '⏳' : '🎁'}
@@ -101,6 +101,6 @@ export default function TrialBanner() {
         </button>
         )}
       </div>
-    </div>
+    </section>
   )
 }
