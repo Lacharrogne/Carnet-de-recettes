@@ -1,3 +1,4 @@
+import { readAllRows } from '../lib/readAllRows'
 import { getStoredUser, supabase } from '../lib/supabase'
 import type { Recipe } from '../types/recipe'
 
@@ -61,14 +62,14 @@ async function getCurrentUserId(): Promise<string> {
 export async function getFavoriteRecipeIds(): Promise<number[]> {
   const userId = await getCurrentUserId()
 
-  const { data, error } = await supabase
+  const data = await readAllRows<{ recipe_id: number }>((from, to) => supabase
     .from('favorites')
     .select('recipe_id')
     .eq('user_id', userId)
+    .order('recipe_id')
+    .range(from, to))
 
-  if (error) throw error
-
-  return (data ?? []).map((favorite) => favorite.recipe_id)
+  return data.map((favorite) => favorite.recipe_id)
 }
 
 export async function getFavoriteRecipes(): Promise<Recipe[]> {
