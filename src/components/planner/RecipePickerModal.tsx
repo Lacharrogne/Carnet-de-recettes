@@ -36,7 +36,7 @@ export default function RecipePickerModal({
   useEscapeKey(onClose)
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 px-4 py-6">
+    <div role="dialog" aria-modal="true" aria-label="Choisir une recette" className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 px-4 py-6">
       <div className="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-[2rem] bg-cream-50 p-6 shadow-2xl ring-1 ring-bark md:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>

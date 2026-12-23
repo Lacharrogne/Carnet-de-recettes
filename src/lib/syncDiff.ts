@@ -17,6 +17,15 @@ export type HistoryOp =
   | { type: 'set'; recipeId: string; count: number; lastCookedAt: string }
   | { type: 'delete'; recipeId: string }
 
+/**
+ * La copie du navigateur peut-elle rejoindre le compte qui se connecte ?
+ * Seulement si elle n'a jamais été rattachée à un compte (planning préparé
+ * avant l'inscription).
+ */
+export function isLocalCopyMine(ownerId: string | null): boolean {
+  return ownerId === null
+}
+
 /** Créneaux à écrire ou à vider pour passer de `previous` à `next`. */
 export function diffPlanner(
   previous: MealPlannerState | null,

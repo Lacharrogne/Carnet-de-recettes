@@ -87,6 +87,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Minuteurs du mode cuisine** : plusieurs à la fois, logique pure dans `src/lib/cookingTimers.ts` (heures de fin, jamais de compteur, testé), état dans `src/lib/useCookingTimers.ts`, affichage dans `src/components/recipes/CookingTimers.tsx`.
 - **Passerelles** : `src/lib/budgetLink.ts` envoie les courses vers le budget
   (lien prérempli) ; `?tri=proteines&source=sport` vient du sport.
+- **Retour dans l'appli** : `src/lib/onReturn.ts` relit le compte après 30 s d'absence, sans toucher à une saisie en cours. Code identique dans les 3 carnets.
 - **Rappels du jour** : `src/lib/reminders.ts` (réglage, une fois par jour) + `src/components/playful/DailyReminder.tsx`, alimentés par `src/lib/kitchenReminders.ts` sur la page d'accueil. Rappel dans l'app, pas de notification serveur.
 - **Animations ludiques** : `src/lib/playful.ts` (`data-burst`, `burstAtCenter`, `celebrate`, réglage local) et `src/components/playful/` (`ChloeBust`, `ChloePeek`, `PlayfulToggle`, `CelebrationHost` monté dans `main.tsx`). Code identique dans les 4 dépôts : une modification se reporte partout.
 

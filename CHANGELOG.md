@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-23
+
+### Le planning ne s'efface plus depuis un nouvel appareil (#62)
+
+- **Ce qui change** : ouvrir la page Planning sur un nouvel appareil affiche la semaine enregistrée, et ajouter un repas n'efface plus les autres. De retour dans l'appli, le planning et la liste de courses se mettent à jour avec ce qui a été fait ailleurs. Une modification faite sans réseau repart au retour du réseau, tant que la page reste ouverte.
+- **Pourquoi** : la page gardait le planning vide lu à l'ouverture, avant l'arrivée de celui du compte. Le premier ajout enregistrait donc une semaine avec un seul repas, et supprimait le reste. Reproduit sur le site en ligne.
+- **À savoir** : `src/lib/onReturn.ts` (identique dans les trois carnets) : après 30 secondes d'absence, relecture discrète, abandonnée si une fenêtre ou un champ est actif, ou si la personne touche l'écran pendant la lecture. Le navigateur retient à quel compte appartient sa copie (`cr-sync-owner`) : une semaine vidée ailleurs ne revient plus, et le planning d'une personne ne passe plus dans le compte vide d'une autre sur le même appareil.
+
 ## 2026-12-22
 
 ### Brouillons visibles dans le planning (#61)
