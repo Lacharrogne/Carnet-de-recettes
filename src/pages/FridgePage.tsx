@@ -31,7 +31,7 @@ function FridgeResultCard({
   const imageToDisplay = match.recipe.imageUrl || match.recipe.image
 
   return (
-    <article className="overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:shadow-md">
+    <article className="overflow-hidden bg-white transition hover:-translate-y-1 rounded-3xl shadow-sm">
       <div className="border-b border-bark bg-cream-50 p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -115,7 +115,7 @@ function FridgeResultCard({
         className="block p-5 transition hover:bg-orange-50/40 sm:p-6"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
-          <div className="flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-[1.5rem] bg-cream-200 text-6xl sm:h-24 sm:w-24 sm:text-5xl">
+          <div className="flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-cream-200 text-6xl sm:h-24 sm:w-24 sm:text-5xl">
             {imageToDisplay && imageToDisplay.startsWith('http') ? (
               <img
                 src={imageToDisplay}
@@ -138,7 +138,7 @@ function FridgeResultCard({
               </span>
             </div>
 
-            <h3 className="mt-3 text-xl font-black leading-tight text-stone-950 sm:text-2xl">
+            <h3 className="mt-3 text-stone-950 text-xl">
               {match.recipe.title}
             </h3>
 
@@ -351,16 +351,13 @@ export default function FridgePage() {
 
   return (
     <section className="space-y-8 sm:space-y-12">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-50 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem]">
-        <div className="grid grid-cols-1 gap-7 px-5 py-7 sm:px-6 sm:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:px-12 lg:py-12">
+      <div className="pop-hero">
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="flex flex-col justify-center">
-            <div className="mb-5 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700 sm:mb-6">
-              <span>🥕</span>
-              <span>Mode Frigo</span>
-            </div>
+            <p className="pop-eyebrow">Mode Frigo</p>
 
-            <h1 className="max-w-3xl text-3xl font-black leading-tight text-stone-950 sm:text-4xl md:text-6xl">
-              Que pouvez-vous cuisiner avec ce que vous avez déjà ?
+            <h1 className="pop-title">
+              Que pouvez-vous cuisiner avec ce que vous avez déjà&nbsp;?
             </h1>
 
             <p className="mt-4 max-w-2xl text-base leading-7 text-stone-600 sm:mt-6 sm:text-lg sm:leading-8">
@@ -381,7 +378,7 @@ export default function FridgePage() {
           </div>
 
           <div className="space-y-5">
-            <div className="rounded-[1.75rem] bg-white p-5 shadow-sm ring-1 ring-bark sm:rounded-[2rem] sm:p-6">
+            <div className="p-5 sm:p-6 rounded-2xl border border-stone-200 bg-stone-50">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-bold uppercase tracking-wide text-orange-600">
@@ -406,7 +403,7 @@ export default function FridgePage() {
                   clearMessages()
                 }}
                 aria-label="Ingrédients présents dans votre frigo" placeholder="Exemple : œufs, pâtes, crème, jambon, fromage..."
-                className="mt-4 min-h-36 w-full resize-none rounded-2xl bg-white px-4 py-4 text-base text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md sm:px-5"
+                className="pop-field mt-4 min-h-36 resize-none"
               />
 
               <p className="mt-3 text-sm leading-6 text-stone-500">
@@ -430,7 +427,7 @@ export default function FridgePage() {
               )}
             </div>
 
-            <div className="rounded-[1.75rem] bg-green-50 p-5 shadow-sm ring-1 ring-green-100 sm:rounded-[2rem] sm:p-6">
+            <div className="bg-green-50 p-5 sm:p-6 rounded-2xl border border-stone-200">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-xl shadow-sm">
                   ♻️
@@ -452,7 +449,7 @@ export default function FridgePage() {
                   clearMessages()
                 }}
                 aria-label="Ajouter un ingrédient" placeholder="Exemple : courgettes"
-                className="mt-5 w-full rounded-[1.4rem] border border-green-100 bg-white px-4 py-4 font-semibold text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-green-300 focus:ring-2 focus:ring-bark focus:shadow-md sm:px-5"
+                className="pop-field mt-5"
               />
 
               <div className="mt-4 flex flex-wrap gap-2">
@@ -464,7 +461,7 @@ export default function FridgePage() {
                       setPriorityIngredient(ingredient)
                       clearMessages()
                     }}
-                    className="rounded-full bg-white px-4 py-2 text-sm font-bold text-green-800 shadow-sm ring-1 ring-green-100 transition hover:bg-green-100"
+                    className="pop-btn pop-btn-secondary pop-btn-sm"
                   >
                     {ingredient}
                   </button>
@@ -533,19 +530,19 @@ export default function FridgePage() {
           description="Essayez avec des ingrédients plus courants comme œufs, pâtes, riz, tomates ou fromage."
         />
       ) : (
-        <section className="rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-bark sm:rounded-[2.5rem] sm:p-6 md:p-8">
+        <section className="rounded-3xl shadow-sm bg-white p-5 md:p-6">
           <div className="mb-6 flex flex-col gap-4 sm:mb-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+              <p className="pop-eyebrow">
                 Résultats
               </p>
 
-              <h2 className="mt-2 text-2xl font-black text-stone-950 sm:text-3xl md:text-4xl">
+              <h2 className="mt-2 text-stone-950 text-2xl">
                 Recettes proposées
               </h2>
 
               <p className="mt-2 max-w-3xl text-sm leading-6 text-stone-600 sm:text-base sm:leading-7">
-                Les recettes sont triées automatiquement : d’abord celles qui
+                Les recettes sont triées automatiquement&nbsp;: d’abord celles qui
                 utilisent votre ingrédient anti-gaspi, puis celles avec le moins
                 d’ingrédients manquants.
               </p>
@@ -558,7 +555,7 @@ export default function FridgePage() {
               </span>
 
               <span className="rounded-full bg-white px-4 py-2 text-sm font-black text-green-800 shadow-sm ring-1 ring-green-100">
-                meilleur score : {bestScore}&nbsp;%
+                meilleur score&nbsp;: {bestScore}&nbsp;%
               </span>
 
               {priorityIngredient && (

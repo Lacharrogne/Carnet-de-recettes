@@ -123,7 +123,7 @@ export default function PlannerPrintView({
             <div>
               <p className="text-lg font-black">Carnet de recettes</p>
               <p className="text-xs font-bold text-stone-500">
-                Cuisine maison & petits plats
+                Cuisine maison et petits plats
               </p>
             </div>
           </div>

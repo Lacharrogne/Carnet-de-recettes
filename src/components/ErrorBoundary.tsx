@@ -49,12 +49,12 @@ export default class ErrorBoundary extends Component<
     }
 
     return (
-      <section className="mx-auto max-w-lg rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
+      <section className="mx-auto max-w-lg bg-white text-center rounded-3xl shadow-md p-6 md:p-8">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-terracotta-soft text-3xl">
           🍳
         </div>
 
-        <h1 className="mt-5 text-2xl font-black text-cacao">
+        <h1 className="pop-title mt-5 text-cacao">
           Oups, un petit accroc en cuisine
         </h1>
 
@@ -67,14 +67,14 @@ export default class ErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-orange-400 hover:shadow-card focus-visible:ring-4 focus-visible:ring-terracotta/25"
+            className="pop-btn pop-btn-primary"
           >
             Recharger la page
           </button>
 
           <a
             href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-card px-6 py-3 font-bold text-cacao ring-1 ring-bark transition duration-200 hover:-translate-y-0.5 hover:bg-linen"
+            className="pop-btn pop-btn-secondary"
           >
             Retour à l'accueil
           </a>

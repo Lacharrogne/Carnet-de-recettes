@@ -3,7 +3,7 @@ import { Skeleton } from './Skeleton'
 export default function PageSkeleton() {
   return (
     <div className="space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-orange-100 sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="overflow-hidden rounded-3xl shadow-sm bg-white p-5 md:p-6">
         <Skeleton className="mb-4 h-5 w-24" />
         <Skeleton className="mb-4 h-10 w-2/3 sm:h-14" />
         <Skeleton className="h-5 w-full max-w-lg" />
@@ -13,7 +13,7 @@ export default function PageSkeleton() {
         {Array.from({ length: 6 }, (_, i) => (
           <div
             key={i}
-            className="overflow-hidden rounded-card bg-card shadow-card ring-1 ring-bark"
+            className="overflow-hidden rounded-3xl shadow-sm bg-white"
           >
             <Skeleton className="aspect-[4/3] w-full rounded-none" />
             <div className="space-y-3 p-4 sm:p-5">
@@ -21,8 +21,8 @@ export default function PageSkeleton() {
               <Skeleton className="h-5 w-3/4" />
               <Skeleton className="h-3 w-full" />
               <div className="grid grid-cols-2 gap-2.5 pt-2">
-                <Skeleton className="h-14 rounded-[1.15rem]" />
-                <Skeleton className="h-14 rounded-[1.15rem]" />
+                <Skeleton className="h-14 rounded-2xl" />
+                <Skeleton className="h-14 rounded-2xl" />
               </div>
             </div>
           </div>

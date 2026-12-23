@@ -191,7 +191,7 @@ export default function AdminPage() {
 
   if (!user) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 text-center shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 text-center rounded-3xl shadow-sm">
         <p className="text-2xl font-black text-stone-950">
           Connectez-vous pour accéder à l’administration.
         </p>
@@ -205,7 +205,7 @@ export default function AdminPage() {
 
   if (checkingAdmin) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 rounded-3xl shadow-sm">
         <p className="font-bold text-stone-600">
           Vérification des droits administrateur...
         </p>
@@ -215,7 +215,7 @@ export default function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 text-center shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 text-center rounded-3xl shadow-sm">
         <p className="text-3xl font-black text-stone-950">Accès refusé</p>
 
         <p className="mx-auto mt-3 max-w-xl text-stone-600">
@@ -231,15 +231,12 @@ export default function AdminPage() {
 
   return (
     <section className="space-y-8">
-      <div className="rounded-[2.5rem] bg-cream-50 p-8 shadow-sm ring-1 ring-bark">
-        <div className="mb-6 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
-          <span>🛡️</span>
-          <span>Mode administrateur</span>
-        </div>
+      <div className="pop-hero">
+        <p className="pop-eyebrow">Mode administrateur</p>
 
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <h1 className="text-4xl font-black leading-tight text-stone-950 md:text-6xl">
+            <h1 className="pop-title">
               Tableau de bord admin
             </h1>
 
@@ -256,21 +253,21 @@ export default function AdminPage() {
 
         {stats && (
           <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+            <div className="p-5 rounded-2xl border border-stone-200 bg-stone-50">
               <p className="text-4xl font-black text-orange-600">
                 {stats.profilesCount}
               </p>
               <p className="mt-1 font-bold text-stone-700">profils</p>
             </div>
 
-            <div className="rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+            <div className="p-5 rounded-2xl border border-stone-200 bg-stone-50">
               <p className="text-4xl font-black text-orange-600">
                 {stats.recipesCount}
               </p>
               <p className="mt-1 font-bold text-stone-700">recettes</p>
             </div>
 
-            <div className="rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-bark">
+            <div className="p-5 rounded-2xl border border-stone-200 bg-stone-50">
               <p className="text-4xl font-black text-orange-600">
                 {stats.reviewsCount}
               </p>
@@ -292,12 +289,12 @@ export default function AdminPage() {
         </p>
       )}
 
-      <section className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-        <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+        <p className="pop-eyebrow">
           Accès offerts
         </p>
 
-        <h2 className="mt-2 text-2xl font-black text-stone-950">
+        <h2 className="mt-2 text-stone-950 text-2xl">
           Offrir un accès premium
         </h2>
 
@@ -333,7 +330,7 @@ export default function AdminPage() {
             compList.map((access) => (
               <div
                 key={access.user_id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark"
+                className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-stone-200 bg-stone-50"
               >
                 <div className="min-w-0">
                   <p className="truncate font-black text-stone-950">
@@ -350,7 +347,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => handleRevokeComp(access)}
                   disabled={compBusy}
-                  className="shrink-0 rounded-full border border-red-100 bg-white px-4 py-2 text-sm font-black text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="pop-btn pop-btn-danger pop-btn-sm shrink-0"
                 >
                   Retirer
                 </button>

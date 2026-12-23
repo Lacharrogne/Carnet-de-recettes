@@ -24,7 +24,7 @@ export function RecipeHero({
   selectedServings,
 }: RecipeHeroProps) {
   return (
-    <article className="overflow-hidden rounded-[2rem] bg-cream-50 shadow-card ring-1 ring-bark sm:rounded-[2.5rem]">
+    <article className="overflow-hidden rounded-3xl shadow-md bg-white">
     <div>
       <div className="relative w-full bg-cream-200">
         {typeof imageToDisplay === 'string' &&
@@ -53,11 +53,11 @@ export function RecipeHero({
           </span>
         </div>
     
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
+        <p className="pop-eyebrow mb-2">
           Recette maison
         </p>
     
-        <h1 className="text-3xl font-black tracking-tight text-stone-950 sm:text-4xl md:text-5xl">
+        <h1 className="pop-title">
           {recipe.title}
         </h1>
     
@@ -68,7 +68,7 @@ export function RecipeHero({
         {recipe.userId && (
           <Link
             to={`/users/${recipe.userId}`}
-            className="mt-6 block rounded-[1.75rem] bg-white p-4 shadow-sm ring-1 ring-bark transition hover:bg-orange-50 print:hidden sm:mt-7 sm:rounded-[2rem] sm:p-5"
+            className="mt-6 block rounded-3xl bg-white p-4 shadow-sm transition hover:bg-orange-50 print:hidden sm:mt-7 sm:rounded-3xl sm:p-5"
           >
             <div className="flex items-center gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-xl font-black text-espresso ring-2 ring-white sm:h-16 sm:w-16 sm:text-2xl">
@@ -107,7 +107,7 @@ export function RecipeHero({
         )}
     
         <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4">
-          <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
+          <div className="px-4 py-4 rounded-2xl border border-stone-200 bg-stone-50">
             <p className="text-xs font-medium text-stone-500 sm:text-sm">
               Préparation
             </p>
@@ -117,7 +117,7 @@ export function RecipeHero({
             </p>
           </div>
     
-          <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
+          <div className="px-4 py-4 rounded-2xl border border-stone-200 bg-stone-50">
             <p className="text-xs font-medium text-stone-500 sm:text-sm">
               Cuisson
             </p>
@@ -127,7 +127,7 @@ export function RecipeHero({
             </p>
           </div>
     
-          <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
+          <div className="px-4 py-4 rounded-2xl border border-stone-200 bg-stone-50">
             <p className="text-xs font-medium text-stone-500 sm:text-sm">
               Total
             </p>
@@ -137,7 +137,7 @@ export function RecipeHero({
             </p>
           </div>
     
-          <div className="rounded-[1.35rem] bg-white px-4 py-4 shadow-sm ring-1 ring-bark sm:rounded-[1.5rem]">
+          <div className="px-4 py-4 rounded-2xl border border-stone-200 bg-stone-50">
             <p className="text-xs font-medium text-stone-500 sm:text-sm">
               Portions
             </p>

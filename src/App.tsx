@@ -96,7 +96,7 @@ export default function App() {
 
       <TrialBanner />
 
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-28 lg:pb-8">
+      <main className="mx-auto max-w-6xl px-4 py-6 md:px-8">
         <ErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<PageSkeleton />}>
         <Routes>
@@ -224,7 +224,7 @@ export default function App() {
 
       <Footer />
 
-      <div className="pb-[calc(env(safe-area-inset-bottom)+4.5rem)] lg:hidden" />
+      <div className="h-[calc(env(safe-area-inset-bottom)+4.5rem)] lg:hidden print:hidden" />
 
       <BottomNav />
 

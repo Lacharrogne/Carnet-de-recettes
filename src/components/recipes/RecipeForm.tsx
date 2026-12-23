@@ -60,16 +60,13 @@ type RecipeFormProps = {
   autosave?: boolean
 }
 
-const inputClass =
-  'w-full rounded-2xl bg-white px-4 py-3.5 text-base text-cacao outline-none ring-2 ring-bark transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md sm:px-4 sm:py-3'
+const inputClass = 'pop-field'
 
 const labelClass = 'mb-2 block text-sm font-semibold text-hazel sm:text-base'
 
-const sectionClass =
-  'rounded-[1.75rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2rem] md:p-6'
+const sectionClass = 'pop-card'
 
-const smallButtonClass =
-  'inline-flex items-center justify-center rounded-full bg-terracotta-soft px-4 py-2 text-sm font-bold text-terracotta-deep transition hover:bg-terracotta hover:text-espresso'
+const smallButtonClass = 'pop-btn pop-btn-secondary pop-btn-sm'
 
 export default function RecipeForm({
   initialValues,
@@ -523,12 +520,12 @@ export default function RecipeForm({
         </div>
       )}
 
-      <div className="rounded-[1.75rem] bg-honey-soft/60 p-5 ring-1 ring-honey/30 sm:rounded-[2rem] sm:p-6">
-        <p className="text-sm font-bold text-terracotta-deep sm:text-base">
+      <div className="rounded-3xl bg-honey-soft/60 p-5 ring-1 ring-honey/30 sm:rounded-3xl sm:p-6">
+        <p className="pop-eyebrow">
           Carnet familial
         </p>
 
-        <h2 className="mt-2 text-2xl font-black text-stone-950 sm:text-3xl">
+        <h2 className="mt-2 text-stone-950 text-2xl">
           Informations principales
         </h2>
 
@@ -544,7 +541,7 @@ export default function RecipeForm({
             Base de la recette
           </p>
 
-          <h3 className="mt-1 text-xl font-black text-stone-950 sm:text-2xl">
+          <h3 className="mt-1 text-stone-950 text-xl">
             Nom, catégorie et difficulté
           </h3>
         </div>
@@ -626,7 +623,7 @@ export default function RecipeForm({
             Temps et portions
           </p>
 
-          <h3 className="mt-1 text-xl font-black text-stone-950 sm:text-2xl">
+          <h3 className="mt-1 text-stone-950 text-xl">
             Organisation en cuisine
           </h3>
         </div>
@@ -673,10 +670,10 @@ export default function RecipeForm({
         </div>
 
         <p className="mt-3 text-xs font-semibold text-stone-500">
-          Touchez une valeur pour la taper au clavier : 8 h de mijotage ou un buffet pour 30 personnes, par exemple.
+          Touchez une valeur pour la taper au clavier&nbsp;: 8 h de mijotage ou un buffet pour 30 personnes, par exemple.
         </p>
 
-        <div className="mt-5 rounded-[1.5rem] bg-linen px-5 py-4 ring-1 ring-bark">
+        <div className="mt-5 px-5 py-4 rounded-2xl border border-stone-200 bg-stone-50">
           <p className="text-sm font-bold text-stone-600">Temps total</p>
 
           <p className="mt-1 text-3xl font-black text-stone-950">
@@ -691,7 +688,7 @@ export default function RecipeForm({
             Image
           </p>
 
-          <h3 className="mt-1 text-xl font-black text-stone-950 sm:text-2xl">
+          <h3 className="mt-1 text-stone-950 text-xl">
             Photo et emoji de secours
           </h3>
         </div>
@@ -747,7 +744,7 @@ export default function RecipeForm({
             <img
               src={previewUrl}
               alt="Aperçu de la recette"
-              className="h-44 w-full rounded-[1.5rem] object-cover ring-1 ring-bark sm:h-56"
+              className="h-44 w-full rounded-2xl object-cover ring-1 ring-bark sm:h-56"
             />
 
             {imageFile && (
@@ -780,7 +777,7 @@ export default function RecipeForm({
             Présentation
           </p>
 
-          <h3 className="mt-1 text-xl font-black text-stone-950 sm:text-2xl">
+          <h3 className="mt-1 text-stone-950 text-xl">
             Petite description
           </h3>
         </div>
@@ -803,7 +800,7 @@ export default function RecipeForm({
             Classement
           </p>
 
-          <h3 className="mt-1 text-xl font-black text-stone-950 sm:text-2xl">
+          <h3 className="mt-1 text-stone-950 text-xl">
             Tags
           </h3>
 
@@ -817,7 +814,7 @@ export default function RecipeForm({
           {RECIPE_TAG_GROUPS.map((group) => (
             <div
               key={group.title}
-              className="rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark"
+              className="p-4 rounded-2xl border border-stone-200 bg-stone-50"
             >
               <p className="mb-3 font-black text-espresso">{group.title}</p>
 
@@ -852,7 +849,7 @@ export default function RecipeForm({
             Liste de courses
           </p>
 
-          <h3 className="mt-1 text-xl font-black text-stone-950 sm:text-2xl">
+          <h3 className="mt-1 text-stone-950 text-xl">
             Ingrédients
           </h3>
 
@@ -865,7 +862,7 @@ export default function RecipeForm({
           {ingredients.map((ingredient, index) => (
             <div
               key={index}
-              className="flex flex-col gap-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark sm:flex-row sm:items-center"
+              className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center rounded-2xl border border-stone-200 bg-stone-50"
             >
               <input
                 ref={(element) => {
@@ -884,7 +881,7 @@ export default function RecipeForm({
                 type="button"
                 onClick={() => removeIngredient(index)}
                 disabled={ingredients.length === 1}
-                className="w-full rounded-2xl border border-danger bg-card px-4 py-3 font-bold text-hazel transition hover:bg-danger-soft hover:text-danger-deep disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                className="pop-btn pop-btn-secondary w-full sm:w-auto"
               >
                 Supprimer
               </button>
@@ -895,7 +892,7 @@ export default function RecipeForm({
         <button
           type="button"
           onClick={addIngredient}
-          className={`${smallButtonClass} mt-4 w-full rounded-[1.25rem] py-3 text-base`}
+          className={`${smallButtonClass} mt-4 w-full rounded-2xl py-3 text-base`}
         >
           + Ajouter un ingrédient
         </button>
@@ -907,7 +904,7 @@ export default function RecipeForm({
             Préparation
           </p>
 
-          <h3 className="mt-1 text-xl font-black text-stone-950 sm:text-2xl">
+          <h3 className="mt-1 text-stone-950 text-xl">
             Étapes de la recette
           </h3>
 
@@ -921,7 +918,7 @@ export default function RecipeForm({
           {steps.map((step, index) => (
             <div
               key={index}
-              className="flex flex-col gap-3 rounded-[1.5rem] bg-cream-50 p-3 ring-1 ring-bark sm:flex-row"
+              className="flex flex-col gap-3 p-3 sm:flex-row rounded-2xl border border-stone-200 bg-stone-50"
             >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-terracotta font-black text-espresso">
                 {index + 1}
@@ -943,7 +940,7 @@ export default function RecipeForm({
                 type="button"
                 onClick={() => removeStep(index)}
                 disabled={steps.length === 1}
-                className="h-fit w-full rounded-2xl border border-danger bg-card px-4 py-3 font-bold text-hazel transition hover:bg-danger-soft hover:text-danger-deep disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                className="pop-btn pop-btn-secondary w-full sm:w-auto"
               >
                 Supprimer
               </button>
@@ -954,7 +951,7 @@ export default function RecipeForm({
         <button
           type="button"
           onClick={addStep}
-          className={`${smallButtonClass} mt-4 w-full rounded-[1.25rem] py-3 text-base`}
+          className={`${smallButtonClass} mt-4 w-full rounded-2xl py-3 text-base`}
         >
           + Ajouter une étape
         </button>
@@ -962,11 +959,11 @@ export default function RecipeForm({
 
       {linkableRecipes.length > 0 && (
         <div className={sectionClass}>
-          <p className="text-sm font-bold text-terracotta-deep sm:text-base">
+          <p className="pop-eyebrow">
             Recettes liées
           </p>
 
-          <h2 className="mt-2 text-2xl font-black text-stone-950 sm:text-3xl">
+          <h2 className="mt-2 text-stone-950 text-2xl">
             Relier des recettes-composants
           </h2>
 
@@ -1007,7 +1004,7 @@ export default function RecipeForm({
             />
 
             {relatedSearchResults.length > 0 && (
-              <ul className="absolute z-30 mt-2 w-full overflow-hidden rounded-2xl bg-card shadow-lift ring-1 ring-bark">
+              <ul className="absolute z-30 mt-2 w-full overflow-hidden rounded-2xl bg-card shadow-lg">
                 {relatedSearchResults.map((recipe) => (
                   <li key={recipe.id}>
                     <button
@@ -1031,14 +1028,14 @@ export default function RecipeForm({
         </div>
       )}
 
-      <div className="z-20 space-y-2 rounded-[1.75rem] bg-cream-50 p-2 shadow-lift ring-1 ring-bark print:static">
+      <div className="z-20 space-y-2 print:static rounded-3xl shadow-sm bg-white p-5 md:p-6">
         {draftError && <Alert tone="error">{draftError}</Alert>}
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
         <button
           type="submit"
           disabled={isSubmitting || isSavingDraft}
-          className="w-full rounded-[1.5rem] bg-terracotta px-6 py-4 text-lg font-bold text-espresso shadow-soft transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+          className="pop-btn pop-btn-primary pop-btn-lg w-full"
         >
           {isSubmitting ? 'Enregistrement...' : submitLabel}
         </button>
@@ -1048,7 +1045,7 @@ export default function RecipeForm({
             type="button"
             onClick={handleSaveDraft}
             disabled={isSubmitting || isSavingDraft}
-            className="w-full rounded-[1.5rem] bg-card px-6 py-3.5 text-base font-bold text-cacao ring-1 ring-bark transition hover:bg-linen disabled:cursor-not-allowed disabled:opacity-60"
+            className="pop-btn pop-btn-secondary w-full"
           >
             {isSavingDraft ? 'Enregistrement...' : draftLabel}
           </button>

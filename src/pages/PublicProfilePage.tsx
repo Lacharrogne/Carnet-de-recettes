@@ -207,7 +207,7 @@ export default function PublicProfilePage() {
 
   if (!userId) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 rounded-3xl shadow-sm">
         <Alert tone="error" className="mb-6">
           Profil introuvable.
         </Alert>
@@ -228,7 +228,7 @@ export default function PublicProfilePage() {
 
   if (errorMessage) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 rounded-3xl shadow-sm">
         <Alert tone="error" className="mb-6">
           {errorMessage}
         </Alert>
@@ -255,15 +255,15 @@ export default function PublicProfilePage() {
       <div>
         <Link
           to="/recipes"
-          className="inline-flex items-center rounded-full bg-white px-5 py-3 font-bold text-orange-700 shadow-sm ring-1 ring-bark transition hover:bg-orange-50"
+          className="pop-btn pop-btn-secondary"
         >
           ← Retour aux recettes
         </Link>
       </div>
 
-      <article className="overflow-hidden rounded-[2.5rem] bg-cream-50 shadow-sm ring-1 ring-bark">
-        <div className="grid grid-cols-1 gap-8 px-6 py-8 lg:grid-cols-[0.75fr_1.25fr] lg:px-10 lg:py-10">
-          <div className="flex flex-col items-center justify-center rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
+      <article className="pop-hero">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.75fr_1.25fr]">
+          <div className="flex flex-col items-center justify-center p-6 text-center rounded-2xl border border-stone-200 bg-white">
             <div className="relative">
               <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-5xl font-black text-espresso ring-4 ring-white">
                 {displayedAvatarUrl ? (
@@ -282,15 +282,15 @@ export default function PublicProfilePage() {
               </div>
             </div>
 
-            <p className="mt-6 rounded-full bg-orange-100 px-4 py-2 text-sm font-black uppercase tracking-wide text-orange-700">
+            <p className="pop-eyebrow mt-6">
               Profil public
             </p>
 
-            <h1 className="mt-4 text-4xl font-black text-stone-950">
+            <h1 className="pop-title mt-4">
               {displayedName}
             </h1>
 
-            <div className="mt-4 rounded-[1.5rem] bg-cream-50 px-5 py-4 ring-1 ring-bark">
+            <div className="mt-4 px-5 py-4 rounded-2xl border border-stone-200 bg-white">
               {currentBadge ? (
                 <>
                   <p className="text-sm font-bold text-stone-500">
@@ -336,7 +336,7 @@ export default function PublicProfilePage() {
               {isOwnProfile ? (
                 <Link
                   to="/profile"
-                  className="inline-flex rounded-full bg-stone-950 px-6 py-3 font-black text-white shadow-sm transition hover:bg-stone-800"
+                  className="pop-btn pop-btn-primary"
                 >
                   Modifier mon profil
                 </Link>
@@ -351,7 +351,7 @@ export default function PublicProfilePage() {
 
           <div className="flex flex-col justify-center">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+              <div className="p-6 rounded-2xl border border-stone-200 bg-stone-50">
                 <p className="text-sm font-bold text-stone-500">
                   Recettes publiées
                 </p>
@@ -365,7 +365,7 @@ export default function PublicProfilePage() {
                 </p>
               </div>
 
-              <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+              <div className="p-6 rounded-2xl border border-stone-200 bg-stone-50">
                 <p className="text-sm font-bold text-stone-500">
                   Catégories utilisées
                 </p>
@@ -379,7 +379,7 @@ export default function PublicProfilePage() {
                 </p>
               </div>
 
-              <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+              <div className="p-6 rounded-2xl border border-stone-200 bg-stone-50">
                 <p className="text-sm font-bold text-stone-500">Amis</p>
 
                 <p className="mt-3 text-4xl font-black text-stone-950">
@@ -394,7 +394,7 @@ export default function PublicProfilePage() {
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+              <div className="p-6 rounded-2xl border border-stone-200 bg-stone-50">
                 <p className="text-sm font-bold text-stone-500">Abonnés</p>
 
                 <p className="mt-3 text-4xl font-black text-orange-700">
@@ -409,7 +409,7 @@ export default function PublicProfilePage() {
                 </p>
               </div>
 
-              <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+              <div className="p-6 rounded-2xl border border-stone-200 bg-stone-50">
                 <p className="text-sm font-bold text-stone-500">
                   Abonnements
                 </p>
@@ -425,14 +425,14 @@ export default function PublicProfilePage() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+            <div className="mt-5 p-6 rounded-2xl border border-stone-200 bg-stone-50">
               <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+                  <p className="pop-eyebrow">
                     Succès de publication
                   </p>
 
-                  <h2 className="mt-2 text-2xl font-black text-stone-950">
+                  <h2 className="mt-2 text-stone-950 text-2xl">
                     {currentBadge
                       ? `${currentBadge.emoji} ${currentBadge.name}`
                       : '🔒 Aucun badge débloqué'}
@@ -447,7 +447,7 @@ export default function PublicProfilePage() {
                   </p>
                 </div>
 
-                <div className="shrink-0 rounded-[1.5rem] bg-cream-50 px-5 py-4 text-center ring-1 ring-bark">
+                <div className="shrink-0 px-5 py-4 text-center rounded-2xl border border-stone-200 bg-white">
                   <p className="text-4xl font-black text-orange-700">
                     {badgeProgress.progressPercent}%
                   </p>
@@ -467,13 +467,13 @@ export default function PublicProfilePage() {
 
               {nextBadge && (
                 <p className="mt-3 text-sm font-semibold text-stone-500">
-                  Prochain objectif : {nextBadge.minRecipes} recettes publiées.
+                  Prochain objectif&nbsp;: {nextBadge.minRecipes} recettes publiées.
                 </p>
               )}
             </div>
 
             {!isOwnProfile && followStats.friendsCount > 0 && (
-              <div className="mt-5 rounded-[2rem] bg-green-50 p-6 text-green-800 shadow-sm ring-1 ring-green-100">
+              <div className="mt-5 bg-green-50 p-6 text-green-800 rounded-2xl border border-stone-200">
                 <p className="font-black">Relation de cuisine</p>
 
                 <p className="mt-2 leading-7">
@@ -487,11 +487,11 @@ export default function PublicProfilePage() {
         </div>
       </article>
 
-      <section className="rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mb-6">
-          <p className="font-bold text-orange-600">Badges</p>
+          <p className="pop-eyebrow">Badges</p>
 
-          <h2 className="text-3xl font-black text-stone-950">
+          <h2 className="text-stone-950 text-2xl">
             Succès débloqués
           </h2>
 
@@ -504,7 +504,7 @@ export default function PublicProfilePage() {
           {unlockedBadges.map((badge) => (
             <div
               key={badge.name}
-              className="rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-bark"
+              className="p-5 rounded-2xl border border-stone-200 bg-stone-50"
             >
               <div className="flex items-start gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-3xl">
@@ -530,7 +530,7 @@ export default function PublicProfilePage() {
           {lockedBadges.map((badge) => (
             <div
               key={badge.name}
-              className="rounded-[2rem] bg-stone-50 p-5 opacity-70 ring-1 ring-stone-200"
+              className="rounded-3xl bg-stone-50 p-5 opacity-70 ring-1 ring-stone-200"
             >
               <div className="flex items-start gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl ring-1 ring-stone-200">
@@ -557,9 +557,9 @@ export default function PublicProfilePage() {
 
       <section>
         <div className="mb-6">
-          <p className="font-bold text-orange-600">Recettes</p>
+          <p className="pop-eyebrow">Recettes</p>
 
-          <h2 className="text-3xl font-black text-stone-950">
+          <h2 className="text-stone-950 text-2xl">
             Les recettes de {displayedName}
           </h2>
 
@@ -569,7 +569,7 @@ export default function PublicProfilePage() {
         </div>
 
         {recipes.length === 0 ? (
-          <div className="rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
+          <div className="bg-white text-center rounded-3xl shadow-sm p-5 md:p-6">
             <p className="text-lg font-bold text-stone-950">
               Aucune recette pour le moment.
             </p>

@@ -326,7 +326,7 @@ export default function ShoppingListPage() {
 
   if (!user) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 text-center shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 text-center rounded-3xl shadow-sm">
         <p className="text-2xl font-black text-stone-950">
           Connectez-vous pour voir votre liste de courses.
         </p>
@@ -388,15 +388,12 @@ export default function ShoppingListPage() {
       </style>
 
       <section className="screen-shopping-list space-y-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-[2.5rem] bg-cream-50 p-8 shadow-sm ring-1 ring-bark">
-            <div className="mb-6 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
-              <span>🛒</span>
-              <span>Liste de courses</span>
-            </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="pop-hero">
+            <p className="pop-eyebrow">Liste de courses</p>
 
-            <h1 className="text-4xl font-black leading-tight text-stone-950 md:text-6xl">
-              Faites vos courses sans rien oublier.
+            <h1 className="pop-title">
+              Faites vos courses sans rien oublier
             </h1>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-stone-600">
@@ -405,8 +402,8 @@ export default function ShoppingListPage() {
               une liste simple à lire.
             </p>
 
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              <div className="rounded-[1.5rem] bg-white p-4 shadow-sm ring-1 ring-bark">
+            <div className="mt-6 grid grid-cols-3 gap-3">
+              <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
                 <p className="text-3xl font-black text-orange-600">
                   {activeLines.length}
                 </p>
@@ -414,7 +411,7 @@ export default function ShoppingListPage() {
                 <p className="mt-1 text-sm font-bold text-stone-700">lignes</p>
               </div>
 
-              <div className="rounded-[1.5rem] bg-white p-4 shadow-sm ring-1 ring-bark">
+              <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
                 <p className="text-3xl font-black text-green-700">
                   {checkedLines.length}
                 </p>
@@ -424,7 +421,7 @@ export default function ShoppingListPage() {
                 </p>
               </div>
 
-              <div className="rounded-[1.5rem] bg-white p-4 shadow-sm ring-1 ring-bark">
+              <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
                 <p className="text-3xl font-black text-stone-900">
                   {activeCategoryCount}
                 </p>
@@ -470,12 +467,12 @@ export default function ShoppingListPage() {
             </div>
           </div>
 
-          <div className="rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-            <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+          <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+            <p className="pop-eyebrow">
               Ajouter rapidement
             </p>
 
-            <h2 className="mt-2 text-3xl font-black text-stone-950">
+            <h2 className="mt-2 text-stone-950 text-2xl">
               Ajouter un ingrédient
             </h2>
 
@@ -493,7 +490,7 @@ export default function ShoppingListPage() {
                   setSuccessMessage('')
                 }}
                 aria-label="Ajouter un article à la liste" placeholder="Exemple : 6 œufs, 500 g pâtes, lait..."
-                className="w-full rounded-2xl bg-white px-5 py-4 font-semibold text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                className="pop-field"
               />
 
               <Button type="submit" size="lg" disabled={adding}>
@@ -504,7 +501,7 @@ export default function ShoppingListPage() {
             {checkedLines.length > 0 ? (
               <BudgetHandoffCard checkedCount={checkedLines.length} />
             ) : (
-              <div className="mt-6 rounded-[1.5rem] bg-orange-50 p-5 text-sm leading-7 text-orange-900">
+              <div className="mt-6 rounded-2xl bg-orange-50 p-5 text-sm leading-7 text-orange-900">
                 <p className="font-black">Astuce</p>
 
                 <p>
@@ -521,7 +518,7 @@ export default function ShoppingListPage() {
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
         {loading ? (
-          <div className="space-y-3 rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark sm:p-8">
+          <div className="space-y-3 bg-white rounded-3xl shadow-sm p-5 md:p-6">
             {Array.from({ length: 5 }, (_, index) => (
               <div key={index} className="flex items-center gap-3">
                 <Skeleton className="h-6 w-6 rounded-md" />
@@ -540,14 +537,14 @@ export default function ShoppingListPage() {
           />
         ) : (
           <div className="space-y-8">
-            <section className="rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+            <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+                  <p className="pop-eyebrow">
                     À acheter
                   </p>
 
-                  <h2 className="text-3xl font-black text-stone-950">
+                  <h2 className="text-stone-950 text-2xl">
                     Courses restantes
                   </h2>
                 </div>
@@ -558,7 +555,7 @@ export default function ShoppingListPage() {
               </div>
 
               {activeSections.length === 0 ? (
-                <div className="rounded-[1.5rem] bg-green-50 p-6 text-green-800">
+                <div className="rounded-2xl bg-green-50 p-6 text-green-800">
                   <p className="font-black">Tout est coché.</p>
 
                   <p className="mt-1 text-sm">
@@ -571,13 +568,13 @@ export default function ShoppingListPage() {
                   {activeSections.map((section) => (
                     <article
                       key={section.category}
-                      className="rounded-[2rem] bg-cream-50 p-5 shadow-sm ring-1 ring-bark"
+                      className="p-5 rounded-2xl border border-stone-200 bg-stone-50"
                     >
                       <div className="mb-4 flex items-center justify-between gap-4">
                         <div>
                           <p className="text-2xl">{section.categoryEmoji}</p>
 
-                          <h3 className="mt-1 text-xl font-black text-stone-950">
+                          <h3 className="mt-1 text-xl text-stone-950">
                             {section.category}
                           </h3>
                         </div>
@@ -586,7 +583,7 @@ export default function ShoppingListPage() {
                           type="button"
                           onClick={() => handleToggleSection(section, true)}
                           disabled={bulkActionLoading}
-                          className="rounded-full bg-white px-4 py-2 text-sm font-black text-green-700 shadow-sm ring-1 ring-green-100 transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="pop-btn pop-btn-secondary pop-btn-sm"
                         >
                           Cocher le rayon
                         </button>
@@ -596,7 +593,7 @@ export default function ShoppingListPage() {
                         {section.lines.map((line) => (
                           <div
                             key={line.key}
-                            className="flex items-center gap-3 rounded-[1.25rem] bg-white px-4 py-3 shadow-sm ring-1 ring-bark"
+                            className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-stone-200 bg-white"
                           >
                             <button
                               type="button"
@@ -639,14 +636,14 @@ export default function ShoppingListPage() {
             </section>
 
             {showCheckedItems && checkedSections.length > 0 && (
-              <section className="rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-green-100">
+              <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-black uppercase tracking-wide text-green-700">
+                    <p className="pop-eyebrow">
                       Déjà pris
                     </p>
 
-                    <h2 className="text-3xl font-black text-stone-950">
+                    <h2 className="text-stone-950 text-2xl">
                       Ingrédients cochés
                     </h2>
                   </div>
@@ -661,13 +658,13 @@ export default function ShoppingListPage() {
                   {checkedSections.map((section) => (
                     <article
                       key={section.category}
-                      className="rounded-[2rem] bg-green-50 p-5 ring-1 ring-green-100"
+                      className="rounded-3xl bg-green-50 p-5 ring-1 ring-green-100"
                     >
                       <div className="mb-4 flex items-center justify-between gap-4">
                         <div>
                           <p className="text-2xl">{section.categoryEmoji}</p>
 
-                          <h3 className="mt-1 text-xl font-black text-stone-950">
+                          <h3 className="mt-1 text-xl text-stone-950">
                             {section.category}
                           </h3>
                         </div>
@@ -676,7 +673,7 @@ export default function ShoppingListPage() {
                           type="button"
                           onClick={() => handleToggleSection(section, false)}
                           disabled={bulkActionLoading}
-                          className="rounded-full bg-white px-4 py-2 text-sm font-black text-orange-700 shadow-sm transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="pop-btn pop-btn-secondary pop-btn-sm"
                         >
                           Remettre le rayon
                         </button>
@@ -686,7 +683,7 @@ export default function ShoppingListPage() {
                         {section.lines.map((line) => (
                           <div
                             key={line.key}
-                            className="flex items-center gap-3 rounded-[1.25rem] bg-white px-4 py-3 text-sm shadow-sm"
+                            className="flex items-center gap-3 px-4 py-3 text-sm rounded-2xl border border-stone-200 bg-stone-50"
                           >
                             <button
                               type="button"

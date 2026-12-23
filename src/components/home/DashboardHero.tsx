@@ -34,16 +34,16 @@ export default function DashboardHero({
   surpriseDisabled,
 }: DashboardHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-[2rem] bg-terracotta shadow-lift sm:rounded-[2.5rem]">
+    <div className="relative overflow-hidden bg-terracotta rounded-3xl shadow-md">
 
-      <div className="relative grid grid-cols-1 gap-8 px-5 py-8 md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:px-12 md:py-14">
+      <div className="relative grid grid-cols-1 gap-8 p-6 md:grid-cols-[1.05fr_0.95fr] md:p-8">
         {/* Colonne gauche : accueil personnalisé */}
         <div className="flex flex-col justify-center">
-          <p className="inline-flex -rotate-2 self-start rounded-full bg-honey px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-espresso shadow-sm sm:text-sm">
+          <p className="pop-eyebrow text-espresso">
             {getGreeting()}, {userName}
           </p>
 
-          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] text-espresso sm:text-5xl md:text-6xl">
+          <h1 className="pop-title mt-4">
             On mijote quoi aujourd’hui&nbsp;?
           </h1>
 
@@ -76,13 +76,13 @@ export default function DashboardHero({
         </div>
 
         {/* Colonne droite : la carte « On cuisine quoi ? » */}
-        <div className="relative pt-24 sm:pt-28 md:pt-24">
+        <div className="relative pt-24 sm:pt-28">
           {/* Chloé, en toque, se penche au-dessus de la carte du jour */}
           <ChloeBust
             emojis={['💖', '🍓', '✨']}
-            className="absolute right-6 top-0 h-[8.5rem] w-auto sm:right-10 sm:h-[10rem] md:h-[8.5rem]"
+            className="absolute right-6 top-0 h-[8.5rem] w-auto sm:right-10 sm:h-[10rem]"
           />
-          <div className="relative z-10 rounded-[2rem] bg-card p-5 shadow-card sm:rounded-[2.25rem] sm:p-6">
+          <div className="relative z-10 p-5 sm:p-6 rounded-2xl border border-stone-200 bg-white">
             <div className="mb-5 flex items-center gap-4 sm:mb-6 sm:gap-5">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-terracotta-deep sm:text-sm">
@@ -100,7 +100,7 @@ export default function DashboardHero({
               {/* Repas du jour */}
               <Link
                 to={todayRecipe ? `/recipes/${todayRecipe.id}` : '/planning'}
-                className="group flex items-center gap-3 rounded-[1.4rem] bg-linen p-4 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-soft"
+                className="group flex items-center gap-3 rounded-2xl bg-linen p-4 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-soft"
               >
                 <IconTile tone="terracotta" size="md">
                   <UtensilsCrossed className="h-5 w-5 text-terracotta-deep" />
@@ -126,7 +126,7 @@ export default function DashboardHero({
               {/* Liste de courses */}
               <Link
                 to="/shopping-list"
-                className="group flex items-center gap-3 rounded-[1.4rem] bg-linen p-4 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-soft"
+                className="group flex items-center gap-3 rounded-2xl bg-linen p-4 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-soft"
               >
                 <IconTile tone="sage" size="md">
                   <ShoppingCart className="h-5 w-5 text-sage-deep" />

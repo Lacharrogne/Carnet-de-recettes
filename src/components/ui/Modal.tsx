@@ -58,13 +58,13 @@ export default function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 max-h-[calc(100dvh-40px)] w-full overflow-y-auto rounded-2xl bg-card p-5 shadow-lift ring-1 ring-bark transition duration-200 sm:p-6 ${maxWidthClassName} ${
+        className={`relative z-10 max-h-[calc(100dvh-40px)] w-full overflow-y-auto rounded-2xl bg-card p-5 ring-bark transition duration-200 sm:p-6 shadow-lg ${maxWidthClassName} ${
           visible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           {title ? (
-            <h2 className="text-xl font-bold text-espresso sm:text-2xl">
+            <h2 className="text-espresso text-2xl">
               {title}
             </h2>
           ) : (
@@ -75,7 +75,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linen text-cacao transition hover:bg-sand"
+            className="pop-icon-button"
           >
             <X className="h-5 w-5" />
           </button>

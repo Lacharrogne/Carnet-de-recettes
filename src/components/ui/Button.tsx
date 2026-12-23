@@ -9,24 +9,10 @@ export type ButtonVariant =
   | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-const BASE_CLASS =
-  'inline-flex items-center justify-center gap-2 rounded-full text-center font-display font-semibold transition duration-150 outline-none focus-visible:ring-4 focus-visible:ring-terracotta/25 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60'
-
-const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary:
-    'bg-terracotta text-espresso shadow-md hover:-translate-y-0.5 hover:shadow-card',
-  secondary:
-    'bg-card text-espresso shadow-sm hover:-translate-y-0.5 hover:shadow-md',
-  soft: 'bg-honey text-espresso shadow-sm hover:-translate-y-0.5 hover:shadow-md',
-  ghost: 'text-hazel hover:bg-linen',
-  danger:
-    'bg-danger-soft text-danger-deep shadow-sm hover:-translate-y-0.5 hover:shadow-md',
-}
-
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  sm: 'px-4 py-2 text-sm',
-  md: 'px-6 py-3',
-  lg: 'px-7 py-4',
+  sm: 'pop-btn-sm',
+  md: '',
+  lg: 'pop-btn-lg',
 }
 
 type StyleProps = {
@@ -49,6 +35,7 @@ type ButtonAsLink = CommonProps & {
 
 export type ButtonProps = ButtonAsButton | ButtonAsLink
 
+/** Bouton commun aux carnets : l'apparence vient de pop.css (.pop-btn). */
 function buildClassName({
   variant = 'primary',
   size = 'md',
@@ -56,8 +43,8 @@ function buildClassName({
   className = '',
 }: StyleProps) {
   return [
-    BASE_CLASS,
-    VARIANT_CLASS[variant],
+    'pop-btn',
+    `pop-btn-${variant}`,
     SIZE_CLASS[size],
     fullWidth ? 'w-full' : '',
     className,

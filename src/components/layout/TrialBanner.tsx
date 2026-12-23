@@ -69,13 +69,13 @@ export default function TrialBanner() {
   }
 
   return (
-    <div className="border-b border-honey/30 bg-honey-soft print:hidden">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 text-sm">
-        <span className="text-base" aria-hidden="true">
+    <div className="mx-auto max-w-6xl px-4 pt-5 md:px-8 print:hidden">
+      <div className={`pop-trial mb-0 ${isEnding || isExpired ? 'is-ending' : ''}`}>
+        <span className="text-lg" aria-hidden="true">
           {isExpired ? '⏳' : '🎁'}
         </span>
 
-        <p className="min-w-0 flex-1 font-semibold text-honey-deep">
+        <p className="min-w-0 flex-1">
           {isExpired
             ? 'Votre essai gratuit est terminé.'
             : isEnding
@@ -85,7 +85,7 @@ export default function TrialBanner() {
 
         <a
           href={SUBSCRIPTION_HUB_URL}
-          className="shrink-0 rounded-full bg-terracotta px-4 py-1.5 font-bold text-espresso shadow-soft transition hover:bg-orange-400"
+          className="pop-btn pop-btn-primary pop-btn-sm shrink-0"
         >
           {isExpired || isEnding ? "S'abonner" : "Voir l'offre"}
         </a>
@@ -95,7 +95,7 @@ export default function TrialBanner() {
           type="button"
           onClick={handleDismiss}
           aria-label="Masquer ce bandeau"
-          className="shrink-0 rounded-full px-2 py-1 font-bold text-honey-deep/70 transition hover:bg-honey/20 hover:text-honey-deep"
+          className="shrink-0 rounded-full px-2 py-1 font-bold text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
         >
           ✕
         </button>

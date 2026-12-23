@@ -34,7 +34,7 @@ const DEFAULT_HOME_CARD_STYLE: HomeCardStyle = {
   subtleText: 'text-cacao',
   topGlow: 'bg-terracotta-soft',
   bottomGlow: 'bg-honey-soft',
-  miniIcons: ['🍽️', '✨'],
+  miniIcons: ['🍽️', '🥄'],
 }
 
 const HOME_CARD_STYLES: Record<string, HomeCardStyle> = {
@@ -129,7 +129,7 @@ const FALLBACK_HOME_CARD_STYLES: HomeCardStyle[] = [
     subtleText: 'text-cacao',
     topGlow: 'bg-honey-soft',
     bottomGlow: 'bg-honey-soft',
-    miniIcons: ['🍴', '✨'],
+    miniIcons: ['🍴', '🥄'],
   },
   {
     cardBg: 'bg-electrique-soft',
@@ -181,7 +181,7 @@ const DEFAULT_RECIPE_CARD_STYLE: RecipeCardStyle = {
     arrowBg:
       'bg-terracotta-soft text-espresso ring-1 ring-bark group-hover:bg-terracotta group-hover:text-espresso',
     blob: 'bg-terracotta-soft',
-    decorations: ['🍽️', '✨'],
+    decorations: ['🍽️', '🥄'],
 }
 
 const RECIPE_CARD_STYLES: Record<string, RecipeCardStyle> = {
@@ -305,7 +305,7 @@ const DEFAULT_CATEGORY_AMBIENCE: CategoryAmbience = {
     buttonHover: 'hover:bg-white',
     glowOne: 'bg-terracotta-soft',
     glowTwo: 'bg-terracotta-soft',
-    emojis: ['🍽️', '✨', '🥄'],
+    emojis: ['🍽️', '🥄', '🍴'],
 }
 
 const CATEGORY_AMBIENCES: Record<string, CategoryAmbience> = {
@@ -386,6 +386,6 @@ export function getCategoryAmbience(
 
 /** Emoji qui jaillissent au clic sur une famille (animations ludiques). */
 export function getCategoryBurst(categoryLabel: string): string {
-  const emojis = CATEGORY_AMBIENCES[categoryLabel]?.emojis ?? ['🍽️', '✨', '🥄']
+  const emojis = CATEGORY_AMBIENCES[categoryLabel]?.emojis ?? ['🍽️', '🥄', '🍴']
   return emojis.join(',')
 }

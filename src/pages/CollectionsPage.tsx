@@ -86,22 +86,19 @@ export default function CollectionsPage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-100 p-8 shadow-sm ring-1 ring-bark">
+      <div className="pop-hero">
         <div className="flex items-start gap-5">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.5rem] bg-white text-3xl shadow-sm ring-1 ring-bark">
-            🗂️
-          </div>
 
           <div>
-            <p className="font-bold text-orange-700">Espace personnel</p>
+            <p className="pop-eyebrow">Espace personnel</p>
 
-            <h1 className="mt-2 text-4xl font-black leading-tight text-stone-950">
+            <h1 className="pop-title mt-2">
               Mes collections
             </h1>
 
             <p className="mt-3 max-w-2xl leading-7 text-stone-600">
-              Rangez vos recettes dans des dossiers : « Desserts »,
-              « Rapide le midi », « Repas de fête »… Une recette peut être dans
+              Rangez vos recettes dans des dossiers&nbsp;: «&nbsp;Desserts&nbsp;»,
+              «&nbsp;Rapide le midi&nbsp;», «&nbsp;Repas de fête »… Une recette peut être dans
               plusieurs collections.
             </p>
           </div>
@@ -112,7 +109,7 @@ export default function CollectionsPage() {
 
       <form
         onSubmit={handleCreate}
-        className="flex flex-col gap-3 rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark sm:flex-row sm:items-end"
+        className="flex flex-col gap-3 bg-white sm:flex-row sm:items-end rounded-3xl shadow-sm p-5 md:p-6"
       >
         <div className="flex-1">
           <label className="mb-2 block text-sm font-semibold text-stone-600">
@@ -123,7 +120,7 @@ export default function CollectionsPage() {
             value={newName}
             onChange={(event) => setNewName(event.target.value)}
             placeholder="Ex. Desserts gourmands"
-            className="w-full rounded-2xl bg-white px-4 py-3 text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+            className="pop-field"
           />
         </div>
 
@@ -145,7 +142,7 @@ export default function CollectionsPage() {
           {collections.map((collection) => (
             <div
               key={collection.id}
-              className="group relative flex flex-col rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:shadow-md"
+              className="group relative flex flex-col bg-white transition hover:-translate-y-1 rounded-3xl shadow-sm p-5 md:p-6"
             >
               <button
                 type="button"
@@ -161,7 +158,7 @@ export default function CollectionsPage() {
                   {collection.emoji}
                 </span>
 
-                <h2 className="mt-4 text-xl font-black text-stone-950 transition group-hover:text-orange-700">
+                <h2 className="mt-4 text-xl text-stone-950 transition group-hover:text-orange-700">
                   {collection.name}
                 </h2>
 

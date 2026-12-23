@@ -109,20 +109,17 @@ const tools: ToolCard[] = [
 export default function ToolsPage() {
   return (
     <section className="space-y-10">
-      <div className="relative overflow-hidden rounded-[2.5rem] bg-cream-50 p-8 shadow-sm ring-1 ring-bark md:p-10">
+      <div className="pop-hero">
         <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_0.75fr] lg:items-center">
           <div>
-            <div className="mb-6 flex w-fit items-center gap-3 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
-              <span>🧰</span>
-              <span>Outils du carnet</span>
-            </div>
+            <p className="pop-eyebrow">Outils du carnet</p>
 
-            <h1 className="max-w-4xl text-4xl font-black leading-tight text-stone-950 md:text-6xl">
-              Tous les outils pour mieux cuisiner au quotidien.
+            <h1 className="pop-title">
+              Tous les outils pour mieux cuisiner au quotidien
             </h1>
 
             <p className="mt-5 max-w-2xl text-lg leading-8 text-stone-600">
-              Retrouvez ici les fonctions pratiques du carnet : trouver une
+              Retrouvez ici les fonctions pratiques du carnet&nbsp;: trouver une
               recette avec ce que vous avez, préparer vos courses, organiser la
               semaine et proposer vos idées.
             </p>
@@ -136,31 +133,31 @@ export default function ToolsPage() {
             </div>
           </div>
 
-          <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark">
-            <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+          <div className="p-5 rounded-2xl border border-stone-200 bg-stone-50">
+            <p className="pop-eyebrow">
               Le carnet intelligent
             </p>
 
-            <h2 className="mt-2 text-2xl font-black text-stone-950">
-              Un espace pour gagner du temps.
+            <h2 className="mt-2 text-stone-950 text-2xl">
+              Un espace pour gagner du temps
             </h2>
 
             <div className="mt-5 grid grid-cols-1 gap-3">
-              <div className="rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark">
+              <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                 <p className="text-2xl">🥕</p>
                 <p className="mt-2 font-black text-stone-950">
                   Vous partez de ce que vous avez déjà.
                 </p>
               </div>
 
-              <div className="rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark">
+              <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                 <p className="text-2xl">🛒</p>
                 <p className="mt-2 font-black text-stone-950">
                   Les courses se préparent toutes seules.
                 </p>
               </div>
 
-              <div className="rounded-[1.5rem] bg-cream-50 p-4 ring-1 ring-bark">
+              <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                 <p className="text-2xl">📅</p>
                 <p className="mt-2 font-black text-stone-950">
                   Vous prévoyez les repas de la semaine.
@@ -176,13 +173,13 @@ export default function ToolsPage() {
           <Link
             key={tool.to}
             to={tool.to}
-            className={`group relative overflow-hidden rounded-[2.5rem] ${tool.cardBg} p-6 shadow-sm ring-1 ring-bark transition duration-300 hover:-translate-y-1 hover:shadow-card`}
+            className={`group relative overflow-hidden rounded-3xl ${tool.cardBg} p-6 shadow-sm ring-1 ring-bark transition duration-300 hover:-translate-y-1 hover:shadow-card`}
           >
 
             <div className="relative z-10">
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div
-                  className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-[2rem] ${tool.iconBg} text-5xl shadow-sm transition group-hover:scale-105 group-hover:rotate-3`}
+                  className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl ${tool.iconBg} text-5xl shadow-sm transition group-hover:scale-105 group-hover:rotate-3`}
                 >
                   {tool.emoji}
                 </div>
@@ -195,12 +192,12 @@ export default function ToolsPage() {
               </div>
 
               <p
-                className={`text-sm font-black uppercase tracking-wide ${tool.accentText}`}
+                className={`pop-eyebrow ${tool.accentText}`}
               >
                 {tool.subtitle}
               </p>
 
-              <h2 className="mt-2 text-3xl font-black text-stone-950">
+              <h2 className="mt-2 text-stone-950 text-2xl">
                 {tool.label}
               </h2>
 
@@ -212,7 +209,7 @@ export default function ToolsPage() {
                 {tool.points.map((point) => (
                   <div
                     key={point}
-                    className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-white/80"
+                    className="flex items-center gap-3 bg-white px-4 py-3 text-sm font-bold text-stone-700 rounded-3xl shadow-sm"
                   >
                     <span className={tool.accentText}>✓</span>
                     <span>{point}</span>
@@ -236,13 +233,13 @@ export default function ToolsPage() {
         ))}
       </div>
 
-      <div className="rounded-[2.5rem] bg-white p-8 shadow-sm ring-1 ring-bark md:p-10">
+      <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="font-bold text-orange-600">Par quoi commencer ?</p>
+            <p className="pop-eyebrow">Par quoi commencer&nbsp;?</p>
 
-            <h2 className="mt-2 text-3xl font-black text-stone-950">
-              Le plus utile au quotidien : Mode frigo + Liste de courses.
+            <h2 className="mt-2 text-stone-950 text-2xl">
+              Le plus utile au quotidien&nbsp;: Mode frigo + Liste de courses
             </h2>
 
             <p className="mt-3 max-w-3xl leading-7 text-stone-600">

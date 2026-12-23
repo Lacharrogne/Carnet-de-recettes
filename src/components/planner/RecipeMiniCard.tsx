@@ -19,10 +19,10 @@ export default function RecipeMiniCard({
   const isImageUrl = typeof image === 'string' && image.startsWith('http')
 
   return (
-    <div className="group/card flex items-center gap-4 rounded-[1.6rem] bg-white p-4 shadow-sm ring-1 ring-bark transition hover:-translate-y-0.5 hover:shadow-md">
+    <div className="group/card flex items-center gap-4 bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
       <Link
         to={`/recipes/${recipe.id}`}
-        className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[1.25rem] bg-cream-200 text-3xl"
+        className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-cream-200 text-3xl"
       >
         {isImageUrl ? (
           <img

@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 
 // Classe de base partagée par tous les champs (input, select, textarea).
-export const FIELD_CLASS =
-  'w-full rounded-2xl bg-white px-4 py-3 text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md'
+export const FIELD_CLASS = 'pop-field'
 
 type FieldShellProps = {
   htmlFor?: string

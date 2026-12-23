@@ -19,11 +19,11 @@ export default function BudgetHandoffCard({ checkedCount }: BudgetHandoffCardPro
   const href = buildGroceriesExpenseUrl({ amount, itemCount: checkedCount })
 
   return (
-    <div className="mt-6 rounded-[1.5rem] bg-emerald-50 p-5 text-sm leading-7 text-emerald-950 ring-1 ring-emerald-100">
-      <p className="font-black">Courses faites ? Notez-les dans votre budget</p>
+    <div className="mt-6 rounded-2xl bg-emerald-50 p-5 text-sm leading-7 text-emerald-950 ring-1 ring-emerald-100">
+      <p className="font-black">Courses faites&nbsp;? Notez-les dans votre budget</p>
 
       <p className="text-emerald-900">
-        Indiquez le montant du ticket : le Carnet de budget s’ouvre avec la
+        Indiquez le montant du ticket&nbsp;: le Carnet de budget s’ouvre avec la
         dépense prête, vous n’avez plus qu’à valider.
       </p>
 
@@ -52,7 +52,7 @@ export default function BudgetHandoffCard({ checkedCount }: BudgetHandoffCardPro
 
       {hasInvalidAmount && (
         <p className="mt-2 font-semibold text-red-700">
-          Montant non reconnu : il restera à saisir dans le budget.
+          Montant non reconnu&nbsp;: il restera à saisir dans le budget.
         </p>
       )}
     </div>

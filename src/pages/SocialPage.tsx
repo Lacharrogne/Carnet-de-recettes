@@ -25,7 +25,7 @@ function ProfileCard({ profile }: { profile: SocialProfile }) {
   return (
     <Link
       to={`/users/${profile.user_id}`}
-      className="group rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-bark transition hover:-translate-y-1 hover:shadow-md"
+      className="group rounded-3xl bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
     >
       <div className="flex items-center gap-4">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-500 text-xl font-black text-espresso shadow-sm">
@@ -41,7 +41,7 @@ function ProfileCard({ profile }: { profile: SocialProfile }) {
         </div>
 
         <div className="min-w-0">
-          <h3 className="truncate text-lg font-black text-stone-950">
+          <h3 className="truncate text-lg text-stone-950">
             {getProfileName(profile)}
           </h3>
 
@@ -136,15 +136,12 @@ export default function SocialPage() {
 
   return (
     <section className="space-y-10">
-      <div className="overflow-hidden rounded-[2.5rem] bg-cream-50 p-8 shadow-sm ring-1 ring-bark md:p-10">
+      <div className="pop-hero">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="mb-4 flex w-fit items-center gap-2 rounded-full bg-cream-300 px-4 py-2 text-sm font-bold text-orange-700">
-              <span>👥</span>
-              <span>Réseau</span>
-            </div>
+            <p className="pop-eyebrow">Réseau</p>
 
-            <h1 className="text-4xl font-black leading-tight text-stone-950 md:text-6xl">
+            <h1 className="pop-title">
               Mes relations
             </h1>
 
@@ -156,7 +153,7 @@ export default function SocialPage() {
 
           <Link
             to="/profile"
-            className="w-fit rounded-full bg-card ring-1 ring-bark px-6 py-3 font-bold text-orange-700 transition hover:bg-orange-50"
+            className="pop-btn pop-btn-secondary"
           >
             Retour au profil
           </Link>
@@ -169,19 +166,15 @@ export default function SocialPage() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
         <button
           type="button"
           onClick={() => setActiveTab('friends')}
-          className={`rounded-[2rem] p-6 text-left shadow-sm ring-1 transition ${
-            activeTab === 'friends'
-              ? 'bg-orange-500 text-espresso ring-bark/600'
-              : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
-          }`}
+          className={`pop-choice p-3 text-left md:p-5 ${activeTab === 'friends' ? 'is-active' : ''}`}
         >
           <p className="text-sm font-bold">Amis</p>
-          <p className="mt-3 text-4xl font-black">{friends.length}</p>
-          <p className="mt-1 text-sm font-medium">
+          <p className="mt-1 text-2xl font-black md:text-3xl">{friends.length}</p>
+          <p className="mt-1 hidden text-sm font-medium sm:block">
             relation{friends.length > 1 ? 's' : ''} mutuelle
             {friends.length > 1 ? 's' : ''}
           </p>
@@ -190,15 +183,11 @@ export default function SocialPage() {
         <button
           type="button"
           onClick={() => setActiveTab('followers')}
-          className={`rounded-[2rem] p-6 text-left shadow-sm ring-1 transition ${
-            activeTab === 'followers'
-              ? 'bg-orange-500 text-espresso ring-bark/600'
-              : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
-          }`}
+          className={`pop-choice p-3 text-left md:p-5 ${activeTab === 'followers' ? 'is-active' : ''}`}
         >
           <p className="text-sm font-bold">Abonnés</p>
-          <p className="mt-3 text-4xl font-black">{followers.length}</p>
-          <p className="mt-1 text-sm font-medium">
+          <p className="mt-1 text-2xl font-black md:text-3xl">{followers.length}</p>
+          <p className="mt-1 hidden text-sm font-medium sm:block">
             personne{followers.length > 1 ? 's' : ''} suit
             {followers.length > 1 ? 'vent' : ''} votre carnet
           </p>
@@ -207,24 +196,20 @@ export default function SocialPage() {
         <button
           type="button"
           onClick={() => setActiveTab('following')}
-          className={`rounded-[2rem] p-6 text-left shadow-sm ring-1 transition ${
-            activeTab === 'following'
-              ? 'bg-orange-500 text-espresso ring-bark/600'
-              : 'bg-white text-stone-950 ring-bark hover:bg-orange-50'
-          }`}
+          className={`pop-choice p-3 text-left md:p-5 ${activeTab === 'following' ? 'is-active' : ''}`}
         >
           <p className="text-sm font-bold opacity-80">Abonnements</p>
-          <p className="mt-3 text-4xl font-black">{following.length}</p>
-          <p className="mt-1 text-sm font-medium opacity-80">
+          <p className="mt-1 text-2xl font-black md:text-3xl">{following.length}</p>
+          <p className="mt-1 hidden text-sm font-medium sm:block">
             carnet{following.length > 1 ? 's' : ''} suivi
             {following.length > 1 ? 's' : ''}
           </p>
         </button>
       </div>
 
-      <div className="rounded-[2.5rem] bg-white p-8 shadow-sm ring-1 ring-bark md:p-10">
+      <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mb-8">
-          <p className="font-bold text-orange-600">
+          <p className="pop-eyebrow">
             {activeTab === 'friends'
               ? 'Amis'
               : activeTab === 'followers'
@@ -232,7 +217,7 @@ export default function SocialPage() {
                 : 'Abonnements'}
           </p>
 
-          <h2 className="text-3xl font-black text-stone-950">
+          <h2 className="text-stone-950 text-2xl">
             {activeTab === 'friends'
               ? 'Vos amis'
               : activeTab === 'followers'
@@ -244,7 +229,7 @@ export default function SocialPage() {
         {loading ? (
           <RowsSkeleton rows={4} />
         ) : displayedProfiles.length === 0 ? (
-          <div className="rounded-[2rem] bg-white p-8 text-center shadow-sm ring-1 ring-bark">
+          <div className="p-8 text-center rounded-2xl border border-stone-200 bg-stone-50">
             <p className="text-lg font-black text-stone-950">
               Rien à afficher pour le moment.
             </p>

@@ -73,12 +73,12 @@ export default function ResourceManager() {
     ADMIN_RESOURCES.find((item) => item.key === activeKey) ?? ADMIN_RESOURCES[0]
 
   return (
-    <section className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-      <p className="text-sm font-black uppercase tracking-wide text-orange-600">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+      <p className="pop-eyebrow">
         Base de données
       </p>
 
-      <h2 className="mt-2 text-2xl font-black text-stone-950">
+      <h2 className="mt-2 text-stone-950 text-2xl">
         Tout voir, modifier, supprimer
       </h2>
 
@@ -554,9 +554,9 @@ function RowEditor({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-4">
-      <div className="my-8 w-full max-w-2xl rounded-[2rem] bg-white p-6 shadow-xl ring-1 ring-bark">
+      <div className="my-8 w-full max-w-2xl rounded-3xl bg-white p-6 shadow-lg">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="text-xl font-black text-stone-950">
+          <h3 className="text-xl text-stone-950">
             Éditer — {resource.label}
           </h3>
 
@@ -578,7 +578,7 @@ function RowEditor({
               </label>
 
               {field.type === 'readonly' ? (
-                <p className="break-all rounded-2xl bg-cream-50 px-4 py-3 text-sm font-semibold text-stone-500 ring-1 ring-bark">
+                <p className="break-all px-4 py-3 text-sm font-semibold text-stone-500 rounded-2xl border border-stone-200 bg-stone-50">
                   {readonlyDisplay(field)}
                 </p>
               ) : field.type === 'boolean' ? (

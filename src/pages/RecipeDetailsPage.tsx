@@ -640,7 +640,7 @@ export default function RecipeDetailsPage() {
 
   if (invalidRecipeId) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 rounded-3xl shadow-sm">
         <Alert tone="error" className="mb-6">
           Recette introuvable.
         </Alert>
@@ -661,7 +661,7 @@ export default function RecipeDetailsPage() {
 
   if (!recipe) {
     return (
-      <section className="rounded-[2rem] bg-white px-6 py-10 shadow-sm ring-1 ring-bark">
+      <section className="bg-white px-6 py-10 rounded-3xl shadow-sm">
         <Alert tone="error" className="mb-6">
           {errorMessage || 'Recette introuvable.'}
         </Alert>
@@ -764,7 +764,7 @@ export default function RecipeDetailsPage() {
         <div className="print:hidden">
           <Link
             to="/recipes"
-            className="inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 font-bold text-orange-700 shadow-sm ring-1 ring-bark transition hover:bg-orange-50 sm:w-auto"
+            className="pop-btn pop-btn-secondary w-full sm:w-auto"
           >
             ← Retour aux recettes
           </Link>
@@ -774,7 +774,7 @@ export default function RecipeDetailsPage() {
           <button
             type="button"
             onClick={openGuidedCooking}
-            className="fixed bottom-24 left-4 right-4 z-[80] rounded-full bg-honey px-5 py-3 text-sm font-black tabular-nums text-espresso shadow-lift transition hover:bg-honey-soft print:hidden sm:bottom-6 sm:left-6 sm:right-auto"
+            className="fixed bottom-24 left-4 right-4 z-[80] rounded-full bg-honey px-5 py-3 text-sm font-black tabular-nums text-espresso shadow-md transition hover:bg-honey-soft print:hidden sm:bottom-6 sm:left-6 sm:right-auto"
           >
             {nextTimer
               ? `⏱️ Reste ${formatTimerTime(nextTimer.remaining)} · revenir en cuisine`
@@ -783,7 +783,7 @@ export default function RecipeDetailsPage() {
         )}
 
         {successMessage && (
-          <div className="fixed bottom-24 left-4 right-4 z-[90] rounded-2xl bg-espresso px-5 py-4 text-sm font-bold text-white shadow-lift print:hidden sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm">
+          <div className="fixed bottom-24 left-4 right-4 z-[90] rounded-2xl bg-espresso px-5 py-4 text-sm font-bold text-white print:hidden sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm shadow-lg">
             ✅ {successMessage}
           </div>
         )}
@@ -845,18 +845,18 @@ export default function RecipeDetailsPage() {
               <RecipeNutritionCard recipe={recipe} />
 
               {user && (
-                <div className="mt-7 rounded-[1.75rem] bg-white p-5 shadow-sm ring-1 ring-bark print:hidden sm:mt-8 sm:rounded-[2rem] sm:p-6">
+                <div className="mt-7 bg-white print:hidden sm:mt-8 rounded-3xl shadow-sm p-5 md:p-6">
                   <div className="flex items-center gap-3">
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-honey-soft text-2xl">
                       📝
                     </span>
 
                     <div>
-                      <h3 className="text-lg font-black text-stone-950">
+                      <h3 className="text-lg text-stone-950">
                         Mes notes
                       </h3>
                       <p className="text-sm text-stone-500">
-                        Privé : visible de vous seul.
+                        Privé&nbsp;: visible de vous seul.
                       </p>
                     </div>
                   </div>
@@ -869,7 +869,7 @@ export default function RecipeDetailsPage() {
                     }}
                     rows={4}
                     placeholder="Vos ajustements : « la prochaine fois, moins de sucre »…"
-                    className="mt-4 w-full rounded-2xl bg-linen ring-1 ring-bark px-4 py-3 text-cacao outline-none transition focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+                    className="mt-4 pop-field"
                   />
 
                   {noteSaved && (
@@ -882,21 +882,21 @@ export default function RecipeDetailsPage() {
                     type="button"
                     onClick={handleSaveNote}
                     disabled={savingNote || noteText === noteInitial}
-                    className="mt-3 w-full rounded-full bg-terracotta px-6 py-3 font-bold text-espresso shadow-soft transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="pop-btn pop-btn-primary mt-3 w-full"
                   >
                     {savingNote ? 'Enregistrement...' : 'Enregistrer ma note'}
                   </button>
                 </div>
               )}
 
-              <div className="mt-7 rounded-[1.75rem] bg-white p-5 shadow-sm ring-1 ring-bark print:hidden sm:mt-8 sm:rounded-[2rem] sm:p-6">
+              <div className="mt-7 bg-white print:hidden sm:mt-8 rounded-3xl shadow-sm p-5 md:p-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <p className="text-xs font-black uppercase tracking-wide text-orange-600 sm:text-sm">
+                    <p className="pop-eyebrow">
                       Planning de semaine
                     </p>
 
-                    <h2 className="mt-2 text-xl font-black text-stone-950 sm:text-2xl">
+                    <h2 className="mt-2 text-stone-950 text-2xl">
                       Ajouter cette recette au planning
                     </h2>
 
@@ -908,7 +908,7 @@ export default function RecipeDetailsPage() {
 
                   <Link
                     to="/planning"
-                    className="w-full rounded-full ring-1 ring-bark bg-cream-50 px-5 py-3 text-center text-sm font-bold text-orange-700 transition hover:bg-orange-50 sm:w-auto"
+                    className="pop-btn pop-btn-secondary w-full sm:w-auto"
                   >
                     Voir le planning
                   </Link>
@@ -982,9 +982,9 @@ export default function RecipeDetailsPage() {
         {manualLinkedRecipes.length > 0 && (
           <section className="print:hidden">
             <div className="mb-6">
-              <p className="font-bold text-orange-600">Recettes liées</p>
+              <p className="pop-eyebrow">Recettes liées</p>
 
-              <h2 className="text-2xl font-black text-stone-950 sm:text-3xl">
+              <h2 className="text-stone-950 text-2xl">
                 À préparer avec cette recette
               </h2>
 
@@ -1004,9 +1004,9 @@ export default function RecipeDetailsPage() {
         {similarRecipes.length > 0 && (
           <section className="print:hidden">
             <div className="mb-6">
-              <p className="font-bold text-orange-600">Suggestions</p>
+              <p className="pop-eyebrow">Suggestions</p>
 
-              <h2 className="text-2xl font-black text-stone-950 sm:text-3xl">
+              <h2 className="text-stone-950 text-2xl">
                 Recettes similaires
               </h2>
 

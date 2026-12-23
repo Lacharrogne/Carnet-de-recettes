@@ -1,3 +1,4 @@
+import StatCard from '../components/ui/StatCard'
 import { useEffect, useMemo, useState } from 'react'
 import RecipeCard from '../components/recipes/RecipeCard'
 import Alert from '../components/ui/Alert'
@@ -164,17 +165,14 @@ export default function FavoritesPage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-cream-100 p-8 shadow-sm ring-1 ring-bark">
+      <div className="pop-hero">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-5">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.5rem] bg-white text-3xl shadow-sm ring-1 ring-bark">
-              ♥
-            </div>
 
             <div>
-              <p className="font-bold text-orange-700">Espace personnel</p>
+              <p className="pop-eyebrow">Espace personnel</p>
 
-              <h1 className="mt-2 text-4xl font-black leading-tight text-stone-950">
+              <h1 className="pop-title mt-2">
                 Mes favoris
               </h1>
 
@@ -193,65 +191,39 @@ export default function FavoritesPage() {
 
       {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">
-            ❤️
-          </div>
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
+        <StatCard
+          title="Total"
+          value={recipes.length}
+          description={<>recette{recipes.length > 1 ? 's' : ''} favorite
+            {recipes.length > 1 ? 's' : ''}</>}
+          icon="❤️"
+          variant="amber"
+        />
 
-          <p className="mt-5 text-sm font-bold text-stone-500">Total</p>
+        <StatCard
+          title="Résultats"
+          value={filteredRecipes.length}
+          description={<>recette{filteredRecipes.length > 1 ? 's' : ''} affichée
+            {filteredRecipes.length > 1 ? 's' : ''}</>}
+          icon="🔎"
+          variant="emerald"
+        />
 
-          <p className="mt-2 text-4xl font-black text-stone-950">
-            {recipes.length}
-          </p>
-
-          <p className="mt-1 text-sm text-stone-500">
-            recette{recipes.length > 1 ? 's' : ''} favorite
-            {recipes.length > 1 ? 's' : ''}
-          </p>
-        </div>
-
-        <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">
-            🔎
-          </div>
-
-          <p className="mt-5 text-sm font-bold text-stone-500">Résultats</p>
-
-          <p className="mt-2 text-4xl font-black text-stone-950">
-            {filteredRecipes.length}
-          </p>
-
-          <p className="mt-1 text-sm text-stone-500">
-            recette{filteredRecipes.length > 1 ? 's' : ''} affichée
-            {filteredRecipes.length > 1 ? 's' : ''}
-          </p>
-        </div>
-
-        <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">
-            🧺
-          </div>
-
-          <p className="mt-5 text-sm font-bold text-stone-500">
-            Catégories favorites
-          </p>
-
-          <p className="mt-2 text-4xl font-black text-stone-950">
-            {favoriteCategoriesCount}
-          </p>
-
-          <p className="mt-1 text-sm text-stone-500">
-            sur {RECIPE_CATEGORIES.length} catégories
-          </p>
-        </div>
+        <StatCard
+          title="Catégories favorites"
+          value={favoriteCategoriesCount}
+          description={<>sur {RECIPE_CATEGORIES.length} catégories</>}
+          icon="🧺"
+          variant="violet"
+        />
       </div>
 
-      <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+      <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="mb-5">
-          <p className="font-bold text-orange-700">Recherche</p>
+          <p className="pop-eyebrow">Recherche</p>
 
-          <h2 className="mt-1 text-2xl font-black text-stone-950">
+          <h2 className="mt-1 text-stone-950 text-2xl">
             Filtrer mes recettes favorites
           </h2>
 
@@ -267,7 +239,7 @@ export default function FavoritesPage() {
             onChange={(event) => setSearch(event.target.value)}
             aria-label="Rechercher dans mes favoris"
             placeholder="Rechercher dans mes favoris..."
-            className="w-full rounded-2xl bg-white px-4 py-3 text-cacao ring-2 ring-bark outline-none transition placeholder:text-hazel focus:bg-card focus:ring-2 focus:ring-bark focus:shadow-md"
+            className="pop-field"
           />
 
           <Select
@@ -332,9 +304,9 @@ export default function FavoritesPage() {
       ) : (
         <div>
           <div className="mb-6">
-            <p className="font-bold text-orange-700">Recettes gardées</p>
+            <p className="pop-eyebrow">Recettes gardées</p>
 
-            <h2 className="mt-1 text-3xl font-black text-stone-950">
+            <h2 className="mt-1 text-stone-950 text-2xl">
               Mes recettes favorites
             </h2>
 

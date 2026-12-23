@@ -88,7 +88,7 @@ export default function LandingValue() {
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Bénéfices */}
-      <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="rounded-3xl shadow-sm bg-white p-5 md:p-6">
         <SectionHeader
           className="mb-7 sm:mb-9"
           eyebrowClassName="text-terracotta-deep"
@@ -104,13 +104,13 @@ export default function LandingValue() {
             return (
               <div
                 key={benefit.title}
-                className="flex flex-col gap-3 rounded-card bg-paper p-5 ring-1 ring-bark transition duration-300 hover:-translate-y-1 hover:shadow-card sm:p-6"
+                className="flex flex-col gap-3 p-5 transition duration-300 hover:-translate-y-1 sm:p-6 rounded-2xl border border-stone-200 bg-stone-50"
               >
                 <IconTile tone={benefit.tone} size="md">
                   <Icon className="h-5 w-5 text-espresso" />
                 </IconTile>
 
-                <h3 className="font-display text-lg font-bold leading-snug text-espresso">
+                <h3 className="text-lg leading-snug text-espresso">
                   {benefit.title}
                 </h3>
 
@@ -124,7 +124,7 @@ export default function LandingValue() {
       </div>
 
       {/* Comment ça marche */}
-      <div className="rounded-[2rem] bg-card p-5 shadow-card ring-1 ring-bark sm:rounded-[2.5rem] sm:p-8 md:p-10">
+      <div className="rounded-3xl shadow-sm bg-white p-5 md:p-6">
         <SectionHeader
           className="mb-7 sm:mb-9"
           eyebrowClassName="text-sage-deep"
@@ -136,13 +136,13 @@ export default function LandingValue() {
           {STEPS.map((step) => (
             <div
               key={step.number}
-              className="relative rounded-card bg-paper p-5 ring-1 ring-bark sm:p-6"
+              className="relative p-5 sm:p-6 rounded-2xl border border-stone-200 bg-stone-50"
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-terracotta font-display text-xl font-black text-espresso shadow-soft">
                 {step.number}
               </span>
 
-              <h3 className="mt-4 font-display text-lg font-bold text-espresso">
+              <h3 className="mt-4 text-lg text-espresso">
                 {step.title}
               </h3>
 
@@ -155,13 +155,13 @@ export default function LandingValue() {
       </div>
 
       {/* Appel à l'inscription */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-espresso px-6 py-10 text-center shadow-lift sm:rounded-[2.5rem] sm:px-10 sm:py-14">
+      <div className="relative overflow-hidden bg-espresso px-6 py-10 text-center sm:px-10 sm:py-14 rounded-3xl shadow-sm">
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-cream-100">
             Gratuit · sans engagement
           </span>
 
-          <h2 className="mx-auto mt-5 max-w-2xl font-display text-3xl font-black leading-tight text-white sm:text-4xl">
+          <h2 className="mx-auto mt-5 max-w-2xl text-white text-2xl">
             Commencez votre carnet de cuisine aujourd’hui
           </h2>
 

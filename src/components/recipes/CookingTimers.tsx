@@ -15,7 +15,7 @@ function TimerCard({ timer, controls }: { timer: CookingTimer; controls: Cooking
   }`
 
   return (
-    <li className={`rounded-[1.25rem] px-4 py-3 shadow-sm ${isDone ? 'bg-honey text-espresso' : 'bg-espresso text-white'}`}>
+    <li className={`px-4 py-3 rounded-3xl shadow-sm bg-white ${isDone ? 'bg-honey text-espresso' : 'bg-espresso text-white'}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className={`truncate text-xs font-black ${isDone ? 'text-espresso' : 'text-orange-300'}`}>
@@ -82,7 +82,7 @@ function TimerCard({ timer, controls }: { timer: CookingTimer; controls: Cooking
       </div>
 
       {!isDone && (
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100/20" aria-hidden="true">
           <div
             className="h-full rounded-full bg-orange-500 transition-[width] duration-500 ease-linear"
             style={{ width: `${Math.min(100, (timer.remaining / timer.duration) * 100)}%` }}
@@ -120,7 +120,7 @@ export function StepTimerLauncher({
   const [minutes, setMinutes] = useState(10)
 
   return (
-    <div className="mt-6 rounded-[1.75rem] bg-cream-50 p-4 ring-1 ring-bark sm:mt-8 sm:p-5">
+    <div className="mt-6 sm:mt-8 rounded-3xl shadow-sm bg-white p-5 md:p-6">
       <div className="flex flex-wrap items-center gap-3">
         {stepTimers.map((timer) => {
           const active = findStepTimer(controls.timers, stepIndex, timer.label)
@@ -143,7 +143,7 @@ export function StepTimerLauncher({
           type="button"
           aria-expanded={isFreeOpen}
           onClick={() => setIsFreeOpen((open) => !open)}
-          className="rounded-full bg-card px-5 py-3 font-black text-orange-700 ring-1 ring-bark transition hover:bg-orange-50"
+          className="pop-btn pop-btn-secondary"
         >
           {stepTimers.length > 0 ? 'Autre minuteur' : 'Lancer un minuteur'}
         </button>
@@ -168,7 +168,7 @@ export function StepTimerLauncher({
               controls.start(formatMinutes(minutes), minutes * 60, null)
               setIsFreeOpen(false)
             }}
-            className="mt-3 w-full rounded-full bg-orange-500 px-5 py-3 font-black text-espresso shadow-sm transition hover:bg-orange-400"
+            className="pop-btn pop-btn-primary mt-3 w-full"
           >
             Lancer {formatMinutes(minutes)}
           </button>

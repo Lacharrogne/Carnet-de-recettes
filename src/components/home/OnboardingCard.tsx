@@ -39,7 +39,7 @@ export default function OnboardingCard({
   onDismiss: () => void
 }) {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-honey px-6 py-8 text-espresso shadow-lift sm:rounded-[2.5rem] sm:px-10 sm:py-10">
+    <section className="relative overflow-hidden bg-honey px-6 py-8 text-espresso sm:px-10 sm:py-10 rounded-3xl shadow-sm">
       {/* Chloé guide les premiers pas */}
       <ChloeBust
         emojis={['💖', '🍋', '✨']}
@@ -61,8 +61,8 @@ export default function OnboardingCard({
           Premiers pas
         </span>
 
-        <h2 className="mt-4 pr-32 font-display text-2xl font-bold leading-tight text-espresso sm:pr-52 sm:text-3xl">
-          Bienvenue {userName} ! Créons votre première recette.
+        <h2 className="mt-4 pr-32 text-espresso sm:pr-52 text-2xl">
+          Bienvenue {userName}&nbsp;! Créons votre première recette
         </h2>
 
         <p className="mt-3 max-w-2xl pr-0 font-semibold leading-7 text-espresso sm:pr-52">
@@ -74,7 +74,7 @@ export default function OnboardingCard({
         <div className="mt-6">
           <Link
             to="/add-recipe"
-            className="inline-flex items-center gap-2 rounded-full bg-terracotta px-6 py-3 font-display font-semibold text-espresso shadow-md transition hover:-translate-y-0.5 hover:shadow-card active:translate-y-0.5 active:shadow-none"
+            className="pop-btn pop-btn-primary"
           >
             <ChefHat className="h-4 w-4" />
             Ajouter ma première recette

@@ -129,13 +129,13 @@ export default function AddRecipePage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-[2.5rem] bg-cream-50 shadow-sm ring-1 ring-bark">
-        <div className="grid grid-cols-1 gap-8 p-6 md:grid-cols-[1fr_0.7fr] md:p-10">
+      <div className="pop-hero">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_0.7fr]">
           <div className="flex flex-col justify-center">
-            <p className="font-bold text-orange-600">Nouvelle recette</p>
+            <p className="pop-eyebrow">Nouvelle recette</p>
 
-            <h1 className="mt-3 max-w-2xl text-4xl font-black leading-tight text-stone-950 md:text-5xl">
-              Ajouter une recette au carnet familial.
+            <h1 className="pop-title mt-3">
+              Ajouter une recette au carnet familial
             </h1>
 
             <p className="mt-5 max-w-2xl text-lg leading-8 text-stone-600">
@@ -144,14 +144,14 @@ export default function AddRecipePage() {
             </p>
           </div>
 
-          <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-bark">
+          <div className="p-6 rounded-2xl border border-stone-200 bg-stone-50">
             <div className="flex h-full flex-col justify-between gap-6">
               <div>
-                <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-terracotta-soft text-4xl">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-terracotta-soft text-4xl">
                   🍲
                 </div>
 
-                <h2 className="mt-5 text-2xl font-black text-stone-950">
+                <h2 className="mt-5 text-stone-950 text-2xl">
                   Une recette bien rangée
                 </h2>
 
@@ -161,11 +161,11 @@ export default function AddRecipePage() {
                 </p>
               </div>
 
-              <div className="rounded-[1.5rem] bg-linen p-4 ring-1 ring-bark">
+              <div className="p-4 rounded-2xl border border-stone-200 bg-white">
                 <p className="font-bold text-stone-900">Petit conseil</p>
 
                 <p className="mt-1 text-sm leading-6 text-stone-600">
-                  Pour les ingrédients, écrivez-les un par ligne : quantité +
+                  Pour les ingrédients, écrivez-les un par ligne&nbsp;: quantité +
                   ingrédient, par exemple “200 g de farine”.
                 </p>
               </div>
@@ -178,12 +178,12 @@ export default function AddRecipePage() {
 
       <div
         id="recipe-form-start"
-        className="scroll-mt-24 rounded-[2.5rem] bg-white p-6 shadow-sm ring-1 ring-bark md:p-8"
+        className="scroll-mt-24 bg-white rounded-3xl shadow-sm p-5 md:p-6"
       >
         <div className="mb-8 border-b border-bark pb-6">
-          <p className="font-bold text-orange-600">Formulaire</p>
+          <p className="pop-eyebrow">Formulaire</p>
 
-          <h2 className="mt-2 text-3xl font-black text-stone-950">
+          <h2 className="mt-2 text-stone-950 text-2xl">
             Informations de la recette
           </h2>
 
