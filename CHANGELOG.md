@@ -12,6 +12,16 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Plus de pages prêtes hors ligne, et un message clair pour les autres (#68)
+
+- **Ce qui change** : mes recettes, collections, frigo, outils et profil s'ouvrent
+  aussi sans réseau. Une page qui n'est pas gardée sur l'appareil affiche « Page
+  indisponible sans réseau » au lieu de « Oups, un petit accroc ». Se
+  déconnecter sans réseau répond tout de suite que ce n'est pas possible.
+- **Pourquoi** : le message laissait croire à un bug, et ces pages manquaient tant
+  qu'on ne les avait pas déjà ouvertes. La déconnexion, elle, restait en suspens
+  puis se faisait plus tard, au retour du réseau.
+
 ### Recettes et liste de courses utilisables sans réseau (#67)
 
 - **Ce qui change** : sans réseau, le carnet s'ouvre dans sa dernière version,

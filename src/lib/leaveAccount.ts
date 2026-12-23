@@ -7,6 +7,8 @@ import { readStoredUser, supabase } from './supabase'
  * envoyées restent rangées pour cette personne. `false` si le réseau manque.
  */
 export async function leaveAccount(): Promise<boolean> {
+  // Sans réseau, la demande resterait en suspens puis déconnecterait plus tard, par surprise.
+  if (!navigator.onLine) return false
   const userId = readStoredUser()?.id
   const { error } = await supabase.auth.signOut()
   if (error && readStoredUser()) return false
