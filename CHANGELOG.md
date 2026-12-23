@@ -12,6 +12,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Planning et courses vides : plus de boutons sans effet (#70)
+
+- **Ce qui change** : tant que la liste de courses ou le planning est vide, les
+  compteurs à zéro et les boutons « Imprimer », « Vider » ou « Supprimer les
+  cochés » ne s'affichent pas. Ils reviennent au premier ajout.
+- **Pourquoi** : sur téléphone, ils repoussaient l'ajout d'un ingrédient plus
+  bas, pour des boutons qui ne faisaient rien.
+
 ### Connexion et pages lisibles par un lecteur d'écran (#69)
 
 - **Ce qui change** : sur la connexion, les champs « Email », « Mot de passe » et « Pseudo » sont reliés à leur nom : toucher le nom ouvre le champ, un lecteur d'écran l'annonce, et le téléphone propose le mot de passe enregistré. Titres, menus et bandeau d'essai sont aussi nommés, et le texte de la bio vide est plus lisible.

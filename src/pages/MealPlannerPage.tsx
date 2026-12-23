@@ -722,43 +722,45 @@ export default function MealPlannerPage() {
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
-                  <p className="text-3xl font-black text-orange-600">
-                    {plannedMealsCount}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-stone-700">
-                    repas
-                  </p>
-                </div>
+              {plannedRecipeIds.length > 0 && (
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
+                    <p className="text-3xl font-black text-orange-600">
+                      {plannedMealsCount}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-stone-700">
+                      repas
+                    </p>
+                  </div>
 
-                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
-                  <p className="text-3xl font-black text-green-800">
-                    {plannedDaysCount}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-stone-700">
-                    jours
-                  </p>
-                </div>
+                  <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
+                    <p className="text-3xl font-black text-green-800">
+                      {plannedDaysCount}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-stone-700">
+                      jours
+                    </p>
+                  </div>
 
-                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
-                  <p className="text-3xl font-black text-stone-950">
-                    {estimatedIngredientsCount}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-stone-700">
-                    ingrédients
-                  </p>
-                </div>
+                  <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
+                    <p className="text-3xl font-black text-stone-950">
+                      {estimatedIngredientsCount}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-stone-700">
+                      ingrédients
+                    </p>
+                  </div>
 
-                <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
-                  <p className="text-3xl font-black text-stone-950">
-                    {estimatedCookingTime}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-stone-700">
-                    minutes
-                  </p>
+                  <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
+                    <p className="text-3xl font-black text-stone-950">
+                      {estimatedCookingTime}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-stone-700">
+                      minutes
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button to="/shopping-list">
@@ -769,23 +771,25 @@ export default function MealPlannerPage() {
                   Parcourir les catégories
                 </Button>
 
-                <button
-                  type="button"
-                  onClick={handlePrintPlanning}
-                  disabled={plannedRecipeIds.length === 0}
-                  className="pop-btn pop-btn-secondary"
-                >
-                  Imprimer le planning
-                </button>
+                {plannedRecipeIds.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrintPlanning}
+                      className="pop-btn pop-btn-secondary"
+                    >
+                      Imprimer le planning
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={handleClearPlanning}
-                  disabled={plannedRecipeIds.length === 0}
-                  className="pop-btn pop-btn-danger"
-                >
-                  Vider le planning
-                </button>
+                    <button
+                      type="button"
+                      onClick={handleClearPlanning}
+                      className="pop-btn pop-btn-danger"
+                    >
+                      Vider le planning
+                    </button>
+                  </>
+                )}
               </div>
 
               {!user && (

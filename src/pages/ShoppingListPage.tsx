@@ -266,69 +266,74 @@ export default function ShoppingListPage() {
               une liste simple à lire.
             </p>
 
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
-                <p className="text-3xl font-black text-orange-600">
-                  {activeLines.length}
-                </p>
+            {visibleItems.length > 0 && (
+              <>
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
+                    <p className="text-3xl font-black text-orange-600">
+                      {activeLines.length}
+                    </p>
 
-                <p className="mt-1 text-sm font-bold text-stone-700">lignes</p>
-              </div>
+                    <p className="mt-1 text-sm font-bold text-stone-700">lignes</p>
+                  </div>
 
-              <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
-                <p className="text-3xl font-black text-green-700">
-                  {checkedLines.length}
-                </p>
+                  <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
+                    <p className="text-3xl font-black text-green-700">
+                      {checkedLines.length}
+                    </p>
 
-                <p className="mt-1 text-sm font-bold text-stone-700">
-                  cochées
-                </p>
-              </div>
+                    <p className="mt-1 text-sm font-bold text-stone-700">
+                      cochées
+                    </p>
+                  </div>
 
-              <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
-                <p className="text-3xl font-black text-stone-900">
-                  {activeCategoryCount}
-                </p>
+                  <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
+                    <p className="text-3xl font-black text-stone-900">
+                      {activeCategoryCount}
+                    </p>
 
-                <p className="mt-1 text-sm font-bold text-stone-700">rayons</p>
-              </div>
-            </div>
+                    <p className="mt-1 text-sm font-bold text-stone-700">rayons</p>
+                  </div>
+                </div>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button
-                type="button"
-                onClick={handlePrint}
-                disabled={visibleItems.length === 0}
-              >
-                Imprimer la liste
-              </Button>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                  <Button
+                    type="button"
+                    onClick={handlePrint}
+                    disabled={visibleItems.length === 0}
+                  >
+                    Imprimer la liste
+                  </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setShowCheckedItems((current) => !current)}
-              >
-                {showCheckedItems ? 'Masquer les cochés' : 'Afficher les cochés'}
-              </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setShowCheckedItems((current) => !current)}
+                  >
+                    {showCheckedItems ? 'Masquer les cochés' : 'Afficher les cochés'}
+                  </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleDeleteCheckedItems}
-                disabled={checkedItems.length === 0}
-              >
-                Supprimer les cochés
-              </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleDeleteCheckedItems}
+                    disabled={checkedItems.length === 0}
+                  >
+                    Supprimer les cochés
+                  </Button>
 
-              <Button
-                type="button"
-                variant="danger"
-                onClick={handleDeleteAllItems}
-                disabled={visibleItems.length === 0}
-              >
-                Vider la liste
-              </Button>
-            </div>
+                  <Button
+                    type="button"
+                    variant="danger"
+                    onClick={handleDeleteAllItems}
+                    disabled={visibleItems.length === 0}
+                  >
+                    Vider la liste
+                  </Button>
+                </div>
+              </>
+            )}
+
           </div>
 
           <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
