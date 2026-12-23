@@ -1,3 +1,4 @@
+import { singularizeText } from './shoppingAggregation'
 import type { Recipe } from '../types/recipe'
 
 export type FridgeRecipeMatch = {
@@ -115,20 +116,6 @@ export function removeIngredientDetails(value: string) {
     .replace(/\b(de|du|des|d|la|le|les|un|une|a|au|aux|et|ou)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-}
-
-// Supprime le « s » du pluriel sur les mots assez longs.
-export function singularizeText(value: string) {
-  return value
-    .split(' ')
-    .map((word) => {
-      if (word.length > 3 && word.endsWith('s')) {
-        return word.slice(0, -1)
-      }
-
-      return word
-    })
-    .join(' ')
 }
 
 // Génère l'ensemble des termes comparables pour un ingrédient,

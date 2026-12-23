@@ -382,7 +382,7 @@ function normalizeForQuantity(value: string) {
     .trim()
 }
 
-function singularizeText(value: string) {
+export function singularizeText(value: string) {
   return value
     .split(' ')
     .map((word) => {

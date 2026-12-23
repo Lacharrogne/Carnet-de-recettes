@@ -8,8 +8,8 @@ import {
   parseFridgeIngredients,
   recipeUsesIngredient,
   removeIngredientDetails,
-  singularizeText,
 } from './fridgeMatching'
+import { singularizeText } from './shoppingAggregation'
 import type { Recipe } from '../types/recipe'
 
 function makeRecipe(ingredients: string[]): Recipe {

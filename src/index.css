@@ -323,13 +323,6 @@ html[data-cursor='kitchen'] input,
 html[data-cursor='kitchen'] textarea {
   cursor: text !important;
 }
-/* Identité « Pop autocollant » : jamais de halo flou ni de dégradé décoratif.
-   Les anciennes pastilles floues (rounded-full + blur) sont masquées. */
-.rounded-full.blur-2xl,
-.rounded-full.blur-3xl {
-  display: none;
-}
-
 /* -------------------------------------------------------------------------
    Animations ludiques (src/lib/playful.ts) : Chloé qui sautille, Chloé qui
    surgit au défilement. Coupées par le réglage (html[data-playful='off']) ou

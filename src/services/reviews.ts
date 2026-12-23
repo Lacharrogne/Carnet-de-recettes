@@ -1,3 +1,4 @@
+import { getCurrentUserId } from './currentUser'
 import { readAllRows } from '../lib/readAllRows'
 import { getStoredUser, supabase } from '../lib/supabase'
 
@@ -85,23 +86,6 @@ function mapRecipeReview(
     likedByMe,
     replies,
   }
-}
-
-async function getCurrentUserId() {
-  const {
-    data: { user },
-    error,
-  } = await getStoredUser()
-
-  if (error) {
-    throw error
-  }
-
-  if (!user) {
-    throw new Error('Utilisateur non connecté.')
-  }
-
-  return user.id
 }
 
 async function getMaybeCurrentUserId() {

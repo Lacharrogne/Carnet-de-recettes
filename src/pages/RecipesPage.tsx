@@ -1,3 +1,4 @@
+import { matchesRecipeSearch } from '../lib/recipeFilter'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, Search, X } from 'lucide-react'
@@ -284,35 +285,9 @@ export default function RecipesPage() {
     }
 
     if (debouncedSearch.trim()) {
-      const normalizedSearch = debouncedSearch.toLowerCase().trim()
-
-      result = result.filter((recipe) => {
-        const titleMatch = recipe.title.toLowerCase().includes(normalizedSearch)
-
-        const descriptionMatch = recipe.description
-          .toLowerCase()
-          .includes(normalizedSearch)
-
-        const categoryMatch = recipe.category
-          .toLowerCase()
-          .includes(normalizedSearch)
-
-        const tagMatch = recipe.tags.some((tag) =>
-          tag.toLowerCase().includes(normalizedSearch),
-        )
-
-        const ingredientMatch = recipe.ingredients.some((ingredient) =>
-          ingredient.toLowerCase().includes(normalizedSearch),
-        )
-
-        return (
-          titleMatch ||
-          descriptionMatch ||
-          categoryMatch ||
-          tagMatch ||
-          ingredientMatch
-        )
-      })
+      result = result.filter((recipe) =>
+        matchesRecipeSearch(recipe, debouncedSearch),
+      )
     }
 
     if (sort === 'popular') {
@@ -819,7 +794,6 @@ export default function RecipesPage() {
                   className={`group relative flex flex-col overflow-hidden rounded-3xl border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-3xl sm:p-6`}
                 >
 
-
                   <div className="relative z-10 flex flex-1 flex-col">
                     <span
                       className={`absolute right-0 top-0 shrink-0 rounded-full ${visualStyle.badgeBg} px-3 py-2 text-xs font-bold ${visualStyle.badgeText} sm:px-4 sm:text-sm`}
@@ -875,7 +849,6 @@ export default function RecipesPage() {
         >
           {activeCategoryAmbience && (
             <>
-
 
               <div
                 aria-hidden="true"

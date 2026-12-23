@@ -1,3 +1,4 @@
+import { filterAndSortRecipes, type RecipeSort } from '../lib/recipeFilter'
 import StatCard from '../components/ui/StatCard'
 import { useEffect, useMemo, useState } from 'react'
 import RecipeCard from '../components/recipes/RecipeCard'
@@ -11,7 +12,6 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { getFavoriteRecipes } from '../services/favorites'
 import type { Recipe, RecipeCategory } from '../types/recipe'
 
-type SortOption = 'recent' | 'name' | 'time' | 'difficulty'
 
 /** Nombre de recettes affichées par page (pagination « Voir plus »). */
 const PAGE_SIZE = 12
@@ -27,7 +27,7 @@ export default function FavoritesPage() {
   const [selectedCategory, setSelectedCategory] = useState<RecipeCategory | ''>(
     '',
   )
-  const [sort, setSort] = useState<SortOption>('recent')
+  const [sort, setSort] = useState<RecipeSort>('recent')
 
   function refreshFavorites() {
     setLoading(true)
@@ -61,73 +61,15 @@ export default function FavoritesPage() {
     }
   }, [refreshKey])
 
-  const filteredRecipes = useMemo(() => {
-    let result = [...recipes]
-
-    if (selectedCategory) {
-      result = result.filter((recipe) => recipe.category === selectedCategory)
-    }
-
-    if (search.trim()) {
-      const normalizedSearch = search.toLowerCase().trim()
-
-      result = result.filter((recipe) => {
-        const titleMatch = recipe.title.toLowerCase().includes(normalizedSearch)
-
-        const descriptionMatch = recipe.description
-          .toLowerCase()
-          .includes(normalizedSearch)
-
-        const categoryMatch = recipe.category
-          .toLowerCase()
-          .includes(normalizedSearch)
-
-        const tagMatch = recipe.tags.some((tag) =>
-          tag.toLowerCase().includes(normalizedSearch),
-        )
-
-        const ingredientMatch = recipe.ingredients.some((ingredient) =>
-          ingredient.toLowerCase().includes(normalizedSearch),
-        )
-
-        return (
-          titleMatch ||
-          descriptionMatch ||
-          categoryMatch ||
-          tagMatch ||
-          ingredientMatch
-        )
-      })
-    }
-
-    if (sort === 'recent') {
-      result.sort((a, b) => b.id - a.id)
-    }
-
-    if (sort === 'name') {
-      result.sort((a, b) => a.title.localeCompare(b.title))
-    }
-
-    if (sort === 'time') {
-      result.sort(
-        (a, b) => a.prepTime + a.cookTime - (b.prepTime + b.cookTime),
-      )
-    }
-
-    if (sort === 'difficulty') {
-      const difficultyOrder = {
-        Facile: 1,
-        Moyen: 2,
-        Difficile: 3,
-      }
-
-      result.sort(
-        (a, b) => difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty],
-      )
-    }
-
-    return result
-  }, [recipes, search, selectedCategory, sort])
+  const filteredRecipes = useMemo(
+    () =>
+      filterAndSortRecipes(recipes, {
+        search,
+        category: selectedCategory,
+        sort,
+      }),
+    [recipes, search, selectedCategory, sort],
+  )
 
   const favoriteCategoriesCount = useMemo(() => {
     return new Set(recipes.map((recipe) => recipe.category)).size
@@ -260,7 +202,7 @@ export default function FavoritesPage() {
 
           <Select
             value={sort}
-            onChange={(event) => setSort(event.target.value as SortOption)}
+            onChange={(event) => setSort(event.target.value as RecipeSort)}
             aria-label="Trier les favoris"
           >
             <option value="recent">Plus récentes</option>

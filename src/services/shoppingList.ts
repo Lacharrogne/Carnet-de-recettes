@@ -1,4 +1,5 @@
-import { getStoredUser, supabase } from '../lib/supabase'
+import { getCurrentUserId } from './currentUser'
+import { supabase } from '../lib/supabase'
 
 export type ShoppingListItem = {
   id: number
@@ -35,23 +36,6 @@ function mapShoppingListItem(row: ShoppingListItemRow): ShoppingListItem {
 
 function normalizeText(value: string) {
   return value.trim().toLowerCase()
-}
-
-async function getCurrentUserId() {
-  const {
-    data: { user },
-    error,
-  } = await getStoredUser()
-
-  if (error) {
-    throw error
-  }
-
-  if (!user) {
-    throw new Error('Utilisateur non connecté.')
-  }
-
-  return user.id
 }
 
 export async function fetchShoppingItems(userId: string): Promise<ShoppingListItem[]> {
