@@ -206,7 +206,7 @@ export function GuidedCookingMode({
                   type="button"
                   onClick={() => {
                     handleMarkCooked()
-                    timers.clear()
+                    timers.restore([])
                     closeGuidedCooking()
                   }}
                   className="rounded-full bg-green-600 px-6 py-4 font-black text-white shadow-sm transition hover:bg-green-700"

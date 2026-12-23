@@ -5,6 +5,7 @@ import Header from './components/layout/Header'
 import TrialBanner from './components/layout/TrialBanner'
 import Footer from './components/layout/Footer'
 import BottomNav from './components/layout/BottomNav'
+import CookingResumeBar from './components/recipes/CookingResumeBar'
 import InstallPrompt from './components/InstallPrompt'
 import ProtectedRoute from './components/ProtectedRoute'
 import PremiumRoute from './components/PremiumRoute'
@@ -229,6 +230,8 @@ export default function App() {
       <BottomNav />
 
       <InstallPrompt />
+
+      <CookingResumeBar />
 
       <div
         aria-hidden="true"
