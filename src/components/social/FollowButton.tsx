@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { getStoredUser, supabase } from '../../lib/supabase'
 
 type FollowButtonProps = {
   targetUserId: string
@@ -19,7 +19,7 @@ export default function FollowButton({
   useEffect(() => {
     let ignore = false
 
-    supabase.auth.getUser().then(async ({ data }) => {
+    getStoredUser().then(async ({ data }) => {
       if (ignore) return
 
       const connectedUserId = data.user?.id ?? null

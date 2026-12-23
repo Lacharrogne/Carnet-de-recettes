@@ -7,6 +7,7 @@ import Footer from './components/layout/Footer'
 import BottomNav from './components/layout/BottomNav'
 import CookingResumeBar from './components/recipes/CookingResumeBar'
 import InstallPrompt from './components/InstallPrompt'
+import OfflineNotice from './components/OfflineNotice'
 import ProtectedRoute from './components/ProtectedRoute'
 import PremiumRoute from './components/PremiumRoute'
 import ScrollToTop from './components/ScrollToTop'
@@ -94,6 +95,8 @@ export default function App() {
       <ScrollToTop />
 
       <Header />
+
+      <OfflineNotice />
 
       <TrialBanner />
 

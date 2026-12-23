@@ -7,7 +7,8 @@ import { useEntitlement } from '../../lib/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../../config/subscription'
 import { VITRINE_URL } from '../../config/site'
 import { RECIPE_CATEGORIES } from '../../data/recipeOptions'
-import { supabase } from '../../lib/supabase'
+import { leaveAccount } from '../../lib/leaveAccount'
+import { useToast } from '../../context/useToast'
 import { getProfile, type UserProfile } from '../../services/profiles'
 import NavDrawer, { MenuIcon, PlusIcon, SuiteIcon } from '../ui/NavDrawer'
 import PopDropdown, { Chevron } from '../ui/PopDropdown'
@@ -180,10 +181,14 @@ export default function Header() {
   const displayedAvatarUrl = profile?.avatarUrl ?? ''
   const avatarLetter = displayedName.charAt(0).toUpperCase()
 
+  const { showToast } = useToast()
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    if (!(await leaveAccount())) {
+      showToast({ message: 'La déconnexion a besoin du réseau. Réessayez une fois connecté.', tone: 'error' })
+      return
+    }
     setProfileState(null)
     setMenuOpen(false)
     navigate('/')

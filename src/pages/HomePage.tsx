@@ -20,7 +20,7 @@ import { RECIPE_CATEGORIES } from '../data/recipeOptions'
 import { getProfile } from '../services/profiles'
 import { getMyRecipes, getRecipes } from '../services/recipes'
 import { getRecipeRatings, type RecipeRating } from '../services/reviews'
-import { getShoppingListItems } from '../services/shoppingList'
+import { refreshShopping, shoppingList } from '../lib/shoppingSync'
 import { PLANNER_STORAGE_KEY, getSavedPlanner } from '../lib/weeklyPlanner'
 import { buildKitchenReminders } from '../lib/kitchenReminders'
 import { buildTrialReminder } from '../lib/reminders'
@@ -221,13 +221,11 @@ export default function HomePage() {
       })
       .catch((error) => console.error(error))
 
-    getShoppingListItems()
-      .then((items) => {
-        if (!ignore) {
-          setShoppingCount(items.filter((item) => !item.checked).length)
-        }
-      })
-      .catch((error) => console.error(error))
+    void refreshShopping().then(() => {
+      if (!ignore) {
+        setShoppingCount(shoppingList.get().filter((item) => !item.checked).length)
+      }
+    })
 
     return () => {
       ignore = true

@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getStoredUser, supabase } from '../lib/supabase'
 
 /**
  * Notes personnelles PRIVÉES sur une recette (« la prochaine fois, moins de
@@ -11,7 +11,7 @@ import { supabase } from '../lib/supabase'
 export async function getRecipeNote(recipeId: number): Promise<string> {
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (!user) return ''
 
@@ -37,7 +37,7 @@ export async function saveRecipeNote(
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (userError) throw userError
   if (!user) throw new Error('Utilisateur non connecté')

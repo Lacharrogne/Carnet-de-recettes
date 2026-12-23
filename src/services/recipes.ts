@@ -1,5 +1,5 @@
 import { wholeNumber } from '../lib/wholeNumber'
-import { supabase } from '../lib/supabase'
+import { getStoredUser, supabase } from '../lib/supabase'
 import type {
   RecipeCategory,
   Difficulty,
@@ -164,7 +164,7 @@ export async function createRecipe(recipe: {
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (userError) throw userError
   if (!user) throw new Error('Utilisateur non connecté')
@@ -246,7 +246,7 @@ export async function updateRecipe(
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (userError) throw userError
   if (!user) throw new Error('Utilisateur non connecté')
@@ -287,7 +287,7 @@ export async function deleteRecipe(id: number): Promise<void> {
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (userError) throw userError
   if (!user) throw new Error('Utilisateur non connecté')
@@ -306,7 +306,7 @@ export async function getMyRecipes(): Promise<Recipe[]> {
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (userError) throw userError
   if (!user) throw new Error('Utilisateur non connecté')

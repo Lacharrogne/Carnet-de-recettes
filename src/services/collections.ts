@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getStoredUser, supabase } from '../lib/supabase'
 import {
   mapRecipe,
   RECIPE_LIST_COLUMNS,
@@ -39,7 +39,7 @@ async function currentUserId(): Promise<string> {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser()
+  } = await getStoredUser()
 
   if (error) throw error
   if (!user) throw new Error('Utilisateur non connecté')
