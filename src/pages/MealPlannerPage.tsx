@@ -31,6 +31,7 @@ import {
   getCollections,
   type RecipeCollection,
 } from '../services/collections'
+import { currentListOwner, getSharing } from '../lib/shoppingShares'
 import { addRecipeIngredientsToShoppingList } from '../services/shoppingList'
 import {
   generateWeeklyPlan,
@@ -105,11 +106,15 @@ async function deleteRecipeIngredientsFromShoppingList(recipeId: Recipe['id']) {
     throw new Error('Utilisateur non connecté.')
   }
 
-  const { error } = await supabase
+  const ownItems = supabase
     .from('shopping_list_items')
     .delete()
-    .eq('user_id', user.id)
+    .eq('user_id', currentListOwner(user.id))
     .eq('recipe_id', recipeId)
+
+  // Liste partagée : l'autre personne a pu prévoir la même recette.
+  const isShared = getSharing().shares.length > 0
+  const { error } = await (isShared ? ownItems.eq('added_by', user.id) : ownItems)
 
   if (error) {
     throw error

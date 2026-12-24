@@ -1,4 +1,5 @@
 import { getCurrentUserId } from './currentUser'
+import { currentListOwner, refreshSharing } from '../lib/shoppingShares'
 import { supabase } from '../lib/supabase'
 
 export type ShoppingListItem = {
@@ -38,11 +39,14 @@ function normalizeText(value: string) {
   return value.trim().toLowerCase()
 }
 
+/** La liste utilisée par cette personne : la sienne, ou celle qu'elle a rejointe. */
 export async function fetchShoppingItems(userId: string): Promise<ShoppingListItem[]> {
+  await refreshSharing(userId)
+
   const { data, error } = await supabase
     .from('shopping_list_items')
     .select('*')
-    .eq('user_id', userId)
+    .eq('user_id', currentListOwner(userId))
 
   if (error) {
     throw error
@@ -62,6 +66,7 @@ export async function sendShoppingChanges(
   removedIds: number[],
   userId: string,
 ): Promise<Record<string, ShoppingListItem>> {
+  const ownerId = currentListOwner(userId)
   const created: Record<string, ShoppingListItem> = {}
   const added = changed.filter((item) => item.id < 0)
 
@@ -71,7 +76,8 @@ export async function sendShoppingChanges(
     const { data: existing, error: readError } = await supabase
       .from('shopping_list_items')
       .select('*')
-      .eq('user_id', userId)
+      // La liste a pu être rejointe ou quittée depuis ce premier envoi.
+      .in('user_id', [userId, ownerId])
       .in('created_at', added.map((item) => item.createdAt))
     if (readError) throw readError
     const known = (existing ?? []).map((row) => mapShoppingListItem(row as ShoppingListItemRow))
@@ -88,6 +94,7 @@ export async function sendShoppingChanges(
       const { data, error } = await supabase
         .from('shopping_list_items')
         .insert({
+          // La base range l'article dans la liste commune s'il y en a une.
           user_id: userId,
           text: item.text,
           checked: item.checked,
@@ -106,7 +113,7 @@ export async function sendShoppingChanges(
     const { error } = await supabase
       .from('shopping_list_items')
       .update({ checked })
-      .eq('user_id', userId)
+      .eq('user_id', ownerId)
       .in('id', ids)
     if (error) throw error
   }
@@ -116,7 +123,7 @@ export async function sendShoppingChanges(
     const { error } = await supabase
       .from('shopping_list_items')
       .delete()
-      .eq('user_id', userId)
+      .eq('user_id', ownerId)
       .in('id', knownIds)
     if (error) throw error
   }
@@ -146,7 +153,7 @@ export async function addRecipeIngredientsToShoppingList(
     const { data: existingItems, error: existingItemsError } = await supabase
       .from('shopping_list_items')
       .select('*')
-      .eq('user_id', userId)
+      .eq('user_id', currentListOwner(userId))
       .eq('recipe_id', recipeId)
 
     if (existingItemsError) {

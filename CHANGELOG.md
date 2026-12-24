@@ -10,6 +10,22 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-24
+
+### Une liste de courses à plusieurs (#73)
+
+- **Ce qui change** : depuis la page Courses, vous créez un lien et vous
+  l'envoyez. La personne qui accepte utilise la même liste que vous, avec son
+  compte : ce que l'un ajoute ou coche apparaît chez l'autre en quelques
+  secondes. Ses articles du moment rejoignent la liste commune. Chacun peut
+  partir, et le propriétaire peut retirer quelqu'un.
+- **Pourquoi** : les courses se font souvent à deux, et chacun avait sa liste.
+- **À savoir** : demande la migration `0032` (dépôt vitrine-carnet). Sans elle,
+  rien n'est proposé et la liste marche comme avant. Seule la liste est
+  partagée, ni les recettes ni le planning. Retirer un repas du planning
+  n'enlève que les ingrédients qu'on a ajoutés soi-même. L'ajout sans réseau
+  marche aussi dans une liste partagée.
+
 ## 2026-12-23
 
 ### Grand ménage : recherche commune et code mort retiré (#72)

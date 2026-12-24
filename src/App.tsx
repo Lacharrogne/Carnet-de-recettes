@@ -6,6 +6,7 @@ import TrialBanner from './components/layout/TrialBanner'
 import Footer from './components/layout/Footer'
 import BottomNav from './components/layout/BottomNav'
 import CookingResumeBar from './components/recipes/CookingResumeBar'
+import JoinListCard from './components/shopping/JoinListCard'
 import InstallPrompt from './components/InstallPrompt'
 import OfflineNotice from './components/OfflineNotice'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -99,6 +100,8 @@ export default function App() {
       <OfflineNotice />
 
       <TrialBanner />
+
+      <JoinListCard />
 
       <main className="mx-auto max-w-6xl px-4 py-6 md:px-8">
         <ErrorBoundary resetKey={location.pathname}>
