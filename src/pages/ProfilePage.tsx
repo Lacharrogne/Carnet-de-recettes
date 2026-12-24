@@ -9,6 +9,8 @@ import RecipeBadgesPanel, {
 } from '../components/badges/RecipeBadgesPanel'
 import CursorSelector from '../components/settings/CursorSelector'
 import PlayfulToggle from '../components/playful/PlayfulToggle'
+import PushCard from '../components/playful/PushCard'
+import { supabase } from '../lib/supabase'
 import RemindersToggle from '../components/playful/RemindersToggle'
 import NutritionPreference from '../components/settings/NutritionPreference'
 import RecipeVisibilitySettings from '../components/settings/RecipeVisibilitySettings'
@@ -426,6 +428,15 @@ export default function ProfilePage() {
 
       <PlayfulToggle />
       <RemindersToggle />
+      {user && (
+        <PushCard
+          db={supabase}
+          carnet="recettes"
+          userId={user.id}
+          description="Les jours où un repas est au planning, une notification vous rappelle le menu du midi et du soir, même carnet fermé."
+          defaultHour={10}
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Link
