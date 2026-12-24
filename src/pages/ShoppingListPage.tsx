@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
 import BudgetHandoffCard from '../components/shopping/BudgetHandoffCard'
+import ShareListCard from '../components/shopping/ShareListCard'
 import { useDialogs } from '../context/dialogContext'
 import EmptyState from '../components/ui/EmptyState'
 import { Skeleton } from '../components/ui/Skeleton'
@@ -17,7 +18,9 @@ import {
 import { useAuth } from '../context/useAuth'
 import { saveAdvice } from '../lib/saveAdvice'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import { newShoppingItem, refreshShopping, shoppingList } from '../lib/shoppingSync'
+import { getListPeople, joinNames } from '../lib/listSharing'
+import { useListSharing } from '../lib/useListSharing'
+import { followSharedList, newShoppingItem, refreshShopping, shoppingList } from '../lib/shoppingSync'
 import type { ShoppingListItem } from '../services/shoppingList'
 
 export default function ShoppingListPage() {
@@ -25,6 +28,12 @@ export default function ShoppingListPage() {
   useDocumentTitle('Liste de courses')
   const { user } = useAuth()
   const userId = user?.id ?? null
+  const { shares } = useListSharing()
+  const others = userId ? joinNames(getListPeople(userId, shares).names) : ''
+  /** Ajouté aux confirmations : ces gestes effacent aussi chez les autres. */
+  const sharedWarning = others ? ` Elle est partagée avec ${others} : les articles disparaîtront aussi pour les autres.` : ''
+
+  useEffect(() => followSharedList(), [])
 
   const [items, setItems] = useState<ShoppingListItem[]>(() => shoppingList.get())
   const [newItemText, setNewItemText] = useState('')
@@ -151,7 +160,7 @@ export default function ShoppingListPage() {
 
     const confirmDelete = await confirm({
       title: 'Supprimer les articles cochés',
-      message: 'Supprimer tous les ingrédients cochés de la liste ?',
+      message: `Supprimer tous les ingrédients cochés de la liste ?${sharedWarning}`,
       confirmLabel: 'Supprimer',
       tone: 'danger',
     })
@@ -171,7 +180,7 @@ export default function ShoppingListPage() {
 
     const confirmDelete = await confirm({
       title: 'Vider la liste',
-      message: 'Voulez-vous vraiment vider toute la liste de courses ?',
+      message: `Voulez-vous vraiment vider toute la liste de courses ?${sharedWarning}`,
       confirmLabel: 'Tout vider',
       tone: 'danger',
     })
@@ -265,6 +274,10 @@ export default function ShoppingListPage() {
               regroupent ici par rayon. Les doublons sont fusionnés pour garder
               une liste simple à lire.
             </p>
+
+            {others && (
+              <p className="mt-4 text-base font-black text-stone-900">Partagée avec {others}</p>
+            )}
 
             {visibleItems.length > 0 && (
               <>
@@ -589,6 +602,8 @@ export default function ShoppingListPage() {
             )}
           </div>
         )}
+
+        <ShareListCard userId={user.id} />
       </section>
 
       <section className="print-shopping-list">

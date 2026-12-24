@@ -1,6 +1,7 @@
 import { onReturn } from './onReturn'
 import { createOfflineList } from './offlineList'
 import { isNetworkDown } from './networkState'
+import { getSharing, openSharing } from './shoppingShares'
 import { readStoredUser, supabase } from './supabase'
 import {
   fetchShoppingItems,
@@ -22,11 +23,13 @@ export const shoppingList = createOfflineList<ShoppingListItem>({
 })
 
 const RETRY_MS = 45_000
+const SHARED_REFRESH_MS = 8_000
 let openedFor: string | null = null
 
 function openFor(userId: string | null) {
   if (userId === openedFor) return
   openedFor = userId
+  openSharing(userId)
   if (userId) {
     shoppingList.open(userId)
     refreshShopping()
@@ -42,6 +45,15 @@ export function refreshShopping(): Promise<boolean> {
     () => true,
     () => false,
   )
+}
+
+/** Liste partagée à l'écran : relue souvent, pour voir ce que l'autre coche au magasin. */
+export function followSharedList(): () => void {
+  const timer = window.setInterval(() => {
+    const isUseful = getSharing().shares.length > 0 && navigator.onLine && !isNetworkDown()
+    if (isUseful && document.visibilityState === 'visible') void refreshShopping()
+  }, SHARED_REFRESH_MS)
+  return () => window.clearInterval(timer)
 }
 
 /** Nouvel article, avec un identifiant provisoire jusqu'à son envoi. */
