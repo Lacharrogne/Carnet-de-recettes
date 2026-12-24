@@ -12,6 +12,17 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-24
 
+### Notifications sur téléphone (#74)
+
+- **Ce qui change** : les jours où un repas est au planning, une notification rappelle
+  le menu du midi et du soir, même carnet fermé. L'heure se choisit, et l'interrupteur est coupé
+  par défaut (page Profil).
+- **Pourquoi** : les rappels du jour ne se voyaient qu'en ouvrant le carnet.
+- **À savoir** : demande la fonction `send-push` et la migration `0033` (dépôt
+  vitrine-carnet) ; sans elles, rien n'est proposé. Le réglage vaut pour un
+  appareil. Sur iPhone, le carnet doit être sur l'écran d'accueil. Se
+  déconnecter arrête les envois sur l'appareil.
+
 ### Une liste de courses à plusieurs (#73)
 
 - **Ce qui change** : depuis la page Courses, vous créez un lien et vous

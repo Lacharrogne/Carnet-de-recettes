@@ -1,4 +1,5 @@
 import { forgetCopies } from './offlineAccess'
+import { pausePush } from './push'
 import { forgetSharing } from './shoppingShares'
 import { shoppingList } from './shoppingSync'
 import { readStoredUser, supabase } from './supabase'
@@ -11,6 +12,7 @@ export async function leaveAccount(): Promise<boolean> {
   // Sans réseau, la demande resterait en suspens puis déconnecterait plus tard, par surprise.
   if (!navigator.onLine) return false
   const userId = readStoredUser()?.id
+  await pausePush(supabase)
   const { error } = await supabase.auth.signOut()
   if (error && readStoredUser()) return false
   if (userId) {
