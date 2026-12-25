@@ -81,6 +81,20 @@ test('les ingrédients d’une recette vont dans la liste de courses', async ({ 
   await expect(tick(page, /^Cocher .*riz/i)).toBeVisible()
 })
 
+test('un onglet resté ouvert après une mise en ligne récupère la page', async ({ page, account }) => {
+  let missing = 0
+  // Sur le contexte : le service worker charge aussi des fichiers.
+  await page.context().route('**/assets/ProfilePage-*.js', (route) => {
+    missing += 1
+    return missing === 1 ? route.fulfill({ status: 404, body: '' }) : route.fallback()
+  })
+  await expectPageOk(page, '/profile')
+  await expect(page.getByText('petit accroc')).toHaveCount(0)
+  await expect.poll(() => missing).toBeGreaterThan(1)
+  await expect(page.locator('h1').filter({ visible: true }).first()).toBeVisible()
+  expect(account.rows('client_errors')).toEqual([])
+})
+
 test('les pages s’ouvrent sans erreur sur un téléphone', async ({ page }) => {
   for (const path of ['/', '/recipes', '/recipes/7', '/shopping-list', '/planning', '/frigo', '/favorites', '/my-recipes', '/add-recipe', '/collections', '/profile', '/tools']) {
     await expectPageOk(page, path)
