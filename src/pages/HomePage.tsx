@@ -1,3 +1,4 @@
+import { formatMinutes } from '../lib/kitchenDuration'
 import { matchesCategory } from '../lib/recipeFilter'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -640,7 +641,7 @@ export default function HomePage() {
               <div className="rounded-2xl bg-linen p-4">
                 <p className="text-sm font-bold text-hazel">Temps total</p>
                 <p className="mt-1 text-lg font-bold text-espresso sm:text-xl">
-                  {randomRecipe.prepTime + randomRecipe.cookTime} min
+                  {formatMinutes(randomRecipe.prepTime + randomRecipe.cookTime)}
                 </p>
               </div>
 

@@ -12,6 +12,15 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Corrections après un essai complet sur le site en ligne (#79)
+
+- **Ce qui change** :
+  - **Profil** : « Enregistrer le profil » marche même si la bio n'a jamais été remplie.
+  - **Photos** : changer la photo d'une recette dupliquée n'efface plus celle de l'originale. Supprimer une recette efface aussi sa photo, si aucune autre recette ne l'affiche.
+  - **Durées** : la fiche, l'impression, le planning, l'accueil et le profil écrivent « 1 h 15 », comme les cartes, au lieu de « 75 min ».
+- **Pourquoi** : le site en ligne a été essayé fonction par fonction avec un compte de test. Un compte sans bio ne pouvait pas changer son pseudo.
+- **À savoir** : effacer une photo passe toujours par `releaseRecipeImage`, qui vérifie d'abord qu'elle ne sert plus. Les photos des recettes supprimées avant cette version restent dans le stockage.
+
 ### Tests dans le navigateur : fausse base remise à jour (#78)
 
 - **Ce qui change** : la fausse base des tests rend les lignes supprimées et répond aux demandes de comptage, comme la vraie.

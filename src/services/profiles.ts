@@ -12,8 +12,8 @@ export type UserProfile = {
 
 type ProfileRow = {
   user_id: string
-  username: string
-  bio: string
+  username: string | null
+  bio: string | null
   avatar_url: string | null
   role: UserRole | null
 }
@@ -29,8 +29,9 @@ type EditableUserProfile = {
 function mapProfile(row: ProfileRow): UserProfile {
   return {
     userId: row.user_id,
-    username: row.username,
-    bio: row.bio,
+    username: row.username ?? '',
+    // Vide tant que la personne n'a rien écrit : `null` ferait planter l'enregistrement.
+    bio: row.bio ?? '',
     avatarUrl: row.avatar_url ?? '',
     role: row.role === 'admin' ? 'admin' : 'user',
   }

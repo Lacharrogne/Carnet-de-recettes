@@ -144,19 +144,31 @@ function getStoragePathFromPublicUrl(url: string): string | null {
   }
 }
 
-export async function deleteRecipeImageByUrl(
-  imageUrl: string | null
-): Promise<void> {
+/**
+ * Efface une photo qui ne sert plus. Une recette dupliquée partage la photo de
+ * l'originale : tant qu'une recette l'affiche encore, le fichier reste.
+ * Le ménage ne doit jamais faire échouer l'action de la personne.
+ */
+export async function releaseRecipeImage(imageUrl: string | null): Promise<void> {
   if (!imageUrl) return
-
   const path = getStoragePathFromPublicUrl(imageUrl)
   if (!path) return
 
-  const { error } = await supabase.storage
-    .from('recipe-images')
-    .remove([path])
+  try {
+    const { data, error: readError } = await supabase
+      .from('recipes')
+      .select('id')
+      .eq('image_url', imageUrl)
+      .limit(1)
 
-  if (error) throw error
+    // Dans le doute, on garde la photo.
+    if (readError || !data || data.length > 0) return
+
+    const { error } = await supabase.storage.from('recipe-images').remove([path])
+    if (error) throw error
+  } catch (error) {
+    console.warn('La photo inutilisée n’a pas pu être effacée.', error)
+  }
 }
 
 export async function createRecipe(recipe: {
@@ -307,13 +319,16 @@ export async function deleteRecipe(id: number): Promise<void> {
   if (!user) throw new Error('Utilisateur non connecté')
 
   // Suppression limitée à sa propre recette (défense en profondeur + RLS).
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('recipes')
     .delete()
     .eq('id', id)
     .eq('user_id', user.id)
+    .select('image_url')
 
   if (error) throw error
+
+  await releaseRecipeImage(data?.[0]?.image_url ?? null)
 }
 
 export async function getMyRecipes(): Promise<Recipe[]> {
