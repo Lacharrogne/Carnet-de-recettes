@@ -56,9 +56,12 @@ export function followSharedList(): () => void {
   return () => window.clearInterval(timer)
 }
 
+// Plusieurs articles peuvent naître dans la même milliseconde.
+let provisionalCount = Math.floor(Math.random() * 1000)
+
 /** Nouvel article, avec un identifiant provisoire jusqu'à son envoi. */
 export function newShoppingItem(text: string, userId: string): ShoppingListItem {
-  const provisionalId = -(Date.now() * 1000 + Math.floor(Math.random() * 1000))
+  const provisionalId = -(Date.now() * 1000 + (provisionalCount++ % 1000))
   return {
     id: provisionalId,
     userId,

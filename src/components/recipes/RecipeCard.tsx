@@ -15,6 +15,7 @@ import {
 } from '../../services/reviews'
 import type { SocialProfile } from '../../services/social'
 import type { Recipe } from '../../types/recipe'
+import { formatMinutes } from '../../lib/kitchenDuration'
 import { burstFrom } from '../../lib/playful'
 
 type RecipeCardProps = {
@@ -180,7 +181,8 @@ export default function RecipeCard({
               </span>
             )}
 
-            {!blurNutrition && nutrition.recognized > 0 && (
+            {/* Moins de la moitié des ingrédients reconnus : le chiffre tromperait. */}
+            {!blurNutrition && nutrition.coverage >= 0.5 && (
               <span className="rounded-full bg-card px-3 py-1 text-xs font-bold text-orange-700 shadow-soft">
                 ≈{nutrition.perServing.kcal} kcal
               </span>
@@ -238,7 +240,7 @@ export default function RecipeCard({
               <p className="text-xs font-medium text-hazel">Temps total</p>
 
               <p className="mt-1 text-sm font-bold text-espresso sm:text-base">
-                ⏱️ {totalTime} min
+                ⏱️ {totalTime > 0 ? formatMinutes(totalTime) : '—'}
               </p>
             </div>
 

@@ -2,14 +2,25 @@
 // ajuste la quantité (entiers, décimales, fractions) et l'accord
 // singulier/pluriel des unités et aliments courants.
 
-function formatScaledQuantity(value: number) {
-  if (Number.isInteger(value)) {
-    return String(value)
+const NICE_FRACTIONS: [number, string][] = [
+  [1 / 4, '1/4'],
+  [1 / 3, '1/3'],
+  [1 / 2, '1/2'],
+  [2 / 3, '2/3'],
+  [3 / 4, '3/4'],
+]
+
+function formatScaledQuantity(value: number, asFraction = false) {
+  // Personne ne pèse 133,33 g.
+  if (value >= 20) return String(Math.round(value))
+
+  if (asFraction) {
+    const whole = Math.floor(value)
+    const part = NICE_FRACTIONS.find(([size]) => Math.abs(value - whole - size) < 0.01)
+    if (part) return whole > 0 ? `${whole} ${part[1]}` : part[1]
   }
 
-  const roundedValue = Math.round(value * 100) / 100
-
-  return String(roundedValue).replace('.', ',')
+  return String(Math.round(value * 100) / 100).replace('.', ',')
 }
 
 function parseFraction(value: string) {
@@ -146,7 +157,8 @@ const INGREDIENT_AGREEMENTS = [
   {
     singular: 'dé',
     plural: 'dés',
-    variants: ['dé', 'dés', 'de', 'des'],
+    // Pas « de » : « 80 de beurre » devenait « 160 dés beurre ».
+    variants: ['dé', 'dés'],
   },
   {
     singular: 'gramme',
@@ -160,7 +172,7 @@ const INGREDIENT_AGREEMENTS = [
   },
 ]
 
-function adjustIngredientAgreement(quantity: number, ingredientRest: string) {
+export function adjustIngredientAgreement(quantity: number, ingredientRest: string) {
   const shouldUsePlural = quantity > 1
 
   for (const agreement of INGREDIENT_AGREEMENTS) {
@@ -188,13 +200,13 @@ function adjustIngredientAgreement(quantity: number, ingredientRest: string) {
 }
 
 /** Assemble le résultat : quantité recalculée + reste accordé (pluriel). */
-function buildScaledResult(scaledQuantity: number, restOfIngredient: string) {
+function buildScaledResult(scaledQuantity: number, restOfIngredient: string, asFraction = false) {
   const adjustedRest = adjustIngredientAgreement(
     scaledQuantity,
     restOfIngredient,
   )
 
-  return `${formatScaledQuantity(scaledQuantity)}${adjustedRest}`
+  return `${formatScaledQuantity(scaledQuantity, asFraction)}${adjustedRest}`
 }
 
 export function scaleIngredientText(
@@ -202,7 +214,12 @@ export function scaleIngredientText(
   originalServings: number,
   selectedServings: number,
 ) {
-  if (originalServings <= 0 || selectedServings <= 0) {
+  // Portions d'origine : le texte reste tel qu'il a été écrit.
+  if (
+    originalServings <= 0 ||
+    selectedServings <= 0 ||
+    originalServings === selectedServings
+  ) {
     return ingredient
   }
 
@@ -235,7 +252,16 @@ export function scaleIngredientText(
     const wholePart = unicodeMatch[1] ? Number(unicodeMatch[1].trim()) : 0
     const quantity = wholePart + (UNICODE_FRACTIONS[unicodeMatch[2]] ?? 0)
 
-    return buildScaledResult(quantity * multiplier, unicodeMatch[3] ?? '')
+    return buildScaledResult(quantity * multiplier, unicodeMatch[3] ?? '', true)
+  }
+
+  // Entier suivi d'une fraction (« 1 1/2 citron »).
+  const mixedMatch = trimmedIngredient.match(/^(\d+)\s+(\d+\/\d+)(.*)$/)
+
+  if (mixedMatch) {
+    const part = parseFraction(mixedMatch[2])
+    if (!part) return ingredient
+    return buildScaledResult((Number(mixedMatch[1]) + part) * multiplier, mixedMatch[3] ?? '', true)
   }
 
   const fractionMatch = trimmedIngredient.match(/^(\d+)\/(\d+)(.*)$/)
@@ -247,7 +273,7 @@ export function scaleIngredientText(
       return ingredient
     }
 
-    return buildScaledResult(quantity * multiplier, fractionMatch[3] ?? '')
+    return buildScaledResult(quantity * multiplier, fractionMatch[3] ?? '', true)
   }
 
   const decimalMatch = trimmedIngredient.match(/^(\d+(?:[.,]\d+)?)(.*)$/)

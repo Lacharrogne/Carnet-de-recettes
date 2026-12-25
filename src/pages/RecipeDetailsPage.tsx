@@ -13,6 +13,7 @@ import { RecipeDetailSkeleton } from '../components/ui/Skeleton'
 import { useAuth } from '../context/useAuth'
 import { useEntitlement } from '../lib/useEntitlement'
 import { useFavorites } from '../context/useFavorites'
+import { findSimilarRecipes } from '../lib/recommendations'
 import { scaleIngredientText } from '../lib/ingredientScaling'
 import { useWakeLock } from '../lib/useWakeLock'
 import { loadCookingSession, saveCookingSession } from '../lib/cookingSession'
@@ -30,6 +31,7 @@ import {
   getDayLabel,
   getMealLabel,
   getSavedPlanner,
+  isRecipeInPlanner,
   saveRecipeToPlanner,
   type DayKey,
   type MealKey,
@@ -41,7 +43,10 @@ import {
   getRecipeById,
   getRecipes,
 } from '../services/recipes'
-import { addRecipeIngredientsToShoppingList } from '../services/shoppingList'
+import {
+  addRecipeIngredientsToShoppingList,
+  deleteRecipeIngredientsFromShoppingList,
+} from '../services/shoppingList'
 import { getRecipeNote, saveRecipeNote } from '../services/recipeNotes'
 import RecipeNutritionCard from '../components/recipes/RecipeNutritionCard'
 import type { Recipe } from '../types/recipe'
@@ -207,39 +212,6 @@ export default function RecipeDetailsPage() {
           recipesPromise,
         ])
 
-        const currentRecipeTags = data.tags.map((tag) => tag.toLowerCase())
-
-        const relatedRecipes = allRecipes
-          .filter((item) => item.id !== data.id)
-          .filter((item) => {
-            const sameCategory = item.category === data.category
-
-            const hasCommonTag = item.tags.some((tag) =>
-              currentRecipeTags.includes(tag.toLowerCase()),
-            )
-
-            return sameCategory || hasCommonTag
-          })
-          .sort((a, b) => {
-            const aSameCategory = a.category === data.category ? 1 : 0
-            const bSameCategory = b.category === data.category ? 1 : 0
-
-            if (aSameCategory !== bSameCategory) {
-              return bSameCategory - aSameCategory
-            }
-
-            const aCommonTags = a.tags.filter((tag) =>
-              currentRecipeTags.includes(tag.toLowerCase()),
-            ).length
-
-            const bCommonTags = b.tags.filter((tag) =>
-              currentRecipeTags.includes(tag.toLowerCase()),
-            ).length
-
-            return bCommonTags - aCommonTags
-          })
-          .slice(0, 3)
-
         if (!ignore) {
           setRecipe(data)
           // Recette laissée en cours (page rechargée, autre page ouverte) : on y revient.
@@ -247,7 +219,7 @@ export default function RecipeDetailsPage() {
           const cooking = saved?.recipeId === String(data.id) ? saved : null
           setSelectedServings(cooking?.servings ?? Math.max(1, data.servings))
           setAuthorProfile(loadedAuthorProfile)
-          setSimilarRecipes(relatedRecipes)
+          setSimilarRecipes(findSimilarRecipes(data, allRecipes))
           setAllRecipes(allRecipes)
           setCurrentStepIndex(
             Math.min(cooking?.stepIndex ?? 0, Math.max(0, data.steps.length - 1)),
@@ -546,6 +518,14 @@ export default function RecipeDetailsPage() {
       hideSuccessMessage()
 
       saveRecipeToPlanner(selectedPlanningDay, selectedPlanningMeal, recipe.id)
+
+      if (
+        currentRecipeId &&
+        currentRecipeId !== String(recipe.id) &&
+        !isRecipeInPlanner(getSavedPlanner(), Number(currentRecipeId))
+      ) {
+        await deleteRecipeIngredientsFromShoppingList(Number(currentRecipeId))
+      }
 
       const ingredientsToAdd = recipe.ingredients.map((ingredient) =>
         scaleIngredientText(ingredient, recipe.servings, selectedServings),
@@ -1052,7 +1032,7 @@ export default function RecipeDetailsPage() {
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-stone-600 sm:text-base">
-                Des idées proches par catégorie ou par tags.
+                Un ingrédient, une catégorie ou une occasion en commun.
               </p>
             </div>
 

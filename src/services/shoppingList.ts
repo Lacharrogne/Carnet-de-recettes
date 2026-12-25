@@ -1,5 +1,6 @@
 import { getCurrentUserId } from './currentUser'
-import { currentListOwner, refreshSharing } from '../lib/shoppingShares'
+import { isTapWater } from '../lib/foodWords'
+import { currentListOwner, getSharing, refreshSharing } from '../lib/shoppingShares'
 import { supabase } from '../lib/supabase'
 
 export type ShoppingListItem = {
@@ -141,7 +142,8 @@ export async function addRecipeIngredientsToShoppingList(
 
   const cleanedIngredients = ingredients
     .map((ingredient) => ingredient.trim())
-    .filter((ingredient) => ingredient.length > 0)
+    // L'eau du robinet ne s'achète pas.
+    .filter((ingredient) => ingredient.length > 0 && !isTapWater(ingredient))
 
   if (cleanedIngredients.length === 0) {
     return []
@@ -201,4 +203,23 @@ export async function addRecipeIngredientsToShoppingList(
   return (data ?? []).map((row) =>
     mapShoppingListItem(row as ShoppingListItemRow),
   )
+}
+
+/** Enlève de la liste les ingrédients d'une recette retirée du planning. */
+export async function deleteRecipeIngredientsFromShoppingList(recipeId: number) {
+  const userId = await getCurrentUserId()
+
+  const ownItems = supabase
+    .from('shopping_list_items')
+    .delete()
+    .eq('user_id', currentListOwner(userId))
+    .eq('recipe_id', recipeId)
+
+  // Liste partagée : l'autre personne a pu prévoir la même recette.
+  const isShared = getSharing().shares.length > 0
+  const { error } = await (isShared ? ownItems.eq('added_by', userId) : ownItems)
+
+  if (error) {
+    throw error
+  }
 }

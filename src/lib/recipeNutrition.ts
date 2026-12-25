@@ -1,3 +1,4 @@
+import { foodTokens, genericFood, isBasicIngredient } from './foodWords'
 import { parseQuantityInfo, type QuantityInfo } from './shoppingAggregation'
 import {
   INGREDIENT_NUTRITION,
@@ -27,9 +28,29 @@ const CONTAINER_GRAMS: Record<string, number> = {
   'cuillere-a-cafe': 5,
   pincee: 1,
   gousse: 5,
-  tranche: 20,
+  tranche: 25,
   verre: 200,
+  boite: 250,
+  conserve: 250,
+  bocal: 250,
+  feuille: 1,
+  brin: 1,
+  branche: 5,
+  botte: 50,
+  bouquet: 30,
+  poignee: 30,
+  pot: 125,
+  brique: 200,
+  cube: 10,
+  boule: 125,
+  bol: 250,
+  tasse: 200,
+  goutte: 0.05,
 }
+
+// Un sachet de levure ou de gélatine pèse peu ; un sachet de riz, on ne sait pas.
+const SMALL_SACHET_FOODS = new Set(['levure', 'levure_chimique', 'sucre_vanille', 'bicarbonate', 'gelatine', 'agar', 'safran', 'epice'])
+const SMALL_SACHET_GRAMS = 9
 
 const DEFAULT_PIECE_GRAMS = 60
 
@@ -58,9 +79,15 @@ function singular(word: string): string {
  * nom. En cas de plusieurs correspondances, on garde la plus spécifique
  * (le plus de mots, puis la plus longue) : « huile olive » l'emporte sur « huile ».
  */
-function lookupFacts(name: string): NutritionFacts | null {
+function lookupFacts(name: string, token: string | undefined): NutritionFacts | null {
   const exact = INGREDIENT_NUTRITION[name]
   if (exact) return exact
+
+  // Aliment en plusieurs mots : « lait d'amande » n'est pas de l'amande.
+  if (token?.includes('_')) {
+    const compound = INGREDIENT_NUTRITION[token.replace(/_/g, ' ')]
+    if (compound) return compound
+  }
 
   const nameWords = new Set<string>()
   for (const word of toWords(name)) {
@@ -86,11 +113,12 @@ function lookupFacts(name: string): NutritionFacts | null {
     }
   }
 
-  return best
+  if (best || !token) return best
+  return INGREDIENT_NUTRITION[token] ?? INGREDIENT_NUTRITION[genericFood(token).replace(/_/g, ' ')] ?? null
 }
 
 /** Convertit une quantité analysée en grammes (ou null si non estimable). */
-function toGrams(quantity: QuantityInfo, facts: NutritionFacts): number | null {
+function toGrams(quantity: QuantityInfo, facts: NutritionFacts, token: string | undefined): number | null {
   switch (quantity.unitKind) {
     case 'weight':
       return quantity.baseValue // déjà en grammes
@@ -99,6 +127,9 @@ function toGrams(quantity: QuantityInfo, facts: NutritionFacts): number | null {
     case 'piece':
       return quantity.baseValue * (facts.gramsPerPiece ?? DEFAULT_PIECE_GRAMS)
     case 'container': {
+      if (quantity.baseUnit === 'sachet') {
+        return token && SMALL_SACHET_FOODS.has(token) ? quantity.baseValue * SMALL_SACHET_GRAMS : null
+      }
       const grams = CONTAINER_GRAMS[quantity.baseUnit]
       return grams ? quantity.baseValue * grams : null
     }
@@ -109,7 +140,8 @@ function toGrams(quantity: QuantityInfo, facts: NutritionFacts): number | null {
 
 export function getRecipeNutrition(recipe: Recipe): RecipeNutrition {
   const ingredients = recipe.ingredients.filter(
-    (ingredient) => ingredient.trim().length > 0,
+    // Sel, poivre, eau : rien à compter, donc rien « d'inconnu » non plus.
+    (ingredient) => ingredient.trim().length > 0 && !isBasicIngredient(ingredient),
   )
 
   let kcal = 0
@@ -123,10 +155,11 @@ export function getRecipeNutrition(recipe: Recipe): RecipeNutrition {
     const quantity = parseQuantityInfo(ingredient, '')
     if (!quantity || !quantity.name) continue
 
-    const facts = lookupFacts(quantity.name)
+    const [token] = foodTokens(ingredient)
+    const facts = lookupFacts(quantity.name, token)
     if (!facts) continue
 
-    const grams = toGrams(quantity, facts)
+    const grams = toGrams(quantity, facts, token)
     if (grams === null || grams <= 0) continue
 
     kcal += (facts.kcal * grams) / 100

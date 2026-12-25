@@ -66,7 +66,7 @@ const tools: ToolCard[] = [
     label: 'Planning',
     subtitle: 'Organiser les repas de la semaine',
     description:
-      'Prévoyez les déjeuners et les dîners de la semaine pour mieux anticiper les courses.',
+      'Prévoyez les repas de la semaine, du petit déjeuner au dessert, et préparez les courses.',
     to: '/planning',
     emoji: '📅',
     buttonLabel: 'Planifier mes repas',
@@ -79,7 +79,7 @@ const tools: ToolCard[] = [
     glow: 'bg-blue-200/60',
     points: [
       'Planning hebdomadaire',
-      'Déjeuner et dîner',
+      'Du petit déjeuner au dessert',
       'Ajout aux courses',
     ],
   },
@@ -135,11 +135,11 @@ export default function ToolsPage() {
 
           <div className="p-5 rounded-2xl border border-stone-200 bg-stone-50">
             <p className="pop-eyebrow">
-              Le carnet intelligent
+              Au quotidien
             </p>
 
             <h2 className="mt-2 text-stone-950 text-2xl">
-              Un espace pour gagner du temps
+              Comment ça se passe
             </h2>
 
             <div className="mt-5 grid grid-cols-1 gap-3">

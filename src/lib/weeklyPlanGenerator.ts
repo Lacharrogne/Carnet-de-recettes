@@ -38,14 +38,16 @@ function shuffle<T>(array: T[]): T[] {
   return copy
 }
 
-/** Filtre un pool sur les régimes demandés (garde ceux qui les respectent tous). */
+/**
+ * Garde les recettes qui respectent tous les régimes demandés. S'il n'y en a
+ * aucune, le repas reste vide : on ne propose jamais de viande à la place.
+ */
 function filterByDiets(pool: Recipe[], diets: DietKey[]): Recipe[] {
   if (diets.length === 0) return pool
-  const filtered = pool.filter((recipe) => {
+  return pool.filter((recipe) => {
     const recipeDiets = getRecipeDiets(recipe)
     return diets.every((diet) => recipeDiets[diet])
   })
-  return filtered.length > 0 ? filtered : pool
 }
 
 /** Mélange aléatoire, ou tri par coût croissant (avec aléa) en mode éco. */
@@ -61,45 +63,44 @@ function orderPool(pool: Recipe[], economical: boolean): Recipe[] {
     .map((entry) => entry.recipe)
 }
 
+type PickContext = {
+  /** Recettes déjà servies dans la journée. */
+  today: Set<number>
+  /** Catégories à éviter si possible (déjeuner et dîner variés). */
+  categories?: Set<string>
+}
+
 /**
- * Pioche tournante sur un pool : évite les répétitions dans la semaine, tente
- * d'éviter les recettes de la semaine passée et (optionnellement) une catégorie
- * déjà prise dans la journée. Renvoie null si le pool est vide.
+ * Pioche tournante : la recette la moins servie de la semaine, si possible pas
+ * celle de la semaine passée ni une catégorie déjà prise ce jour-là. Au-delà de
+ * `maxUses` fois dans la semaine, le repas reste vide.
  */
 function createPicker(
   items: Recipe[],
-  economical: boolean,
-  avoid?: Set<number>,
+  { economical, avoid, maxUses = Infinity }: { economical: boolean; avoid?: Set<number>; maxUses?: number },
 ) {
-  let bag = orderPool(items, economical)
-  const used = new Set<number>()
+  const bag = orderPool(items, economical)
+  const uses = new Map<number, number>()
 
-  return function pick(excludeCategories?: Set<string>): Recipe | null {
-    if (items.length === 0) return null
+  return function pick({ today, categories }: PickContext): Recipe | null {
+    let best: Recipe | null = null
+    let bestScore = Infinity
 
-    let candidate =
-      bag.find(
-        (recipe) =>
-          !used.has(recipe.id) &&
-          !avoid?.has(recipe.id) &&
-          !excludeCategories?.has(recipe.category),
-      ) ??
-      bag.find(
-        (recipe) =>
-          !used.has(recipe.id) && !excludeCategories?.has(recipe.category),
-      ) ??
-      bag.find((recipe) => !used.has(recipe.id))
-
-    if (!candidate) {
-      bag = orderPool(items, economical)
-      used.clear()
-      candidate =
-        bag.find((recipe) => !excludeCategories?.has(recipe.category)) ?? bag[0]
+    for (const recipe of bag) {
+      const used = uses.get(recipe.id) ?? 0
+      if (used >= maxUses || today.has(recipe.id)) continue
+      const score =
+        used * 100 + (avoid?.has(recipe.id) ? 10 : 0) + (categories?.has(recipe.category) ? 1 : 0)
+      if (score < bestScore) {
+        best = recipe
+        bestScore = score
+      }
     }
 
-    if (!candidate) return null
-    used.add(candidate.id)
-    return candidate
+    if (!best) return null
+    uses.set(best.id, (uses.get(best.id) ?? 0) + 1)
+    today.add(best.id)
+    return best
   }
 }
 
@@ -120,28 +121,30 @@ export function generateWeeklyPlan(
   const mains = dietPool.filter(
     (recipe) => !NON_MAIN_CATEGORIES.includes(recipe.category),
   )
-  const mainPool = mains.length > 0 ? mains : dietPool
   const breakfastPool = dietPool.filter(
     (recipe) => recipe.category === 'Petit-déjeuner',
   )
   const sweetPool = dietPool.filter((recipe) => recipe.category === 'Sucré')
 
-  const pickMain = createPicker(mainPool, economical, avoidRecipeIds)
-  const pickBreakfast = createPicker(breakfastPool, economical, avoidRecipeIds)
-  const pickSweet = createPicker(sweetPool, economical, avoidRecipeIds)
+  const pickerOptions = { economical, avoid: avoidRecipeIds }
+  // Au-delà de trois fois, mieux vaut une case vide que le même plat tous les jours.
+  const pickMain = createPicker(mains, { ...pickerOptions, maxUses: 3 })
+  const pickBreakfast = createPicker(breakfastPool, pickerOptions)
+  // Avec deux gâteaux au carnet, on ne remplit pas quatorze goûters et desserts.
+  const pickSweet = createPicker(sweetPool, { ...pickerOptions, maxUses: 2 })
 
   const set = (recipe: Recipe | null) => (recipe ? String(recipe.id) : '')
 
   for (const day of DAYS) {
-    const dayCategories = new Set<string>()
+    const today = new Set<number>()
+    const categories = new Set<string>()
 
-    const breakfast = pickBreakfast()
-    const lunch = pickMain(dayCategories)
-    if (lunch) dayCategories.add(lunch.category)
-    const snack = pickSweet()
-    const dinner = pickMain(dayCategories)
-    if (dinner) dayCategories.add(dinner.category)
-    const dessert = pickSweet()
+    const breakfast = pickBreakfast({ today })
+    const lunch = pickMain({ today, categories })
+    if (lunch) categories.add(lunch.category)
+    const dinner = pickMain({ today, categories })
+    const snack = pickSweet({ today })
+    const dessert = pickSweet({ today })
 
     planner[day.key] = {
       breakfast: set(breakfast),

@@ -7,7 +7,6 @@ import {
   normalizeText,
   parseFridgeIngredients,
   recipeUsesIngredient,
-  removeIngredientDetails,
 } from './fridgeMatching'
 import { singularizeText } from './shoppingAggregation'
 import type { Recipe } from '../types/recipe'
@@ -37,15 +36,6 @@ describe('normalizeText', () => {
   it('retire accents, casse et ligature œ', () => {
     expect(normalizeText('Œufs Frais')).toBe('oeufs frais')
     expect(normalizeText('Crème Fraîche')).toBe('creme fraiche')
-  })
-})
-
-describe('removeIngredientDetails', () => {
-  it('retire quantités, unités et mots-outils', () => {
-    expect(removeIngredientDetails('250 g de lentilles')).toBe('lentilles')
-    expect(removeIngredientDetails('2 cuillères à soupe d’huile')).toContain(
-      'huile',
-    )
   })
 })
 

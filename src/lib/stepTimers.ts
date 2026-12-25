@@ -27,7 +27,7 @@ export function formatTimerTime(seconds: number): string {
 export function getStepTimers(step: string): StepTimer[] {
   const timers: StepTimer[] = []
   const timerKeys = new Set<string>()
-  const normalizedStep = step.replace(/,/g, '.')
+  let normalizedStep = step.replace(/,/g, '.')
 
   function addTimer(label: string, seconds: number) {
     if (seconds <= 0) return
@@ -45,21 +45,20 @@ export function getStepTimers(step: string): StepTimer[] {
     })
   }
 
-  for (const match of normalizedStep.matchAll(/\b(\d+)\s*h\s*(\d{1,2})?\b/gi)) {
-    const hours = Number(match[1])
-    const minutes = Number(match[2] || 0)
-
-    addTimer(match[0], hours * 3600 + minutes * 60)
+  for (const match of normalizedStep.matchAll(/\b(\d+)\s*h(?:eures?)?\s*(\d{1,2})(?:\s*(?:minutes?|mins?|mn))?\b/gi)) {
+    addTimer(match[0], Number(match[1]) * 3600 + Number(match[2]) * 60)
+    // « 1 h 30 min » est une seule durée : sans ses minutes prises à part.
+    normalizedStep = normalizedStep.replace(match[0], ' ')
   }
 
-  for (const match of normalizedStep.matchAll(/\b(\d+)\s*heures?\b/gi)) {
+  for (const match of normalizedStep.matchAll(/\b(\d+)\s*(?:heures?|h)\b/gi)) {
     const hours = Number(match[1])
 
     addTimer(match[0], hours * 3600)
   }
 
   for (const match of normalizedStep.matchAll(
-    /\b(\d+)(?:\s*(?:a|à|-)\s*(\d+))?\s*(minutes?|mins?|min)\b/gi,
+    /\b(\d+)(?:\s*(?:a|à|-)\s*(\d+))?\s*(minutes?|mins?|mn)\b/gi,
   )) {
     const startMinutes = Number(match[1])
     const endMinutes = match[2] ? Number(match[2]) : null

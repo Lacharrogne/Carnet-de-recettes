@@ -14,6 +14,7 @@ import {
   recipeUsesIngredient,
   type FridgeRecipeMatch,
 } from '../lib/fridgeMatching'
+import { formatMinutes } from '../lib/kitchenDuration'
 import { getRecipes } from '../services/recipes'
 import { addRecipeIngredientsToShoppingList } from '../services/shoppingList'
 import type { Recipe } from '../types/recipe'
@@ -69,7 +70,7 @@ function FridgeResultCard({
 
             {match.matchedIngredients.length > 0 ? (
               <div className="mt-2 flex flex-wrap gap-2">
-                {match.matchedIngredients.slice(0, 5).map((ingredient) => (
+                {match.matchedIngredients.map((ingredient) => (
                   <span
                     key={ingredient}
                     className="rounded-full bg-green-50 px-3 py-1.5 text-xs font-bold text-green-700"
@@ -92,7 +93,7 @@ function FridgeResultCard({
 
             {match.missingIngredients.length > 0 ? (
               <div className="mt-2 flex flex-wrap gap-2">
-                {match.missingIngredients.slice(0, 5).map((ingredient) => (
+                {match.missingIngredients.map((ingredient) => (
                   <span
                     key={ingredient}
                     className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700"
@@ -148,7 +149,7 @@ function FridgeResultCard({
             </p>
 
             <div className="mt-4 flex flex-wrap gap-3 text-sm font-bold text-stone-600">
-              <span>⏱️ {totalTime} min</span>
+              <span>⏱️ {totalTime > 0 ? formatMinutes(totalTime) : '—'}</span>
               <span>🍽️ {match.recipe.servings} pers.</span>
             </div>
           </div>
@@ -174,16 +175,40 @@ function FridgeResultCard({
   )
 }
 
+const FRIDGE_KEY = 'cr-fridge'
+
+function loadFridge(): { content: string; priority: string } {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(FRIDGE_KEY) ?? '{}')
+    return { content: String(saved.content ?? ''), priority: String(saved.priority ?? '') }
+  } catch {
+    return { content: '', priority: '' }
+  }
+}
+
+function saveFridge(fridge: { content: string; priority: string }) {
+  try {
+    window.localStorage.setItem(FRIDGE_KEY, JSON.stringify(fridge))
+  } catch {
+    // Stockage indisponible : le frigo sera simplement à retaper.
+  }
+}
+
 export default function FridgePage() {
   const [recipes, setRecipes] = useState<Recipe[]>([])
-  const [fridgeValue, setFridgeValue] = useState('')
-  const [priorityIngredient, setPriorityIngredient] = useState('')
+  const [fridgeValue, setFridgeValue] = useState(() => loadFridge().content)
+  const [priorityIngredient, setPriorityIngredient] = useState(() => loadFridge().priority)
   const [loading, setLoading] = useState(true)
   const [addingRecipeId, setAddingRecipeId] = useState<Recipe['id'] | null>(
     null,
   )
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+
+  // Gardé sur l'appareil : on retrouve son frigo en revenant d'une recette.
+  useEffect(() => {
+    saveFridge({ content: fridgeValue, priority: priorityIngredient })
+  }, [fridgeValue, priorityIngredient])
 
   useEffect(() => {
     let ignore = false
@@ -264,7 +289,7 @@ export default function FridgePage() {
       })
   }, [effectiveAvailableIngredients, priorityIngredient, recipes])
 
-  const bestScore = analyzedRecipes[0]?.score ?? 0
+  const bestScore = Math.max(0, ...analyzedRecipes.map((match) => match.score))
 
   const antiWasteCount = useMemo(() => {
     if (!priorityIngredient.trim()) {
@@ -316,6 +341,11 @@ export default function FridgePage() {
         match.recipe.id,
         match.missingIngredients,
       )
+
+      if (createdItems.length === 0) {
+        setSuccessMessage('Ces ingrédients sont déjà dans votre liste de courses.')
+        return
+      }
 
       setSuccessMessage(
         `${createdItems.length} ingrédient${

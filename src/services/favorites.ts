@@ -94,7 +94,8 @@ export async function getFavoriteRecipes(): Promise<Recipe[]> {
         tags,
         ingredients,
         steps,
-        related_recipe_ids
+        related_recipe_ids,
+        status
       )
     `,
     )

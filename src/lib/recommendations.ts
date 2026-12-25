@@ -1,3 +1,4 @@
+import { distinctiveFoods } from './batchCooking'
 import { getRecipeDiets } from './dietFilters'
 import type { Recipe } from '../types/recipe'
 
@@ -83,4 +84,34 @@ export function recommendRecipes(
     .sort((a, b) => b.score - a.score || b.recipe.id - a.recipe.id)
     .slice(0, limit)
     .map((entry) => entry.recipe)
+}
+
+// Portés par presque toutes les recettes : ils ne rapprochent rien.
+const COMMON_TAGS = new Set(['Salé', 'Sucré', 'Rapide', 'Healthy', 'Quotidien', 'Dîner', 'Déjeuner', 'Four', 'Poêle'])
+
+// Présents dans des recettes qui n'ont rien à voir (un gâteau et une quiche).
+const COMMON_FOODS = new Set(['oeuf', 'lait', 'creme', 'citron', 'oignon', 'fromage', 'sucre_glace', 'huile'])
+
+/**
+ * Recettes proches d'une autre : un ingrédient marquant en commun compte plus
+ * que la catégorie, et la catégorie plus qu'un tag.
+ */
+export function findSimilarRecipes(recipe: Recipe, allRecipes: Recipe[], limit = 3): Recipe[] {
+  const foods = distinctiveFoods(recipe)
+  const tags = new Set(recipe.tags.filter((tag) => !COMMON_TAGS.has(tag)))
+
+  return allRecipes
+    .filter((other) => other.id !== recipe.id)
+    .map((other) => {
+      const sharedFoods = [...distinctiveFoods(other).keys()].filter(
+        (food) => foods.has(food) && !COMMON_FOODS.has(food),
+      ).length
+      const sharedTags = other.tags.filter((tag) => tags.has(tag)).length
+      const score = 3 * sharedFoods + (other.category === recipe.category ? 2 : 0) + sharedTags
+      return { other, score }
+    })
+    .filter(({ score }) => score >= 2)
+    .sort((a, b) => b.score - a.score || b.other.id - a.other.id)
+    .slice(0, limit)
+    .map(({ other }) => other)
 }
