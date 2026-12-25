@@ -885,6 +885,7 @@ export default function RecipeForm({
 
               <button
                 type="button"
+                aria-label={`Supprimer l’ingrédient ${index + 1}`}
                 onClick={() => removeIngredient(index)}
                 disabled={ingredients.length === 1}
                 className="pop-btn pop-btn-secondary w-full sm:w-auto"
@@ -944,6 +945,7 @@ export default function RecipeForm({
 
               <button
                 type="button"
+                aria-label={`Supprimer l’étape ${index + 1}`}
                 onClick={() => removeStep(index)}
                 disabled={steps.length === 1}
                 className="pop-btn pop-btn-secondary w-full sm:w-auto"

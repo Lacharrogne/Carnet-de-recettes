@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Boutons nommés pour les lecteurs d'écran (#84)
+
+- **Ce qui change** : dans le formulaire de recette, chaque bouton « Supprimer » dit quel ingrédient ou quelle étape il enlève.
+- **Pourquoi** : une liste de boutons tous annoncés « Supprimer » ne permet pas de savoir lequel on touche.
+
 ### Imprimer le planning sans pages blanches (#83)
 
 - **Ce qui change** : « Imprimer le planning » sort une ou deux feuilles, au lieu de huit dont six blanches.
