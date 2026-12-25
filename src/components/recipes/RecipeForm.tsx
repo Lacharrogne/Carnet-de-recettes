@@ -483,6 +483,14 @@ export default function RecipeForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    // `required` laisse passer un titre fait d'espaces.
+    if (!title.trim()) {
+      setDraftError('Donnez un titre à votre recette.')
+      return
+    }
+
+    setDraftError('')
     await onSubmit(collectValues())
   }
 

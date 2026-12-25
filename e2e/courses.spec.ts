@@ -169,3 +169,36 @@ test('le profil s’enregistre même sans bio', async ({ page, account }) => {
   await page.getByRole('button', { name: 'Enregistrer le profil' }).click()
   await expect.poll(() => account.rows('profiles')[0]?.username).toBe('Sam')
 })
+
+test('une recette ne perd pas son titre, et se retire de la vue des autres', async ({ page, account }) => {
+  const recipe = account.rows('recipes')[0]!
+  await page.goto('/recipes/7/edit')
+  const title = page.getByPlaceholder(/Lasagnes/)
+  await title.fill('   ')
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click()
+  await expect(page.getByText('Donnez un titre à votre recette.')).toBeVisible()
+  expect(account.rows('recipes')[0]?.title).toBe(recipe.title)
+
+  await title.fill('Risotto du soir')
+  await page.getByRole('button', { name: /^Repasser en brouillon/ }).click()
+  await expect.poll(() => account.rows('recipes')[0]?.status).toBe('draft')
+  expect(account.rows('recipes')[0]?.title).toBe('Risotto du soir')
+})
+
+test('retirer la photo d’un avis l’enlève et efface le fichier', async ({ page, account }) => {
+  const image_url = 'https://demo.supabase.co/storage/v1/object/public/recipe-images/public/avis.jpg'
+  account.tables.recipe_reviews = [
+    { id: 3, recipe_id: 7, user_id: USER_ID, rating: 4, comment: 'Bon', image_url, created_at: '2026-01-01T10:00:00Z', updated_at: '2026-01-01T10:00:00Z' },
+  ]
+  const erased: string[] = []
+  await page.route('**/storage/v1/object/recipe-images', (route) => {
+    if (route.request().method() === 'DELETE') erased.push(route.request().postData() ?? '')
+    return route.fulfill({ json: [], headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
+  })
+  await page.goto('/recipes/7')
+  await page.getByRole('button', { name: 'Retirer la photo' }).click()
+  await page.getByRole('button', { name: 'Modifier mon avis' }).click()
+  await expect.poll(() => account.rows('recipe_reviews')[0]?.image_url).toBeNull()
+  await expect.poll(() => erased.length).toBe(1)
+  expect(erased[0]).toContain('public/avis.jpg')
+})

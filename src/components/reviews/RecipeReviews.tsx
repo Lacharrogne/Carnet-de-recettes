@@ -7,7 +7,7 @@ import { RowsSkeleton } from '../ui/Skeleton'
 import Textarea from '../ui/Textarea'
 import { useAuth } from '../../context/useAuth'
 import { getProfile, type UserProfile } from '../../services/profiles'
-import { uploadRecipeImage } from '../../services/recipes'
+import { releaseRecipeImage, uploadRecipeImage } from '../../services/recipes'
 import {
   addReviewReply,
   deleteRecipeReview,
@@ -190,8 +190,9 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
 
       const cleanComment = comment.trim()
 
-      // Nouvelle photo → upload ; sinon on garde celle déjà présente.
-      let imageUrl = myReview?.imageUrl ?? undefined
+      // Nouvelle photo → upload ; photo retirée → `null` ; sinon on n'y touche pas.
+      const oldImageUrl = myReview?.imageUrl ?? null
+      let imageUrl = photoPreview ? oldImageUrl : null
       if (photoFile) {
         imageUrl = await uploadRecipeImage(photoFile)
       }
@@ -200,8 +201,10 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
         recipeId,
         rating,
         comment: cleanComment,
-        imageUrl,
+        imageUrl: imageUrl === oldImageUrl ? undefined : imageUrl,
       })
+
+      if (imageUrl !== oldImageUrl) await releaseRecipeImage(oldImageUrl)
 
       setPhotoFile(null)
       setPhotoPreview(imageUrl ?? null)
@@ -270,6 +273,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
       clearMessages()
 
       await deleteRecipeReview(myReview.id)
+      await releaseRecipeImage(myReview.imageUrl)
 
       setReviews((currentReviews) =>
         currentReviews.filter((review) => review.id !== myReview.id),
@@ -278,6 +282,8 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
       setMyReview(null)
       setRating(5)
       setComment('')
+      setPhotoFile(null)
+      setPhotoPreview(null)
       setSuccessMessage('Votre avis a été supprimé.')
     } catch (error) {
       console.error(error)

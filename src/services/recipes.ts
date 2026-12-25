@@ -155,14 +155,14 @@ export async function releaseRecipeImage(imageUrl: string | null): Promise<void>
   if (!path) return
 
   try {
-    const { data, error: readError } = await supabase
-      .from('recipes')
-      .select('id')
-      .eq('image_url', imageUrl)
-      .limit(1)
+    const uses = await Promise.all(
+      (['recipes', 'recipe_reviews'] as const).map((table) =>
+        supabase.from(table).select('id').eq('image_url', imageUrl).limit(1),
+      ),
+    )
 
     // Dans le doute, on garde la photo.
-    if (readError || !data || data.length > 0) return
+    if (uses.some(({ data, error }) => error || !data || data.length > 0)) return
 
     const { error } = await supabase.storage.from('recipe-images').remove([path])
     if (error) throw error
