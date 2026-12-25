@@ -1,3 +1,4 @@
+import { formatMinutes } from '../../lib/kitchenDuration'
 import { LOGO_SRC } from '../../data/brand'
 import type {
   DayKey,
@@ -197,7 +198,7 @@ export default function PlannerPrintView({
                             <p className="font-extrabold">{recipe.title}</p>
 
                             <p className="text-xs print-muted">
-                              {recipe.prepTime + recipe.cookTime} min ·{' '}
+                              {formatMinutes(recipe.prepTime + recipe.cookTime)} ·{' '}
                               {recipe.servings} pers.
                             </p>
                           </div>

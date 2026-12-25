@@ -1,3 +1,4 @@
+import { formatMinutes } from '../../lib/kitchenDuration'
 import { Link } from 'react-router-dom'
 import type { Recipe } from '../../types/recipe'
 
@@ -113,7 +114,7 @@ export function RecipeHero({
             </p>
     
             <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-              {recipe.prepTime} min
+              {formatMinutes(recipe.prepTime)}
             </p>
           </div>
     
@@ -123,7 +124,7 @@ export function RecipeHero({
             </p>
     
             <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-              {recipe.cookTime > 0 ? `${recipe.cookTime} min` : 'Sans cuisson'}
+              {recipe.cookTime > 0 ? formatMinutes(recipe.cookTime) : 'Sans cuisson'}
             </p>
           </div>
     
@@ -133,7 +134,7 @@ export function RecipeHero({
             </p>
     
             <p className="mt-1 text-lg font-black text-stone-950 sm:text-xl">
-              {totalTime} min
+              {formatMinutes(totalTime)}
             </p>
           </div>
     

@@ -1,3 +1,4 @@
+import { formatMinutes } from '../../lib/kitchenDuration'
 import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -44,7 +45,7 @@ export default function RecipeMiniCard({
         </Link>
 
         <p className="mt-1 text-sm font-bold text-stone-500">
-          {recipe.prepTime + recipe.cookTime} min · {recipe.servings} pers.
+          {formatMinutes(recipe.prepTime + recipe.cookTime)} · {recipe.servings} pers.
         </p>
 
         <div className="mt-2 flex flex-wrap gap-2">

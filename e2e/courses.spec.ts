@@ -132,3 +132,40 @@ test('les filtres des recettes répondent, et restent au retour d’une fiche', 
   await page.getByLabel('Filtrer par temps maximum').selectOption('45')
   await expect(titles).toHaveText(['Risotto aux champignons'])
 })
+
+test('la photo partagée avec une copie reste tant qu’une recette l’affiche', async ({ page, account }) => {
+  const [recipe] = account.rows('recipes')
+  const image_url = 'https://demo.supabase.co/storage/v1/object/public/recipe-images/public/plat.jpg'
+  account.tables.recipes = [
+    { ...recipe, image_url },
+    { ...recipe, id: 8, title: 'Risotto (copie)', image_url },
+  ]
+  const erased: string[] = []
+  await page.route('**/storage/v1/object/recipe-images', (route) => {
+    if (route.request().method() === 'DELETE') erased.push(route.request().postData() ?? '')
+    return route.fulfill({ json: [], headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
+  })
+  const remove = async (id: number) => {
+    await page.goto(`/recipes/${id}`)
+    await page.getByRole('button', { name: /Supprimer/ }).first().click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click()
+    await expect(page).toHaveURL(/\/recipes$/)
+  }
+
+  await remove(8)
+  expect(account.rows('recipes')).toHaveLength(1)
+  expect(erased).toHaveLength(0)
+
+  await remove(7)
+  await expect.poll(() => erased.length).toBe(1)
+  expect(erased[0]).toContain('public/plat.jpg')
+})
+
+test('le profil s’enregistre même sans bio', async ({ page, account }) => {
+  account.tables.profiles = [{ user_id: USER_ID, username: 'Alex', bio: null, avatar_url: null, role: 'user' }]
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Modifier le profil' }).click()
+  await page.getByPlaceholder(/^Exemple : Chloé, Maxime/).fill('Sam')
+  await page.getByRole('button', { name: 'Enregistrer le profil' }).click()
+  await expect.poll(() => account.rows('profiles')[0]?.username).toBe('Sam')
+})

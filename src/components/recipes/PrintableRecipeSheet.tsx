@@ -1,3 +1,4 @@
+import { formatMinutes } from '../../lib/kitchenDuration'
 import { LOGO_SRC } from '../../data/brand'
 import type { Recipe } from '../../types/recipe'
 
@@ -103,20 +104,20 @@ export default function PrintableRecipeSheet({
           <div className="rounded-xl border border-stone-200 p-3">
             <p className="text-xs font-medium text-stone-500">Préparation</p>
             <p className="mt-1 font-black text-stone-950">
-              {recipe.prepTime} min
+              {formatMinutes(recipe.prepTime)}
             </p>
           </div>
 
           <div className="rounded-xl border border-stone-200 p-3">
             <p className="text-xs font-medium text-stone-500">Cuisson</p>
             <p className="mt-1 font-black text-stone-950">
-              {recipe.cookTime} min
+              {formatMinutes(recipe.cookTime)}
             </p>
           </div>
 
           <div className="rounded-xl border border-stone-200 p-3">
             <p className="text-xs font-medium text-stone-500">Total</p>
-            <p className="mt-1 font-black text-stone-950">{totalTime} min</p>
+            <p className="mt-1 font-black text-stone-950">{formatMinutes(totalTime)}</p>
           </div>
 
           <div className="rounded-xl border border-stone-200 p-3">

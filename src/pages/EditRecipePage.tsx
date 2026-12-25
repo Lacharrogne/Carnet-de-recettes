@@ -6,7 +6,7 @@ import type { RecipeFormValues } from '../components/recipes/RecipeForm'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
 import {
-  deleteRecipeImageByUrl,
+  releaseRecipeImage,
   getRecipeById,
   getRecipes,
   updateRecipe,
@@ -86,13 +86,7 @@ export default function EditRecipePage() {
         ...(isDraft ? { status: 'published' as const } : {}),
       })
 
-      if (imageFile && oldImageUrl) {
-        try {
-          await deleteRecipeImageByUrl(oldImageUrl)
-        } catch (error) {
-          console.warn("L'ancienne image n'a pas pu être supprimée.", error)
-        }
-      }
+      if (imageFile) await releaseRecipeImage(oldImageUrl)
 
       navigate(`/recipes/${updatedRecipe.id}`)
     } catch (error) {
@@ -127,13 +121,7 @@ export default function EditRecipePage() {
         status: 'draft',
       })
 
-      if (imageFile && oldImageUrl) {
-        try {
-          await deleteRecipeImageByUrl(oldImageUrl)
-        } catch (error) {
-          console.warn("L'ancienne image n'a pas pu être supprimée.", error)
-        }
-      }
+      if (imageFile) await releaseRecipeImage(oldImageUrl)
 
       navigate('/my-recipes')
     } catch (error) {

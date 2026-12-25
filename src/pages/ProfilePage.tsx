@@ -1,3 +1,4 @@
+import { formatMinutes } from '../lib/kitchenDuration'
 import StatCard from '../components/ui/StatCard'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -558,7 +559,7 @@ export default function ProfilePage() {
                   </h3>
 
                   <p className="mt-2 text-sm text-stone-500">
-                    {recipe.prepTime + recipe.cookTime} min · {recipe.servings}{' '}
+                    {formatMinutes(recipe.prepTime + recipe.cookTime)} · {recipe.servings}{' '}
                     pers.
                   </p>
                 </div>
