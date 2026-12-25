@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useDialogs } from '../../context/dialogContext'
 import {
@@ -11,7 +11,12 @@ import {
 import { saveAdvice } from '../../lib/saveAdvice'
 import { refreshShopping } from '../../lib/shoppingSync'
 import { useListSharing } from '../../lib/useListSharing'
-import { createListInvite, removeListShare } from '../../services/shoppingShares'
+import {
+  cancelPendingInvites,
+  createListInvite,
+  fetchPendingInvite,
+  removeListShare,
+} from '../../services/shoppingShares'
 import Alert from '../ui/Alert'
 import Button from '../ui/Button'
 
@@ -19,10 +24,30 @@ import Button from '../ui/Button'
 export default function ShareListCard({ userId }: { userId: string }) {
   const { confirm } = useDialogs()
   const { shares, isAvailable } = useListSharing()
-  const [invite, setInvite] = useState({ url: '', membersBefore: 0 })
+  // `canCancel` : faux tant que la migration 0035 n'est pas passée.
+  const [invite, setInvite] = useState({ url: '', membersBefore: 0, canCancel: false })
   const [isCopied, setIsCopied] = useState(false)
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState('')
+
+  // Un lien déjà créé reste valable : on le remontre, pour le renvoyer ou l'annuler.
+  const memberCount = shares.filter((share) => share.ownerId === userId).length
+  useEffect(() => {
+    if (!isAvailable) return
+    let isCurrent = true
+    fetchPendingInvite()
+      .then((code) => {
+        if (!isCurrent || !code) return
+        const url = buildInviteUrl(window.location.origin, code)
+        setInvite({ url, membersBefore: memberCount, canCancel: true })
+      })
+      .catch(() => {
+        // Sans réseau : la carte propose simplement un nouveau lien.
+      })
+    return () => {
+      isCurrent = false
+    }
+  }, [isAvailable, memberCount])
 
   // Sans réseau : on garde l'indication de partage, sans proposer d'y toucher.
   if (!isAvailable) return null
@@ -48,8 +73,20 @@ export default function ShareListCard({ userId }: { userId: string }) {
     run(async () => {
       setIsCopied(false)
       const code = await createListInvite()
-      setInvite({ url: buildInviteUrl(window.location.origin, code), membersBefore: members.length })
+      const canCancel = (await fetchPendingInvite().catch(() => null)) === code
+      setInvite({
+        url: buildInviteUrl(window.location.origin, code),
+        membersBefore: members.length,
+        canCancel,
+      })
     }, 'Le lien n’a pas pu être créé.')
+
+  const cancelLink = () =>
+    run(async () => {
+      await cancelPendingInvites(userId)
+      setInvite({ url: '', membersBefore: 0, canCancel: false })
+      setIsCopied(false)
+    }, 'Le lien n’a pas pu être annulé, il reste valable.')
 
   async function copyLink() {
     try {
@@ -163,6 +200,11 @@ export default function ShareListCard({ userId }: { userId: string }) {
                 {'share' in navigator && (
                   <Button type="button" variant="secondary" onClick={sendLink}>
                     Envoyer
+                  </Button>
+                )}
+                {invite.canCancel && (
+                  <Button type="button" variant="secondary" disabled={isBusy} onClick={() => void cancelLink()}>
+                    Annuler ce lien
                   </Button>
                 )}
               </div>
