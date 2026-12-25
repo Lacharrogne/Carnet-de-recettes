@@ -235,3 +235,15 @@ test('un lien d’invitation se retrouve après rechargement et s’annule', asy
   await expect(link).toHaveCount(0)
   expect(account.rows('shopping_invites')).toHaveLength(0)
 })
+
+test('le planning et la liste s’impriment sans page blanche', async ({ page }) => {
+  await page.goto('/shopping-list')
+  await addItem(page, 'tomates')
+  await expect(tick(page, /^Cocher .*tomates/i)).toBeVisible()
+  for (const path of ['/shopping-list', '/planning']) {
+    await page.goto(path)
+    await expect(page.locator('main .pop-title').first()).toBeVisible()
+    const file = (await page.pdf({ format: 'A4' })).toString('latin1')
+    expect(file.match(/\/Type\s*\/Page\b/g)?.length, path).toBeLessThanOrEqual(2)
+  }
+})

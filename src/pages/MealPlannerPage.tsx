@@ -655,7 +655,7 @@ export default function MealPlannerPage() {
         meals={MEALS}
       />
 
-      <section className="space-y-10">
+      <section className="screen-planning space-y-10">
         <div className="pop-hero">
               <p className="pop-eyebrow">Planning de semaine</p>
 
