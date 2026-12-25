@@ -215,3 +215,23 @@ test('le menu Collection reste entier à l’écran sur téléphone', async ({ p
   await page.keyboard.press('Escape')
   await expect(field).toHaveCount(0)
 })
+
+test('un lien d’invitation se retrouve après rechargement et s’annule', async ({ page, account }) => {
+  account.tables.shopping_invites = []
+  account.procedures.list_shopping_shares = () => []
+  account.procedures.create_shopping_invite = () => {
+    const code = 'a'.repeat(32)
+    const expires_at = new Date(Date.now() + 7 * 86_400_000).toISOString()
+    account.rows('shopping_invites').push({ code, owner_id: USER_ID, created_at: new Date().toISOString(), expires_at, used_at: null })
+    return code
+  }
+  await page.goto('/shopping-list')
+  await page.getByRole('button', { name: 'Créer un lien' }).click()
+  const link = page.getByLabel('Lien d’invitation')
+  await expect(link).toHaveValue(/\/a{32}$/)
+  await page.reload()
+  await expect(link).toHaveValue(/\/a{32}$/)
+  await page.getByRole('button', { name: 'Annuler ce lien' }).click()
+  await expect(link).toHaveCount(0)
+  expect(account.rows('shopping_invites')).toHaveLength(0)
+})

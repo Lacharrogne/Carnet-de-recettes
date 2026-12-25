@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Annuler un lien de partage de la liste de courses (#82)
+
+- **Ce qui change** : un lien déjà créé reste affiché après un rechargement, avec « Annuler ce lien ».
+- **Pourquoi** : un lien envoyé à la mauvaise personne restait valable 7 jours, et au bout de 5 liens il fallait attendre pour en créer un autre.
+- **À savoir** : le bouton apparaît une fois la migration `0035` (dépôt vitrine-carnet) exécutée. Avant, la carte fonctionne comme aujourd'hui.
+
 ### Menu « Collection » visible sur téléphone (#81)
 
 - **Ce qui change** : sur une recette à soi, le menu « Collection » s'ouvre en entier à l'écran. Il se referme en touchant ailleurs ou avec Échap. Le champ anti-gaspi du mode frigo est annoncé correctement aux lecteurs d'écran. L'import, le profil et la page des relations ne débordent plus sur petit écran avec texte agrandi.
