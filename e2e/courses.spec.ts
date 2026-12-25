@@ -263,3 +263,10 @@ test('retirer sa photo de profil l’enlève et efface le fichier', async ({ pag
   await expect.poll(() => account.rows('profiles')[0]?.avatar_url).toBe('')
   await expect.poll(() => erased.join()).toContain(`${USER_ID}/avatar-1.jpg`)
 })
+
+test('se déconnecter ne ferme que la session de cet appareil', async ({ page }) => {
+  await page.goto('/profile')
+  const logout = page.waitForRequest(/\/auth\/v1\/logout/)
+  await page.locator('main').getByRole('button', { name: 'Déconnexion' }).click()
+  expect((await logout).url()).toContain('scope=local')
+})

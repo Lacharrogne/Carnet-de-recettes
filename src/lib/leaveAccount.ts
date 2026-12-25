@@ -13,7 +13,7 @@ export async function leaveAccount(): Promise<boolean> {
   if (!navigator.onLine) return false
   const userId = readStoredUser()?.id
   await pausePush(supabase)
-  const { error } = await supabase.auth.signOut()
+  const { error } = await supabase.auth.signOut({ scope: 'local' })
   if (error && readStoredUser()) return false
   if (userId) {
     shoppingList.forget(userId)
