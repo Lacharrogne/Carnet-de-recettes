@@ -12,6 +12,20 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Filtres, recherche, frigo, courses et planning : grande vérification (#77)
+
+- **Ce qui change** :
+  - **Filtres** : un tri, un temps ou un régime suffit à afficher des recettes, « Voir toutes les recettes » est proposé, et les choix restent quand on revient d'une fiche ou qu'on recharge. Sur téléphone, un bouton annonce le nombre de résultats sous les filtres. Une recette sans durée n'est plus classée « rapide ».
+  - **Régimes** : « Végétarien » est ajouté. Un gâteau à la farine n'est plus « sans gluten », un bouillon de volaille n'est plus végétarien.
+  - **Recherche** : accents, pluriels et ordre des mots ne comptent plus, et « ail » ne trouve plus « volaille ».
+  - **Frigo** : « lait » ne valide plus « laitue », le sel et l'eau ne sont plus réclamés, la liste reste après rechargement.
+  - **Nutrition et coût** : quantités relues (« 1 1/2 », « 3 cuillères à soupe », « 80 de beurre »). Un gâteau annoncé à 9 339 kcal par part passe à 552.
+  - **Courses** : « 6 œufs, 500 g pâtes, lait » crée trois articles, rayons corrigés, rayons « Boulangerie » et « Maison et hygiène » ajoutés.
+  - **Planning** : une semaine générée ne sort plus du régime choisi, ne sert pas deux fois le même plat dans la journée, et remplacer un repas retire ses anciens ingrédients des courses. La fenêtre de choix tient sur un téléphone.
+  - **Recette collée** : les durées sur la ligne suivante et « Préparation (3 étapes) » sont compris ; la description est facultative.
+- **Pourquoi** : certains filtres donnaient des résultats faux ou vides. La cause était commune : les aliments étaient cherchés comme des bouts de texte, et non comme des mots.
+- **À savoir** : `src/lib/foodWords.ts` est la seule façon de lire un ingrédient. Régimes, frigo, courses, nutrition et recettes proches passent par lui : ne pas refaire de recherche avec `includes`. Les régimes restent une estimation d'après les ingrédients écrits.
+
 ### Un onglet resté ouvert récupère la nouvelle version (#76)
 
 - **Ce qui change** : après une mise en ligne, ouvrir une page depuis un onglet resté ouvert recharge le carnet une fois, puis affiche la page. Les fichiers disparus répondent maintenant « introuvable » au lieu de la page d'accueil. Les situations normales (mot de passe faux, session expirée, réseau coupé) ne sont plus signalées comme des erreurs.

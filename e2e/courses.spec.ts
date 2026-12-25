@@ -100,3 +100,35 @@ test('les pages s’ouvrent sans erreur sur un téléphone', async ({ page }) =>
     await expectPageOk(page, path)
   }
 })
+
+test('les filtres des recettes répondent, et restent au retour d’une fiche', async ({ page, account }) => {
+  const [risotto] = account.rows('recipes')
+  account.rows('recipes').push(
+    { ...risotto, id: 8, title: 'Gâteau aux noix', category: 'Sucré', prep_time: 0, cook_time: 0, ingredients: ['150 g de farine', '3 œufs'] },
+    { ...risotto, id: 9, title: 'Tourte', cook_time: 60, ingredients: ['400 g de poulet', '25 cl de crème fraîche', 'bouillon de volaille'] },
+  )
+  const titles = page.locator('article h3')
+  await page.goto('/recipes')
+  const search = page.getByLabel('Rechercher une recette')
+
+  // Un tri seul montre déjà des recettes.
+  await page.getByLabel('Trier les recettes').selectOption('time')
+  await expect(titles).toHaveText(['Risotto aux champignons', 'Tourte', 'Gâteau aux noix'])
+
+  await search.fill('creme FRAICHE')
+  await expect(titles).toHaveText(['Tourte'])
+  await titles.first().click()
+  await expect(page.locator('h1').first()).toHaveText('Tourte')
+  await page.goBack()
+  await expect(search).toHaveValue('creme FRAICHE')
+  await expect(titles).toHaveText(['Tourte'])
+
+  // « ail » n'est pas dans « volaille ».
+  await search.fill('ail')
+  await expect(titles).toHaveCount(0)
+  await search.fill('')
+  await page.getByRole('button', { name: 'Végétarien', exact: true }).click()
+  await expect(titles).toHaveText(['Risotto aux champignons', 'Gâteau aux noix'])
+  await page.getByLabel('Filtrer par temps maximum').selectOption('45')
+  await expect(titles).toHaveText(['Risotto aux champignons'])
+})

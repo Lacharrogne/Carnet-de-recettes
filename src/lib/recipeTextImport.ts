@@ -33,8 +33,20 @@ export function parseDuration(text: string): number {
 }
 
 function findTime(text: string, label: RegExp): number {
-  const match = text.match(new RegExp(`${label.source}\\s*(?:time)?\\s*:?\\s*([^\\n,;|]{1,20})`, 'i'))
-  return match ? Math.min(parseDuration(match[1]), 24 * 60) : 0
+  // Le mot revient souvent (« Préparation : 10 min », puis le titre « Préparation ») :
+  // on garde la première fois où une durée le suit.
+  const pattern = new RegExp(`${label.source}\\s*(?:time)?\\s*:?\\s*([^\\n,;|]{1,20})`, 'gi')
+  for (const match of text.matchAll(pattern)) {
+    const minutes = parseDuration(match[1])
+    if (minutes) return Math.min(minutes, 24 * 60)
+  }
+  const reversed = text.match(new RegExp(`(\\d[^\\n,;|.]{0,14}?)\\s*de\\s+${label.source}`, 'i'))
+  return reversed ? Math.min(parseDuration(reversed[1]), 24 * 60) : 0
+}
+
+/** Une durée seule sur sa ligne (« 15 min », « 1 h 30 », « - » quand il n'y en a pas). */
+function isLoneDuration(line: string) {
+  return /^(?:[-–—]|\d+\s*(?:h(?:eures?)?\s*(?:\d+\s*(?:min\w*|mn)?)?|min\w*|mn))$/i.test(line)
 }
 
 function isMetaLine(line: string) {
@@ -50,7 +62,7 @@ export function parseRecipeText(raw: string): ImportedRecipe | null {
   const nonEmpty = lines.filter(Boolean)
   if (nonEmpty.length < 2) return null
 
-  const servingsMatch = raw.match(/(?:pour\s+)?(\d{1,2})\s*(?:personnes?|pers\b|parts?|portions?|couverts?)/i)
+  const servingsMatch = raw.match(/(?:pour\s+)?\b(\d{1,2})\s*(?:personnes?|pers\b|parts?|portions?|couverts?)/i)
   const prepTime = findTime(raw, /pr[ée]paration/)
   const cookTime = findTime(raw, /cuisson/)
 
@@ -61,15 +73,17 @@ export function parseRecipeText(raw: string): ImportedRecipe | null {
   let section: 'intro' | 'ingredients' | 'steps' = 'intro'
   let sawHeader = false
 
-  for (const line of lines) {
-    if (!line) continue
+  for (const [index, line] of nonEmpty.slice(0, MAX_LINES).entries()) {
+    // « Préparation : » suivi de « 15 min » : une durée, pas le début des étapes.
+    if (isLoneDuration(line)) continue
+    if (title && isMetaLine(line) && isLoneDuration(nonEmpty[index + 1] ?? '')) continue
 
     if (INGREDIENTS_HEADER.test(line) && line.length < 60) {
       section = 'ingredients'
       sawHeader = true
       continue
     }
-    if (STEPS_HEADER.test(line) && line.length < 60 && !/\d/.test(line.replace(/^.*?:/, ''))) {
+    if (STEPS_HEADER.test(line) && line.length < 60 && !/\d/.test(line.replace(/^.*?:|\(.*?\)/g, ''))) {
       section = 'steps'
       sawHeader = true
       continue
@@ -99,9 +113,11 @@ export function parseRecipeText(raw: string): ImportedRecipe | null {
     if (!item) continue
     if (section === 'ingredients') {
       if (isMetaLine(item) && !QUANTITY_START.test(item)) continue
+      // « Pour la pâte : » annonce une partie de la recette, ce n'est pas un article.
+      if (/:$/.test(item) && !/\d/.test(item)) continue
       ingredients.push(item)
     } else {
-      steps.push(item)
+      steps.push(item.replace(/^\d+\s*[-–]\s+/, ''))
     }
   }
 

@@ -130,7 +130,7 @@ export default function RecipeBadgesPanel({
               </div>
 
               <p className="mt-2 text-sm font-semibold text-stone-500">
-                {recipeCount} / {nextBadge.minRecipes} recettes publiées
+                {recipeCount} / {nextBadge.minRecipes} recette{nextBadge.minRecipes > 1 ? 's' : ''} publiée{nextBadge.minRecipes > 1 ? 's' : ''}
               </p>
             </>
           ) : (

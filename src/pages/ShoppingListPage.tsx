@@ -14,6 +14,7 @@ import {
   groupLinesByCategory,
   type ShoppingLine,
   type ShoppingSection,
+  splitShoppingInput,
 } from '../lib/shoppingAggregation'
 import { useAuth } from '../context/useAuth'
 import { saveAdvice } from '../lib/saveAdvice'
@@ -119,14 +120,22 @@ export default function ShoppingListPage() {
   function handleAddItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (!newItemText.trim() || !userId) {
+    const texts = splitShoppingInput(newItemText)
+    if (texts.length === 0 || !userId) {
       setErrorMessage('Écrivez un ingrédient avant de l’ajouter.')
       return
     }
 
-    changeItems((current) => [newShoppingItem(newItemText, userId), ...current])
+    changeItems((current) => [
+      ...texts.map((text) => newShoppingItem(text, userId)).reverse(),
+      ...current,
+    ])
     setNewItemText('')
-    setSuccessMessage('Ingrédient ajouté à votre liste de courses.')
+    setSuccessMessage(
+      texts.length > 1
+        ? `${texts.length} ingrédients ajoutés à votre liste de courses.`
+        : 'Ingrédient ajouté à votre liste de courses.',
+    )
   }
 
   function handleToggleLine(line: ShoppingLine) {

@@ -1,4 +1,17 @@
 import type { ShoppingListItem } from '../services/shoppingList'
+import { foodPhrase, foodTokens, foodWords, genericFood, singularWord } from './foodWords'
+import { adjustIngredientAgreement } from './ingredientScaling'
+
+/**
+ * « 6 œufs, 500 g pâtes, lait » : trois articles. La virgule d'un nombre
+ * (« 1,5 l ») et ce qui est entre parenthèses ne séparent rien.
+ */
+export function splitShoppingInput(text: string): string[] {
+  return text
+    .split(/(?:[;\n]|,(?!\d)|(?<!\d),)(?![^(]*\))/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
 
 // Agrégation de la liste de courses : normalisation des intitulés,
 // parsing des quantités/unités, regroupement par rayon. Logique pure.
@@ -17,14 +30,18 @@ export type QuantityInfo = {
   unitKind: UnitKind
   singularUnit: string
   pluralUnit: string
+  /** Nom simplifié (« creme fraiche »), pour comparer. */
   name: string
+  /** Nombre tel qu'écrit, avant conversion de l'unité. */
+  writtenValue: number
+  /** Ce qui suit l'unité, tel qu'écrit (« de crème fraîche »). */
+  writtenName: string
 }
 
 type ParsedShoppingItem = ShoppingListItem & {
   category: string
   categoryEmoji: string
   normalizedName: string
-  displayName: string
   quantityInfo: QuantityInfo | null
 }
 
@@ -58,123 +75,78 @@ const FALLBACK_CATEGORY: ShoppingCategory = {
   terms: [],
 }
 
+const terms = (list: string) =>
+  list.trim().split(/\s+/).map((word) => (word.includes('_') ? word : singularWord(word)))
+
+/** Rayon de chaque aliment (mots entiers, noms de `foodWords.ts`). */
 const CATEGORIES: ShoppingCategory[] = [
   {
     label: 'Fruits et légumes',
     emoji: '🥦',
-    terms: [
-      'ail',
-      'aubergine',
-      'avocat',
-      'banane',
-      'carotte',
-      'champignon',
-      'citron',
-      'concombre',
-      'courgette',
-      'echalote',
-      'fraise',
-      'framboise',
-      'legume',
-      'melon',
-      'oignon',
-      'orange',
-      'poire',
-      'poireau',
-      'poivron',
-      'pomme',
-      'pomme terre',
-      'patate',
-      'salade',
-      'tomate',
-    ],
+    terms: terms(`ail oignon echalote carotte tomate courgette aubergine poivron piment poireau champignon salade endive cresson concombre cornichon
+      epinard brocoli chou chou_fleur chou_bruxelles chou_rave kale blette bette courge courgeon potiron potimarron butternut citrouille betterave navet panais rutabaga topinambour radis
+      celeri fenouil artichaut asperge haricot_vert petit_pois feve pomme_terre patate_douce manioc legume crudite germe pousse avocat gingembre citronnelle
+      pomme poire banane orange citron clementine mandarine pamplemousse pomelo fraise framboise myrtille mure cassis groseille cerise abricot peche nectarine
+      brugnon prune mirabelle raisin ananas mangue papaye kiwi rhubarbe melon pasteque figue datte grenade litchi coing kaki fruit
+      basilic persil coriandre menthe ciboulette aneth estragon cerfeuil sauge oseille herbe`),
   },
   {
     label: 'Viandes et poissons',
     emoji: '🥩',
-    terms: [
-      'bacon',
-      'boeuf',
-      'canard',
-      'dinde',
-      'jambon',
-      'lardon',
-      'merguez',
-      'poisson',
-      'porc',
-      'poulet',
-      'saumon',
-      'thon',
-      'viande',
-    ],
+    terms: terms(`viande boeuf veau porc agneau mouton steak bavette entrecote rumsteck roti poulet poule volaille dinde canard magret pintade caille lapin
+      jambon jambonneau lardon lard bacon pancetta coppa speck bresaola chorizo salami saucisse saucisson chipolata merguez boudin andouillette rosette rillette terrine foie
+      gesier charcuterie allumette escalope poisson lotte raie bar cabillaud morue haddock hareng surimi crevette gamba langoustine homard crabe moule huitre
+      palourde saint_jacques calamar encornet seiche poulpe anchois oeuf_lompe`),
   },
   {
     label: 'Crèmerie',
     emoji: '🥛',
-    terms: [
-      'beurre',
-      'cheddar',
-      'comte',
-      'creme',
-      'emmental',
-      'fromage',
-      'gruyere',
-      'lait',
-      'mozzarella',
-      'oeuf',
-      'parmesan',
-      'yaourt',
-    ],
+    terms: terms('lait beurre margarine creme chantilly fromage fromage_blanc fromage_frais yaourt faisselle kefir oeuf lait_soja lait_avoine lait_riz lait_noisette creme_soja creme_avoine yaourt_soja yaourt_coco  tofu'),
+  },
+  {
+    label: 'Boulangerie',
+    emoji: '🥖',
+    terms: terms('pain baguette mie bagel bun brioche croissant viennoiserie toast pita naan wrap tortilla focaccia ciabatta biscotte crouton'),
   },
   {
     label: 'Épicerie salée',
     emoji: '🧂',
-    terms: [
-      'bouillon',
-      'farine',
-      'huile',
-      'lentille',
-      'mais',
-      'moutarde',
-      'olive',
-      'pate',
-      'poivre',
-      'quinoa',
-      'riz',
-      'sel',
-      'semoule',
-      'sauce',
-      'vinaigre',
-    ],
+    terms: terms(`pate gnocchi ravioli vermicelle vermicelle_riz riz semoule semoule_mais boulgour quinoa couscous ble polenta sarrasin orge epeautre lentille pois_chiche pois_casse haricot haricot_rouge
+      haricot_blanc mais olive capre conserve bouillon sauce sauce_soja sauce_tomate concentre_tomate nuoc_mam ketchup mayonnaise moutarde vinaigre huile sel poivre epice muscade
+      paprika curry curcuma cumin piment_espelette ras safran cannelle girofle quatre_epices badiane cardamome thym laurier romarin origan marjolaine sarriette bouquet_garni
+      farine farine_riz farine_mais farine_sarrasin farine_epeautre farine_pois_chiche farine_chataigne maizena fecule chapelure panure panko pate_brisee pate_feuilletee pate_sablee pate_filo pate_pizza pate_pain pate_curry miso
+      lait_coco creme_coco tahini wasabi gari algue nori seitan soja chip cracker pesto thon sardine maquereau tapenade houmou beurre_cacahuete creme_balsamique`),
   },
   {
     label: 'Épicerie sucrée',
     emoji: '🍫',
-    terms: [
-      'amande',
-      'biscuit',
-      'cacao',
-      'caramel',
-      'chocolat',
-      'levure',
-      'miel',
-      'noisette',
-      'sucre',
-      'vanille',
-    ],
+    terms: terms(`sucre miel sirop confiture compote chocolat cacao pepite pate_tartiner nutella biscuit speculoo cookie boudoir madeleine gateau caramel bonbon chamallow
+      vanille levure levure_chimique bicarbonate gelatine agar colorant arome extrait fleur_oranger noix noisette amande pecan cajou pistache cacahuete pignon coco graine
+      sesame chia lin tournesol avoine flocon flocon_avoine muesli granola cereale pate_amande creme_marron marron chataigne pruneau raisin_sec cranberry meringue praline lait_amande creme_amande creme_cassis farine_coco farine_amande`),
   },
   {
     label: 'Surgelés',
     emoji: '❄️',
-    terms: ['surgele', 'glace'],
+    terms: terms('surgele glace sorbet glacon'),
   },
   {
     label: 'Boissons',
     emoji: '🥤',
-    terms: ['cafe', 'coca', 'eau', 'jus', 'limonade', 'sirop', 'the'],
+    terms: terms('eau cafe the tisane infusion jus coca soda limonade schweppes vin biere cidre champagne rhum cognac porto liqueur boisson'),
+  },
+  {
+    label: 'Maison et hygiène',
+    emoji: '🧽',
+    terms: terms(`papier essuie sopalin mouchoir lessive adoucissant eponge liquide_vaisselle vaisselle nettoyant javel poubelle aluminium
+      cellophane savon shampoing shampooing dentifrice deodorant coton couche croquette litiere pile ampoule allume bougie`),
   },
   FALLBACK_CATEGORY,
 ]
+
+/** Aliment → rayon. */
+const CATEGORY_OF = new Map(
+  CATEGORIES.flatMap((category) => category.terms.map((term) => [term, category] as const)),
+)
 
 const UNIT_DEFINITIONS: UnitDefinition[] = [
   {
@@ -202,6 +174,22 @@ const UNIT_DEFINITIONS: UnitDefinition[] = [
     kind: 'volume',
   },
   {
+    variants: ['dl'],
+    baseUnit: 'ml',
+    multiplier: 100,
+    singular: 'dl',
+    plural: 'dl',
+    kind: 'volume',
+  },
+  {
+    variants: ['mg'],
+    baseUnit: 'g',
+    multiplier: 0.001,
+    singular: 'mg',
+    plural: 'mg',
+    kind: 'weight',
+  },
+  {
     variants: ['cl'],
     baseUnit: 'ml',
     multiplier: 10,
@@ -218,7 +206,7 @@ const UNIT_DEFINITIONS: UnitDefinition[] = [
     kind: 'volume',
   },
   {
-    variants: ['cuillere a soupe', 'cuillere soupe', 'cas'],
+    variants: ['cuillere a soupe', 'cuillere soupe', 'cuill a soupe', 'c a soupe', 'c a s', 'c soupe', 'cas', 'cs'],
     baseUnit: 'cuillere-a-soupe',
     multiplier: 1,
     singular: 'cuillère à soupe',
@@ -226,7 +214,7 @@ const UNIT_DEFINITIONS: UnitDefinition[] = [
     kind: 'container',
   },
   {
-    variants: ['cuillere a cafe', 'cuillere cafe', 'cac'],
+    variants: ['cuillere a cafe', 'cuillere cafe', 'cuill a cafe', 'c a cafe', 'c a c', 'c cafe', 'cac', 'cc'],
     baseUnit: 'cuillere-a-cafe',
     multiplier: 1,
     singular: 'cuillère à café',
@@ -281,6 +269,36 @@ const UNIT_DEFINITIONS: UnitDefinition[] = [
     plural: 'gousses',
     kind: 'container',
   },
+  ...(
+    [
+      ['feuille', 'feuilles'],
+      ['brin', 'brins'],
+      ['branche', 'branches'],
+      ['botte', 'bottes'],
+      ['bouquet', 'bouquets'],
+      ['poignée', 'poignées'],
+      ['pot', 'pots'],
+      ['bocal', 'bocaux'],
+      ['conserve', 'conserves'],
+      ['brique', 'briques'],
+      ['cube', 'cubes'],
+      ['boule', 'boules'],
+      ['bol', 'bols'],
+      ['tasse', 'tasses'],
+      ['paquet', 'paquets'],
+      ['barquette', 'barquettes'],
+      ['bouteille', 'bouteilles'],
+      ['rouleau', 'rouleaux'],
+      ['goutte', 'gouttes'],
+    ] as const
+  ).map(([singular, plural]): UnitDefinition => ({
+    variants: [singular, plural].map((word) => word.replace('é', 'e')),
+    baseUnit: singular.replace('é', 'e'),
+    multiplier: 1,
+    singular,
+    plural,
+    kind: 'container',
+  })),
 ]
 
 const STOP_WORDS = [
@@ -337,27 +355,6 @@ const UNIT_WORDS = [
   'boules',
 ]
 
-const PRETTY_NAMES: Record<string, { singular: string; plural: string }> = {
-  ail: { singular: 'ail', plural: 'ail' },
-  boeuf: { singular: 'bœuf', plural: 'bœuf' },
-  cafe: { singular: 'café', plural: 'cafés' },
-  creme: { singular: 'crème', plural: 'crèmes' },
-  echalote: { singular: 'échalote', plural: 'échalotes' },
-  gruyere: { singular: 'gruyère', plural: 'gruyères' },
-  mais: { singular: 'maïs', plural: 'maïs' },
-  oeuf: { singular: 'œuf', plural: 'œufs' },
-  pate: { singular: 'pâtes', plural: 'pâtes' },
-  surgele: { singular: 'surgelé', plural: 'surgelés' },
-  the: { singular: 'thé', plural: 'thés' },
-  tomate: { singular: 'tomate', plural: 'tomates' },
-  oignon: { singular: 'oignon', plural: 'oignons' },
-  pomme: { singular: 'pomme', plural: 'pommes' },
-  'pomme terre': {
-    singular: 'pomme de terre',
-    plural: 'pommes de terre',
-  },
-}
-
 function normalizeText(value: string) {
   return value
     .toLowerCase()
@@ -386,7 +383,7 @@ export function singularizeText(value: string) {
   return value
     .split(' ')
     .map((word) => {
-      if (word.length > 3 && word.endsWith('s')) {
+      if (word.length > 3 && /[sx]$/.test(word)) {
         return word.slice(0, -1)
       }
 
@@ -416,124 +413,89 @@ function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-function getIngredientLabel(normalizedName: string, quantity = 1) {
-  const cleanedName = cleanIngredientName(normalizedName) || normalizedName
-  const prettyName = PRETTY_NAMES[cleanedName]
+function getCategoryForItem(value: string): ShoppingCategory {
+  if (/ surgele /.test(foodPhrase(value))) return CATEGORY_OF.get('surgele') ?? FALLBACK_CATEGORY
 
-  if (prettyName) {
-    return quantity > 1 ? prettyName.plural : prettyName.singular
+  // « papier cuisson », « jus de citron » : ces mots passent avant l'aliment.
+  const first = foodWords(value).find((word) => !/^\d/.test(word) && !UNIT_WORDS.includes(word))
+  if (first === 'jus' && !/^\s*\d+([.,]\d+)?\s*c/i.test(value)) return CATEGORY_OF.get('jus') ?? FALLBACK_CATEGORY
+
+  for (const token of foodTokens(value)) {
+    const category = CATEGORY_OF.get(token) ?? CATEGORY_OF.get(genericFood(token))
+    if (category) return category
   }
-
-  if (quantity > 1 && cleanedName.length > 3 && !cleanedName.endsWith('s')) {
-    return `${cleanedName}s`
-  }
-
-  return cleanedName
+  return FALLBACK_CATEGORY
 }
 
-function formatDisplayName(value: string) {
-  const cleanedName = cleanIngredientName(value)
-
-  if (!cleanedName) {
-    return value.trim()
-  }
-
-  return capitalize(getIngredientLabel(cleanedName, 1))
+const FRACTIONS: Record<string, string> = {
+  '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅛': '1/8',
 }
 
-function getCategoryForItem(value: string) {
-  const normalizedValue = cleanIngredientName(value)
-
-  return (
-    CATEGORIES.find((currentCategory) =>
-      currentCategory.terms.some((term) => normalizedValue.includes(term)),
-    ) ?? FALLBACK_CATEGORY
-  )
+function numberOf(text: string): number {
+  const [top, bottom] = text.split('/')
+  return bottom ? Number(top) / Number(bottom) : Number(text.replace(',', '.'))
 }
 
-function parseQuantityValue(value: string) {
-  if (value.includes('/')) {
-    const [topValue, bottomValue] = value.split('/').map(Number)
+// « 2 », « 1,5 », « 1/2 », « 1 1/2 », et la borne haute de « 2 à 3 », « 2-3 ».
+const NUMBER = '\\d+\\s*\\/\\s*\\d+|\\d+(?:[.,]\\d+)?'
+const LEADING_QUANTITY = new RegExp(
+  `^(?:(?:environ|env|a peu pres|quelque)\\.? )?(?:(\\d+) (?=\\d+\\/\\d))?(${NUMBER})(?:\\s*(?:-|a|ou)\\s*(${NUMBER}))?\\s*(.*)$`,
+)
 
-    if (!topValue || !bottomValue) {
-      return null
-    }
+const UNITS_BY_VARIANT = UNIT_DEFINITIONS.flatMap((unit) =>
+  unit.variants.map((variant) => ({ unit, variant })),
+).sort((first, second) => second.variant.length - first.variant.length)
 
-    return topValue / bottomValue
+/** Les `count` derniers mots du texte d'origine, avec leurs accents. */
+function writtenTail(value: string, tail: string): string {
+  let kept = value.trim()
+  // On enlève les premiers caractères tant que le reste contient encore `tail`.
+  while (kept) {
+    const next = kept.slice(1)
+    if (normalizeForQuantity(next).length < tail.length) break
+    kept = next
   }
-
-  const parsedValue = Number(value.replace(',', '.'))
-
-  if (Number.isNaN(parsedValue)) {
-    return null
-  }
-
-  return parsedValue
+  return normalizeForQuantity(kept) === tail ? kept.trim() : tail
 }
 
 export function parseQuantityInfo(
   value: string,
   fallbackName: string,
 ): QuantityInfo | null {
-  const normalizedValue = normalizeForQuantity(value)
-  const quantityMatch = normalizedValue.match(
-    /^(\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s+)?(.*)$/,
+  const readable = value.replace(/(\d?)\s*([½⅓⅔¼¾⅕⅛])/g, (_, whole: string, sign: string) =>
+    whole ? `${whole} ${FRACTIONS[sign]}` : FRACTIONS[sign],
   )
+  // « Farine : 200 g » : la quantité est à la fin.
+  const trailing = readable.match(/^([^\d]+?)\s*[:(-]?\s*(\d+(?:[.,]\d+)?\s*(?:g|gr|kg|ml|cl|dl|l))\s*\)?$/i)
+  const text = trailing ? `${trailing[2]} ${trailing[1]}` : readable
 
-  if (!quantityMatch) {
-    return null
-  }
+  const match = normalizeForQuantity(text).match(LEADING_QUANTITY)
+  if (!match) return null
 
-  const quantityValue = quantityMatch[1]
-  const rest = quantityMatch[2]?.trim() ?? ''
+  const quantity = (match[1] ? Number(match[1]) : 0) + numberOf(match[3] ?? match[2])
+  if (!Number.isFinite(quantity) || quantity <= 0) return null
 
-  if (!quantityValue) {
-    return null
-  }
+  // « c. à soupe » se lit comme « c à soupe ».
+  const rest = match[4].replace(/\b([a-z]{1,5})\.\s*/g, '$1 ').replace(/^cuill(?:eree?s?|eres)\b/, 'cuillere').trim()
+  const found = UNITS_BY_VARIANT.find(({ variant }) => {
+    const after = rest.slice(variant.length)
+    return rest.startsWith(variant) && (after === '' || after.startsWith(' '))
+  })
 
-  const quantity = parseQuantityValue(quantityValue)
-
-  if (!quantity || quantity <= 0) {
-    return null
-  }
-
-  const sortedUnits = [...UNIT_DEFINITIONS].sort(
-    (firstUnit, secondUnit) =>
-      Math.max(...secondUnit.variants.map((variant) => variant.length)) -
-      Math.max(...firstUnit.variants.map((variant) => variant.length)),
-  )
-
-  for (const unit of sortedUnits) {
-    const matchedVariant = unit.variants.find(
-      (variant) => rest === variant || rest.startsWith(`${variant} `),
-    )
-
-    if (!matchedVariant) {
-      continue
-    }
-
-    const restAfterUnit = rest.slice(matchedVariant.length).trim()
-    const cleanedName = cleanIngredientName(restAfterUnit) || fallbackName
-
-    return {
-      baseValue: quantity * unit.multiplier,
-      baseUnit: unit.baseUnit,
-      unitKind: unit.kind,
-      singularUnit: unit.singular,
-      pluralUnit: unit.plural,
-      name: cleanedName,
-    }
-  }
-
-  const cleanedName = cleanIngredientName(rest) || fallbackName
+  // « 80 de beurre » : personne n'achète 80 beurres, l'unité oubliée est le gramme.
+  const isForgottenGram = !found && quantity >= 10 && /^d(?:e|u|es)? /.test(rest)
+  const unit = found?.unit ?? (isForgottenGram ? UNIT_DEFINITIONS.find(({ singular }) => singular === 'g') : undefined)
+  const after = (found ? rest.slice(found.variant.length) : rest).trim()
 
   return {
-    baseValue: quantity,
-    baseUnit: 'piece',
-    unitKind: 'piece',
-    singularUnit: '',
-    pluralUnit: '',
-    name: cleanedName,
+    baseValue: quantity * (unit?.multiplier ?? 1),
+    baseUnit: unit?.baseUnit ?? 'piece',
+    unitKind: unit?.kind ?? 'piece',
+    singularUnit: unit?.singular ?? '',
+    pluralUnit: unit?.plural ?? '',
+    name: cleanIngredientName(after) || fallbackName,
+    writtenValue: quantity,
+    writtenName: after ? writtenTail(text, after) : '',
   }
 }
 
@@ -547,7 +509,6 @@ function parseShoppingItem(item: ShoppingListItem): ParsedShoppingItem {
     category: category.label,
     categoryEmoji: category.emoji,
     normalizedName: quantityInfo?.name ?? normalizedName,
-    displayName: formatDisplayName(quantityInfo?.name ?? item.text),
     quantityInfo,
   }
 }
@@ -585,46 +546,27 @@ function formatQuantityLabel(totalBaseValue: number, quantityInfo: QuantityInfo)
   return formatNumber(totalBaseValue)
 }
 
+/** Une seule ligne : le texte d'origine. Plusieurs : on additionne. */
 function getLineDisplayText(items: ParsedShoppingItem[]) {
-  const quantityInfos = items
-    .map((item) => item.quantityInfo)
-    .filter(Boolean) as QuantityInfo[]
+  const [first] = items
+  const text = capitalize(first.text.trim())
+  if (items.length === 1) return text
 
-  if (quantityInfos.length === items.length && quantityInfos.length > 0) {
-    const firstQuantity = quantityInfos[0]
+  if (!first.quantityInfo) return `${text} ×${items.length}`
 
-    if (!firstQuantity) {
-      return items[0]?.displayName ?? 'Ingrédient'
-    }
+  const total = items.reduce((sum, item) => sum + (item.quantityInfo?.baseValue ?? 0), 0)
+  const { writtenName, unitKind } = first.quantityInfo
+  const label = formatQuantityLabel(total, first.quantityInfo)
 
-    const totalBaseValue = quantityInfos.reduce(
-      (sum, quantityInfo) => sum + quantityInfo.baseValue,
-      0,
-    )
-
-    const quantityLabel = formatQuantityLabel(totalBaseValue, firstQuantity)
-
-    if (firstQuantity.unitKind === 'piece') {
-      const ingredientName = getIngredientLabel(
-        firstQuantity.name,
-        totalBaseValue,
-      )
-
-      return capitalize(`${quantityLabel} ${ingredientName}`)
-    }
-
-    const ingredientName = getIngredientLabel(firstQuantity.name, 1)
-
-    return capitalize(`${quantityLabel} de ${ingredientName}`)
+  if (unitKind === 'piece') {
+    // Accorde le nom (« 1 oignon » + « 2 oignons » = « 3 oignons »).
+    const plural = items.find((item) => (item.quantityInfo?.writtenValue ?? 0) > 1)?.quantityInfo
+    const name = plural?.writtenName ?? writtenName
+    return `${label}${adjustIngredientAgreement(total, ` ${name}`)}`
   }
 
-  const displayName = items[0]?.displayName ?? 'Ingrédient'
-
-  if (items.length > 1) {
-    return `${displayName} ×${items.length}`
-  }
-
-  return displayName
+  const link = /^d(?:e |u |es |['’])/i.test(writtenName) ? '' : /^[aeiouyhéèêœ]/i.test(writtenName) ? 'd’' : 'de '
+  return `${label} ${link}${writtenName}`.trim()
 }
 
 function getLineKey(item: ParsedShoppingItem) {

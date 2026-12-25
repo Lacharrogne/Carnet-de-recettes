@@ -1,5 +1,6 @@
 import { formatMinutes, sliderValueOf } from '../../lib/kitchenDuration'
 import { LONG_RANGE_CURVE } from '../../lib/sliderValues'
+import { searchRecipes } from '../../lib/recipeFilter'
 import { wholeNumber } from '../../lib/wholeNumber'
 import {
   useEffect,
@@ -234,12 +235,10 @@ export default function RecipeForm({
   )
 
   const relatedSearchResults = useMemo(() => {
-    const query = relatedSearch.trim().toLowerCase()
-    if (!query) return []
+    if (!relatedSearch.trim()) return []
 
-    return linkableRecipes
+    return searchRecipes(linkableRecipes, relatedSearch)
       .filter((recipe) => !relatedRecipeIds.includes(recipe.id))
-      .filter((recipe) => recipe.title.toLowerCase().includes(query))
       .slice(0, 6)
   }, [relatedSearch, linkableRecipes, relatedRecipeIds])
 
@@ -778,7 +777,7 @@ export default function RecipeForm({
           </p>
 
           <h3 className="mt-1 text-stone-950 text-xl">
-            Petite description
+            Petite description (facultatif)
           </h3>
         </div>
 
@@ -788,7 +787,6 @@ export default function RecipeForm({
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           rows={4}
-          required
           placeholder="Exemple : une recette simple, familiale, parfaite pour le dimanche soir..."
           className={inputClass}
         />

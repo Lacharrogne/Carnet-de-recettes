@@ -1,3 +1,4 @@
+import { matchesCategory } from '../lib/recipeFilter'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -246,7 +247,7 @@ export default function HomePage() {
   const categoriesWithCount = useMemo(() => {
     return RECIPE_CATEGORIES.map((category) => {
       const count = recipes.filter(
-        (recipe) => recipe.category === category.value,
+        (recipe) => matchesCategory(recipe, category.value),
       ).length
 
       return {

@@ -1,5 +1,4 @@
-import { matchesRecipeSearch } from '../lib/recipeFilter'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, Search, X } from 'lucide-react'
 
@@ -21,13 +20,23 @@ import RecipeVisibilitySelector from '../components/recipes/RecipeVisibilitySele
 import { useAuth } from '../context/useAuth'
 import { useRecipeVisibility } from '../context/useRecipeVisibility'
 import { recipeMatchesVisibility } from '../lib/recipeVisibility'
-import { getRecipeDiets, DIET_OPTIONS, type DietKey } from '../lib/dietFilters'
+import {
+  filterCatalog,
+  MAX_TIME_OPTIONS,
+  readCatalogFilters,
+  showsResults,
+  writeCatalogFilters,
+  type CatalogFilters,
+  type CatalogSort,
+} from '../lib/catalogFilters'
+import { DIET_OPTIONS, type DietKey } from '../lib/dietFilters'
+import { matchesCategory } from '../lib/recipeFilter'
+import { formatMinutes } from '../lib/kitchenDuration'
 import { useDebounce } from '../lib/useDebounce'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useCookingHistory } from '../lib/cookingHistory'
 import { buildTasteProfile, recommendRecipes } from '../lib/recommendations'
 import { useFavorites } from '../context/useFavorites'
-import { sortByProtein } from '../lib/proteinSort'
 import { getRecipes } from '../services/recipes'
 import {
   getFriends,
@@ -35,13 +44,7 @@ import {
   type SocialProfile,
 } from '../services/social'
 import { getRecipeRatings, type RecipeRating } from '../services/reviews'
-import type { Difficulty, Recipe } from '../types/recipe'
-
-type SortOption = 'popular' | 'recent' | 'name' | 'time' | 'difficulty' | 'protein'
-type DifficultyFilter = 'all' | Difficulty
-
-/** Options de temps maximum (préparation + cuisson), en minutes. 0 = illimité. */
-const MAX_TIME_OPTIONS = [15, 30, 45, 60]
+import type { Difficulty, Recipe, RecipeCategory } from '../types/recipe'
 
 /** Nombre de recettes affichées par page (pagination « Voir plus »). */
 const PAGE_SIZE = 12
@@ -59,21 +62,17 @@ export default function RecipesPage() {
   >(new Map())
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
-  const [search, setSearch] = useState('')
+  // Les filtres sont lus dans l'adresse (« ?tri=proteines » vient du sport).
+  const filters = useMemo(() => readCatalogFilters(searchParams), [searchParams])
+  const { sort, difficulty, maxTime, tags: selectedTags, diets: selectedDiets } = filters
+  const [search, setSearch] = useState(filters.search)
   const debouncedSearch = useDebounce(search, 200)
-  // `?tri=proteines` : lien « dîner de récupération » depuis le Carnet de sport.
-  const [sort, setSort] = useState<SortOption>(() =>
-    searchParams.get('tri') === 'proteines' ? 'protein' : 'name',
-  )
   const cameFromSport = searchParams.get('source') === 'sport'
-  const [difficulty, setDifficulty] = useState<DifficultyFilter>('all')
-  const [maxTime, setMaxTime] = useState(0)
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
-  const [showTags, setShowTags] = useState(false)
-  const [selectedDiets, setSelectedDiets] = useState<DietKey[]>([])
+  const resultsRef = useRef<HTMLDivElement>(null)
+  const [showTags, setShowTags] = useState(selectedTags.length > 0)
 
   const { user } = useAuth()
-  const { visibility } = useRecipeVisibility()
+  const { visibility, setVisibility } = useRecipeVisibility()
   const [fetchedFriends, setFetchedFriends] = useState<SocialProfile[]>([])
   // Un visiteur déconnecté n'a pas d'amis : on le déduit, plutôt que de vider
   // l'état depuis un effet.
@@ -115,16 +114,41 @@ export default function RecipesPage() {
     }
   }, [user])
 
-  const categoryParam = searchParams.get('category')
+  const selectedCategory =
+    RECIPE_CATEGORIES.find((category) => category.value === filters.category) ??
+    null
 
-  const selectedCategory = useMemo(() => {
-    if (!categoryParam) return null
+  function changeFilters(
+    change: Partial<CatalogFilters>,
+    { replace = true }: { replace?: boolean } = {},
+  ) {
+    const next = writeCatalogFilters({ ...filters, search, ...change })
+    if (cameFromSport && next.tri) next.source = 'sport'
+    setSearchParams(next, { replace })
+  }
 
-    return (
-      RECIPE_CATEGORIES.find((category) => category.value === categoryParam) ??
-      null
+  // L'adresse a changé sans passer par le champ (menu, bouton retour).
+  const [knownSearch, setKnownSearch] = useState(filters.search)
+  if (knownSearch !== filters.search) {
+    setKnownSearch(filters.search)
+    if (filters.search !== debouncedSearch) setSearch(filters.search)
+  }
+
+  // La recherche rejoint l'adresse une fois la frappe terminée.
+  const writtenSearch = useRef(filters.search)
+  useEffect(() => {
+    if (debouncedSearch === writtenSearch.current) return
+    writtenSearch.current = debouncedSearch
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (debouncedSearch.trim()) next.set('q', debouncedSearch)
+        else next.delete('q')
+        return next
+      },
+      { replace: true },
     )
-  }, [categoryParam])
+  }, [debouncedSearch, setSearchParams])
 
   useEffect(() => {
     let ignore = false
@@ -210,161 +234,55 @@ export default function RecipesPage() {
     return hasAuthor ? fetchedAuthors : new Map<string, SocialProfile>()
   }, [recipes, fetchedAuthors])
 
-  const categoriesWithCount = useMemo(() => {
-    return RECIPE_CATEGORIES.map((category) => {
-      const count = recipes.filter(
-        (recipe) => recipe.category === category.value,
-      ).length
+  // Le choix « Communauté / Mes recettes / Amis » s'applique à toute la page.
+  const shownRecipes = useMemo(() => {
+    if (effectiveVisibility.mode === 'community') return recipes
+    return recipes.filter((recipe) =>
+      recipeMatchesVisibility(
+        recipe,
+        effectiveVisibility,
+        user?.id ?? null,
+        friendIds,
+      ),
+    )
+  }, [recipes, effectiveVisibility, user, friendIds])
 
-      return {
+  const categoriesWithCount = useMemo(
+    () =>
+      RECIPE_CATEGORIES.map((category) => ({
         ...category,
-        count,
-      }
-    })
-  }, [recipes])
+        count: shownRecipes.filter((recipe) =>
+          matchesCategory(recipe, category.value),
+        ).length,
+      })),
+    [shownRecipes],
+  )
 
   // Tags réellement présents dans les recettes (pour des filtres pertinents).
   const availableTags = useMemo(() => {
     const tagSet = new Set<string>()
 
-    recipes.forEach((recipe) => {
+    shownRecipes.forEach((recipe) => {
       recipe.tags.forEach((tag) => tagSet.add(tag))
     })
+    // Un tag choisi reste affiché, sinon on ne pourrait plus l'enlever.
+    selectedTags.forEach((tag) => tagSet.add(tag))
 
-    return Array.from(tagSet).sort((a, b) => a.localeCompare(b))
-  }, [recipes])
+    return Array.from(tagSet).sort((a, b) => a.localeCompare(b, 'fr'))
+  }, [shownRecipes, selectedTags])
 
-  // Régimes déduits une fois par recette (heuristique sur les ingrédients).
-  const recipeDiets = useMemo(() => {
-    const map = new Map<number, ReturnType<typeof getRecipeDiets>>()
-    recipes.forEach((recipe) => map.set(recipe.id, getRecipeDiets(recipe)))
-    return map
-  }, [recipes])
+  const filteredRecipes = useMemo(
+    () => filterCatalog(shownRecipes, { ...filters, search: debouncedSearch }, ratings),
+    [shownRecipes, filters, debouncedSearch, ratings],
+  )
 
-  const filteredRecipes = useMemo(() => {
-    let result = [...recipes]
-
-    if (selectedDiets.length > 0) {
-      result = result.filter((recipe) => {
-        const diets = recipeDiets.get(recipe.id)
-        return diets ? selectedDiets.every((diet) => diets[diet]) : false
-      })
-    }
-
-    if (effectiveVisibility.mode !== 'community') {
-      result = result.filter((recipe) =>
-        recipeMatchesVisibility(
-          recipe,
-          effectiveVisibility,
-          user?.id ?? null,
-          friendIds,
-        ),
-      )
-    }
-
-    if (selectedCategory) {
-      result = result.filter(
-        (recipe) => recipe.category === selectedCategory.value,
-      )
-    }
-
-    if (difficulty !== 'all') {
-      result = result.filter((recipe) => recipe.difficulty === difficulty)
-    }
-
-    if (maxTime > 0) {
-      result = result.filter(
-        (recipe) => recipe.prepTime + recipe.cookTime <= maxTime,
-      )
-    }
-
-    if (selectedTags.length > 0) {
-      result = result.filter((recipe) =>
-        selectedTags.every((tag) => recipe.tags.includes(tag)),
-      )
-    }
-
-    if (debouncedSearch.trim()) {
-      result = result.filter((recipe) =>
-        matchesRecipeSearch(recipe, debouncedSearch),
-      )
-    }
-
-    if (sort === 'popular') {
-      // Mieux notées d'abord (moyenne puis nombre d'avis), le reste ensuite.
-      result.sort((a, b) => {
-        const ra = ratings.get(a.id)
-        const rb = ratings.get(b.id)
-        const avgA = ra?.average ?? 0
-        const avgB = rb?.average ?? 0
-        if (avgB !== avgA) return avgB - avgA
-        const countA = ra?.count ?? 0
-        const countB = rb?.count ?? 0
-        if (countB !== countA) return countB - countA
-        return b.id - a.id
-      })
-    }
-
-    if (sort === 'recent') {
-      result.sort((a, b) => b.id - a.id)
-    }
-
-    if (sort === 'protein') {
-      result = sortByProtein(result)
-    }
-
-    if (sort === 'name') {
-      result.sort((a, b) => a.title.localeCompare(b.title))
-    }
-
-    if (sort === 'time') {
-      result.sort(
-        (a, b) => a.prepTime + a.cookTime - (b.prepTime + b.cookTime),
-      )
-    }
-
-    if (sort === 'difficulty') {
-      const difficultyOrder: Record<string, number> = {
-        Facile: 1,
-        Moyen: 2,
-        Difficile: 3,
-      }
-
-      result.sort(
-        (a, b) =>
-          (difficultyOrder[a.difficulty] ?? 99) -
-          (difficultyOrder[b.difficulty] ?? 99),
-      )
-    }
-
-    return result
-  }, [
-    recipes,
-    ratings,
-    debouncedSearch,
-    selectedCategory,
-    sort,
-    difficulty,
-    maxTime,
-    selectedTags,
-    selectedDiets,
-    recipeDiets,
-    effectiveVisibility,
-    friendIds,
-    user,
-  ])
-
-  const hasActiveFilters =
-    debouncedSearch.trim().length > 0 ||
-    selectedCategory !== null ||
-    difficulty !== 'all' ||
-    maxTime > 0 ||
-    selectedTags.length > 0 ||
-    selectedDiets.length > 0
+  const showResults =
+    showsResults({ ...filters, search: debouncedSearch }) ||
+    effectiveVisibility.mode !== 'community'
 
   // « Tendances » : les recettes les mieux notées (au moins un avis).
   const trendingRecipes = useMemo(() => {
-    return recipes
+    return shownRecipes
       .filter((recipe) => (ratings.get(recipe.id)?.count ?? 0) > 0)
       .sort((a, b) => {
         const ra = ratings.get(a.id)
@@ -375,7 +293,7 @@ export default function RecipesPage() {
         return (rb?.count ?? 0) - (ra?.count ?? 0)
       })
       .slice(0, 3)
-  }, [recipes, ratings])
+  }, [shownRecipes, ratings])
 
   // « Pour toi » : recommandations basées sur les favoris et l'historique.
   const recommendedRecipes = useMemo(() => {
@@ -413,24 +331,20 @@ export default function RecipesPage() {
   }, [recipes, cookingHistory])
 
   function toggleDiet(diet: DietKey) {
-    setSelectedDiets((current) =>
-      current.includes(diet)
-        ? current.filter((value) => value !== diet)
-        : [...current, diet],
-    )
+    changeFilters({
+      diets: selectedDiets.includes(diet)
+        ? selectedDiets.filter((value) => value !== diet)
+        : [...selectedDiets, diet],
+    })
   }
 
   // Pagination : on réinitialise le nombre visible dès qu'un filtre change
   // (ajustement d'état pendant le rendu, sans effet).
-  const filtersKey = `${debouncedSearch.trim().toLowerCase()}|${
-    selectedCategory?.value ?? ''
-  }|${sort}|${difficulty}|${maxTime}|${[...selectedTags].sort().join(',')}|${[
-    ...selectedDiets,
-  ]
-    .sort()
-    .join(',')}|${effectiveVisibility.mode}:${
-    effectiveVisibility.friendId ?? ''
-  }`
+  const filtersKey = [
+    JSON.stringify(writeCatalogFilters({ ...filters, search: debouncedSearch })),
+    effectiveVisibility.mode,
+    effectiveVisibility.friendId,
+  ].join('|')
 
   const [paginationKey, setPaginationKey] = useState(filtersKey)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
@@ -457,26 +371,19 @@ export default function RecipesPage() {
       )
     : []
 
-  function selectCategory(categoryValue: string) {
-    setSearchParams({ category: categoryValue })
-  }
-
   function resetFilters() {
     setSearch('')
-    setSort('name')
-    setDifficulty('all')
-    setMaxTime(0)
-    setSelectedTags([])
-    setSelectedDiets([])
+    writtenSearch.current = ''
     setSearchParams({})
+    setVisibility({ mode: 'community', friendId: null })
   }
 
   function toggleTag(tag: string) {
-    setSelectedTags((current) =>
-      current.includes(tag)
-        ? current.filter((value) => value !== tag)
-        : [...current, tag],
-    )
+    changeFilters({
+      tags: selectedTags.includes(tag)
+        ? selectedTags.filter((value) => value !== tag)
+        : [...selectedTags, tag],
+    })
   }
 
   if (loading) {
@@ -511,13 +418,7 @@ export default function RecipesPage() {
               <input
                 type="text"
                 value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value)
-
-                 if (!event.target.value.trim() && !selectedCategory) {
-                    setSearchParams({})
-                  }
-                }}
+                onChange={(event) => setSearch(event.target.value)}
                 aria-label="Rechercher une recette"
                 placeholder="Exemple : tarte, poulet, chocolat..."
                 className="pop-field pl-12 pr-12"
@@ -526,10 +427,7 @@ export default function RecipesPage() {
               {search && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearch('')
-                    if (!selectedCategory) setSearchParams({})
-                  }}
+                  onClick={() => setSearch('')}
                   aria-label="Effacer la recherche"
                   className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-hazel transition hover:bg-linen hover:text-cacao"
                 >
@@ -579,16 +477,11 @@ export default function RecipesPage() {
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <Select
                 value={selectedCategory?.value ?? ''}
-                onChange={(event) => {
-                  const value = event.target.value
-
-                 if (!value) {
-                    setSearchParams({})
-                    return
-                  }
-
-                  selectCategory(value)
-                }}
+                onChange={(event) =>
+                  changeFilters({
+                    category: (event.target.value || null) as RecipeCategory | null,
+                  })
+                }
                 aria-label="Filtrer par catégorie"
               >
                 <option value="">Toutes les catégories</option>
@@ -601,13 +494,15 @@ export default function RecipesPage() {
               </Select>
 
               <Select
-                value={difficulty}
+                value={difficulty ?? ''}
                 onChange={(event) =>
-                  setDifficulty(event.target.value as DifficultyFilter)
+                  changeFilters({
+                    difficulty: (event.target.value || null) as Difficulty | null,
+                  })
                 }
                 aria-label="Filtrer par difficulté"
               >
-                <option value="all">Toutes difficultés</option>
+                <option value="">Toutes difficultés</option>
 
                 {RECIPE_DIFFICULTIES.map((level) => (
                   <option key={level} value={level}>
@@ -618,23 +513,25 @@ export default function RecipesPage() {
 
               <Select
                 value={maxTime}
-                onChange={(event) => setMaxTime(Number(event.target.value))}
+                onChange={(event) =>
+                  changeFilters({ maxTime: Number(event.target.value) })
+                }
                 aria-label="Filtrer par temps maximum"
               >
                 <option value={0}>Tous les temps</option>
 
                 {MAX_TIME_OPTIONS.map((minutes) => (
                   <option key={minutes} value={minutes}>
-                    {minutes < 60
-                      ? `≤ ${minutes} min`
-                      : `≤ ${minutes / 60} h`}
+                    {`${formatMinutes(minutes)} maximum`}
                   </option>
                 ))}
               </Select>
 
               <Select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortOption)}
+                value={sort ?? 'name'}
+                onChange={(event) =>
+                  changeFilters({ sort: event.target.value as CatalogSort })
+                }
                 aria-label="Trier les recettes"
               >
                 <option value="popular">Les plus populaires</option>
@@ -695,6 +592,22 @@ export default function RecipesPage() {
                 )}
               </div>
             )}
+
+            {/* Sur téléphone, les résultats sont sous les filtres : on le dit. */}
+            {showResults && (
+              <button
+                type="button"
+                aria-live="polite"
+                onClick={() =>
+                  resultsRef.current?.scrollIntoView({ behavior: 'smooth' })
+                }
+                className="pop-btn pop-btn-primary mt-4 w-full lg:hidden"
+              >
+                {filteredRecipes.length === 0
+                  ? 'Aucune recette trouvée'
+                  : `Voir ${filteredRecipes.length > 1 ? `les ${filteredRecipes.length} recettes` : 'la recette'} ↓`}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -708,7 +621,7 @@ export default function RecipesPage() {
 
       {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
-      {!hasActiveFilters && recommendedRecipes.length >= 3 && (
+      {!showResults && recommendedRecipes.length >= 3 && (
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
@@ -729,7 +642,7 @@ export default function RecipesPage() {
         </div>
       )}
 
-      {!hasActiveFilters && favoriteCookedRecipes.length > 0 && (
+      {!showResults && favoriteCookedRecipes.length > 0 && (
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
@@ -750,7 +663,7 @@ export default function RecipesPage() {
         </div>
       )}
 
-      {!hasActiveFilters && trendingRecipes.length >= 3 && (
+      {!showResults && trendingRecipes.length >= 3 && (
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
@@ -771,13 +684,22 @@ export default function RecipesPage() {
         </div>
       )}
 
-      {!hasActiveFilters && (
+      {!showResults && (
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             className="mb-6 sm:mb-8"
             eyebrow="Catégories"
             title="Parcourir par grandes familles"
-            subtitle="Choisissez une famille pour découvrir les recettes associées."
+            subtitle="Choisissez une famille, ou parcourez le carnet en entier."
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => changeFilters({ all: true }, { replace: false })}
+              >
+                Voir toutes les recettes ({shownRecipes.length})
+              </Button>
+            }
           />
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -790,7 +712,9 @@ export default function RecipesPage() {
                   type="button"
                   data-burst={getCategoryBurst(category.label)}
                   data-burst-count="16"
-                  onClick={() => selectCategory(category.value)}
+                  onClick={() =>
+                    changeFilters({ category: category.value }, { replace: false })
+                  }
                   className={`group relative flex flex-col overflow-hidden rounded-3xl border ${visualStyle.border} ${visualStyle.cardBg} p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card sm:rounded-3xl sm:p-6`}
                 >
 
@@ -839,9 +763,10 @@ export default function RecipesPage() {
         </div>
       )}
 
-      {hasActiveFilters && (
+      {showResults && (
         <div
-          className={`relative overflow-hidden rounded-3xl shadow-sm bg-white p-5 md:p-6 ${
+          ref={resultsRef}
+          className={`scroll-mt-24 relative overflow-hidden rounded-3xl shadow-sm bg-white p-5 md:p-6 ${
             activeCategoryAmbience
               ? `${activeCategoryAmbience.pageBg} ${activeCategoryAmbience.ring}`
               : 'bg-white ring-bark'
@@ -885,7 +810,11 @@ export default function RecipesPage() {
                 activeCategoryAmbience?.accentText ?? 'text-orange-600'
               }
               eyebrow={
-                selectedCategory ? selectedCategory.label : 'Recherche rapide'
+                selectedCategory
+                  ? selectedCategory.label
+                  : filters.all && !debouncedSearch.trim()
+                    ? 'Le carnet entier'
+                    : 'Recherche rapide'
               }
               title={
                 selectedCategory

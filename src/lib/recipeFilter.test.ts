@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Recipe } from '../types/recipe'
-import { filterAndSortRecipes, matchesRecipeSearch } from './recipeFilter'
+import { filterAndSortRecipes, searchRecipes } from './recipeFilter'
 
 const recipe = (values: Partial<Recipe>) =>
   ({
@@ -26,8 +26,8 @@ const ids = (list: Recipe[]) => list.map(({ id }) => id)
 
 describe('recherche dans les recettes', () => {
   it('cherche dans le titre, la description, les étiquettes et les ingrédients', () => {
-    expect(all.filter((r) => matchesRecipeSearch(r, ' POMMES '))).toEqual([tarte, soupe])
-    expect(all.filter((r) => matchesRecipeSearch(r, 'rapide'))).toEqual([curry])
+    expect(searchRecipes(all, ' POMMES ')).toEqual([tarte, soupe])
+    expect(searchRecipes(all, 'rapide')).toEqual([curry])
   })
 
   it('garde tout sans recherche, et ne change pas la liste reçue', () => {

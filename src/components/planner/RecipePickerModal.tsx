@@ -2,6 +2,8 @@ import { RECIPE_CATEGORIES } from '../../data/recipeOptions'
 import type { Recipe } from '../../types/recipe'
 import Input from '../ui/Input'
 import Select from '../ui/Select'
+import { formatMinutes } from '../../lib/kitchenDuration'
+import { totalTime } from '../../lib/recipeFilter'
 import { useEscapeKey } from '../../lib/useEscapeKey'
 
 type RecipePickerModalProps = {
@@ -37,8 +39,8 @@ export default function RecipePickerModal({
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Choisir une recette" className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 px-4 py-6">
-      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-3xl bg-cream-50 p-6 md:p-8 shadow-lg">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-3xl bg-cream-50 p-4 md:p-8 shadow-lg">
+        <div className="flex items-start justify-between gap-4">
           <div>
             <p className="pop-eyebrow">
               Ajouter une recette
@@ -46,8 +48,8 @@ export default function RecipePickerModal({
 
             <h2 className="mt-2 text-stone-950 text-2xl">{title}</h2>
 
-            <p className="mt-2 max-w-2xl font-semibold leading-7 text-stone-500">
-              Recherche une recette, filtre par catégorie, puis ajoute-la au
+            <p className="mt-2 hidden max-w-2xl font-semibold leading-7 text-stone-500 sm:block">
+              Recherchez une recette, filtrez par catégorie, puis ajoutez-la au
               planning.
             </p>
           </div>
@@ -61,7 +63,7 @@ export default function RecipePickerModal({
           </button>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-[1fr_0.45fr]">
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[1fr_0.45fr]">
           <Input
             value={searchValue}
             onChange={(event) => onSearchChange(event.target.value)}
@@ -85,36 +87,7 @@ export default function RecipePickerModal({
           </Select>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onCategoryChange(allCategoriesValue)}
-            className={`rounded-full px-4 py-2 text-sm font-black transition ${
-              selectedCategory === allCategoriesValue
-                ? 'bg-orange-500 text-espresso'
-                : 'bg-white text-orange-700 ring-1 ring-bark hover:bg-orange-50'
-            }`}
-          >
-            Toutes
-          </button>
-
-          {RECIPE_CATEGORIES.map((category) => (
-            <button
-              key={category.value}
-              type="button"
-              onClick={() => onCategoryChange(category.value)}
-              className={`rounded-full px-4 py-2 text-sm font-black transition ${
-                selectedCategory === category.value
-                  ? 'bg-orange-500 text-espresso'
-                  : 'bg-white text-stone-700 ring-1 ring-bark hover:bg-orange-50 hover:text-orange-700'
-              }`}
-            >
-              {category.emoji} {category.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 min-h-0 flex-1 overflow-y-auto pr-2">
+        <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-2">
           {filteredRecipes.length === 0 ? (
             <div className="p-6 text-center text-stone-500 rounded-2xl border border-stone-200 bg-stone-50">
               Aucune recette trouvée.
@@ -133,7 +106,7 @@ export default function RecipePickerModal({
                     type="button"
                     onClick={() => onChooseRecipe(recipe)}
                     disabled={isSyncing}
-                    className="group flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left sm:gap-4 sm:p-4 shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-cream-200 text-3xl">
                       {isImageUrl ? (
@@ -148,7 +121,7 @@ export default function RecipePickerModal({
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xl font-black text-stone-950">
+                      <p className="line-clamp-2 text-base font-black sm:text-xl text-stone-950">
                         {recipe.title}
                       </p>
 
@@ -162,7 +135,7 @@ export default function RecipePickerModal({
                         </span>
 
                         <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-stone-600 ring-1 ring-bark">
-                          {recipe.prepTime + recipe.cookTime} min
+                          {totalTime(recipe) > 0 ? formatMinutes(totalTime(recipe)) : 'Durée non précisée'}
                         </span>
 
                         <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-stone-600 ring-1 ring-bark">

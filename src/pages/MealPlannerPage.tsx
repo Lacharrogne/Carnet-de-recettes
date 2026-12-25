@@ -9,7 +9,6 @@ import Button from '../components/ui/Button'
 import { useDialogs } from '../context/dialogContext'
 import Select from '../components/ui/Select'
 import { useAuth } from '../context/useAuth'
-import { getStoredUser, supabase } from '../lib/supabase'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import {
   PLANNER_CHANGE_EVENT,
@@ -31,17 +30,20 @@ import {
   getCollections,
   type RecipeCollection,
 } from '../services/collections'
-import { currentListOwner, getSharing } from '../lib/shoppingShares'
-import { addRecipeIngredientsToShoppingList } from '../services/shoppingList'
+import {
+  addRecipeIngredientsToShoppingList,
+  deleteRecipeIngredientsFromShoppingList,
+} from '../services/shoppingList'
 import {
   generateWeeklyPlan,
   getMainRecipeIds,
 } from '../lib/weeklyPlanGenerator'
 import { getRecipeNutrition, formatEuro } from '../lib/recipeNutrition'
 import { useNutritionPreference } from '../lib/nutritionPreference'
-import { DIET_OPTIONS, type DietKey } from '../lib/dietFilters'
+import { matchesCategory, searchRecipes } from '../lib/recipeFilter'
+import { DIET_OPTIONS, getRecipeDiets, type DietKey } from '../lib/dietFilters'
 import { findBatchCookingGroups } from '../lib/batchCooking'
-import type { Recipe } from '../types/recipe'
+import type { Recipe, RecipeCategory } from '../types/recipe'
 import DayKcalChart from '../components/charts/DayKcalChart'
 import SegmentedBar from '../components/charts/SegmentedBar'
 import { categorySlot, seriesColor, seriesText } from '../components/charts/chartColors'
@@ -80,45 +82,6 @@ function savePlanner(planner: MealPlannerState) {
 
 function getRecipeImage(recipe: Recipe) {
   return recipe.imageUrl || recipe.image || '🍽️'
-}
-
-function normalizeText(value: string) {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/œ/g, 'oe')
-    .trim()
-}
-
-
-async function deleteRecipeIngredientsFromShoppingList(recipeId: Recipe['id']) {
-  const {
-    data: { user },
-    error: userError,
-  } = await getStoredUser()
-
-  if (userError) {
-    throw userError
-  }
-
-  if (!user) {
-    throw new Error('Utilisateur non connecté.')
-  }
-
-  const ownItems = supabase
-    .from('shopping_list_items')
-    .delete()
-    .eq('user_id', currentListOwner(user.id))
-    .eq('recipe_id', recipeId)
-
-  // Liste partagée : l'autre personne a pu prévoir la même recette.
-  const isShared = getSharing().shares.length > 0
-  const { error } = await (isShared ? ownItems.eq('added_by', user.id) : ownItems)
-
-  if (error) {
-    throw error
-  }
 }
 
 export default function MealPlannerPage() {
@@ -250,8 +213,10 @@ export default function MealPlannerPage() {
   }, [myDrafts, recipes])
 
   const plannedRecipeIds = useMemo(() => {
-    return getAllPlannedRecipeIds(planner)
-  }, [planner])
+    const ids = getAllPlannedRecipeIds(planner)
+    // Une recette supprimée depuis laisse sa case vide : elle ne compte plus.
+    return recipes.length > 0 ? ids.filter((id) => recipesById.has(id)) : ids
+  }, [planner, recipes, recipesById])
 
   const uniquePlannedRecipes = useMemo(() => {
     const uniqueIds = Array.from(new Set(plannedRecipeIds))
@@ -264,17 +229,17 @@ export default function MealPlannerPage() {
   const mainPlannedMealsCount = useMemo(() => {
     return DAYS.reduce((total, day) => {
       const dayCount = MAIN_MEALS.filter(
-        (meal) => planner[day.key][meal.key],
+        (meal) => plannedRecipeIds.includes(planner[day.key][meal.key]),
       ).length
 
       return total + dayCount
     }, 0)
-  }, [planner])
+  }, [planner, plannedRecipeIds])
 
   const plannedMealsCount = plannedRecipeIds.length
 
   const plannedDaysCount = DAYS.filter((day) =>
-    MAIN_MEALS.some((meal) => planner[day.key][meal.key]),
+    MEALS.some((meal) => planner[day.key][meal.key]),
   ).length
 
   const estimatedIngredientsCount = uniquePlannedRecipes.reduce(
@@ -351,35 +316,14 @@ export default function MealPlannerPage() {
   )
 
   const filteredRecipes = useMemo(() => {
-    const query = normalizeText(searchValue)
+    const category =
+      selectedCategory === ALL_CATEGORIES_VALUE
+        ? null
+        : (selectedCategory as RecipeCategory)
 
-    return recipes
-      .filter((recipe) => {
-        if (
-          selectedCategory !== ALL_CATEGORIES_VALUE &&
-          recipe.category !== selectedCategory
-        ) {
-          return false
-        }
-
-        if (!query) {
-          return true
-        }
-
-        const searchableContent = normalizeText(
-          [
-            recipe.title,
-            recipe.description,
-            recipe.category,
-            recipe.difficulty,
-            ...recipe.tags,
-            ...recipe.ingredients,
-          ].join(' '),
-        )
-
-        return searchableContent.includes(query)
-      })
-      .slice(0, query ? 60 : 36)
+    return searchRecipes(recipes, searchValue).filter(
+      (recipe) => !category || matchesCategory(recipe, category),
+    )
   }, [recipes, searchValue, selectedCategory])
 
   function clearMessages() {
@@ -489,7 +433,9 @@ export default function MealPlannerPage() {
     setSuccessMessage(
       shoppingListUpdated
         ? `"${recipe.title}" a été ajouté au planning. La liste de courses a été mise à jour.`
-        : `"${recipe.title}" a été ajouté au planning. Connectez-vous pour synchroniser la liste de courses.`,
+        : user
+          ? `"${recipe.title}" a été ajouté au planning.`
+          : `"${recipe.title}" a été ajouté au planning. Connectez-vous pour synchroniser la liste de courses.`,
     )
 
     window.setTimeout(() => {
@@ -584,6 +530,24 @@ export default function MealPlannerPage() {
         economical: genEconomical,
         avoidRecipeIds,
       })
+      const plannedIds = getAllPlannedRecipeIds(nextPlanner)
+      if (plannedIds.length === 0) {
+        setErrorMessage(
+          'Aucune recette de cette source ne respecte les régimes choisis. Le planning n’a pas été changé.',
+        )
+        return
+      }
+
+      const mainMealsCount = DAYS.reduce(
+        (total, day) => total + MAIN_MEALS.filter((meal) => nextPlanner[day.key][meal.key]).length,
+        0,
+      )
+      const emptyMealsNote =
+        mainMealsCount < 14
+          ? `${14 - mainMealsCount} déjeuners et dîners sont restés vides, faute de recettes qui conviennent.`
+          : 'Ajustez ce que vous voulez.'
+
+      const replacedIds = new Set(getAllPlannedRecipeIds(planner))
       setPlanner(nextPlanner)
       savePlanner(nextPlanner)
 
@@ -599,10 +563,13 @@ export default function MealPlannerPage() {
 
       // On remplit la liste de courses depuis la semaine générée (si connecté).
       if (user) {
-        const plannedRecipes = Array.from(
-          new Set(getAllPlannedRecipeIds(nextPlanner)),
-        )
-          .map((id) => recipes.find((recipe) => String(recipe.id) === id))
+        // Les courses des repas remplacés n'ont plus lieu d'être.
+        for (const recipeId of replacedIds) {
+          await removeRecipeIngredientsIfUnused(nextPlanner, Number(recipeId))
+        }
+
+        const plannedRecipes = Array.from(new Set(plannedIds))
+          .map((id) => pool.find((recipe) => String(recipe.id) === id))
           .filter((recipe): recipe is Recipe => Boolean(recipe))
 
         await Promise.all(
@@ -615,11 +582,11 @@ export default function MealPlannerPage() {
         )
 
         setSuccessMessage(
-          'Nouvelle semaine générée et liste de courses mise à jour ! Ajustez ce que vous voulez.',
+          `Nouvelle semaine générée et liste de courses mise à jour ! ${emptyMealsNote}`,
         )
       } else {
         setSuccessMessage(
-          'Nouvelle semaine générée ! Connectez-vous pour remplir automatiquement la liste de courses.',
+          `Nouvelle semaine générée ! ${emptyMealsNote} Connectez-vous pour remplir automatiquement la liste de courses.`,
         )
       }
     } catch (error) {
@@ -898,7 +865,13 @@ export default function MealPlannerPage() {
                     <p className="font-black text-stone-950">Variété de la semaine</p>
                   </div>
                   <p className="mb-4 mt-1 text-sm leading-6 text-stone-600">
-                    {varietyAdvice(categoryMix)}
+                    {varietyAdvice(
+                      categoryMix,
+                      plannedMeals(planner, recipesById).some(({ recipe }) =>
+                        ['Plat', 'Entrée', 'Végétarien'].includes(recipe.category) &&
+                        getRecipeDiets(recipe).vegetarian,
+                      ),
+                    )}
                   </p>
                   <SegmentedBar segments={categorySegments} label="Repas planifiés par catégorie" />
                 </div>
@@ -938,7 +911,7 @@ export default function MealPlannerPage() {
               )}
 
               <div className="pop-card">
-                <p className="font-black text-stone-950">🎲 Surprends-moi</p>
+                <p className="font-black text-stone-950">🎲 Surprenez-moi</p>
                 <p className="mt-1 text-sm leading-6 text-stone-600">
                   Génère une semaine équilibrée et remplit votre liste de
                   courses. Vous ajustez ensuite ce que vous voulez.

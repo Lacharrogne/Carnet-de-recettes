@@ -111,14 +111,18 @@ export function niceTicks(max: number, target = 3): number[] {
  * Conseil tiré de la variété des repas : une catégorie qui écrase les autres,
  * aucun repas végétarien sur une semaine bien remplie, ou un bravo.
  */
-export function varietyAdvice(mix: CategoryShare[]): string {
+export function varietyAdvice(
+  mix: CategoryShare[],
+  // Un plat sans viande compte, même rangé dans « Plat ».
+  hasVegetarianMeal = mix.some((item) => item.category === 'Végétarien'),
+): string {
   const total = mix.reduce((sum, item) => sum + item.count, 0)
   if (total === 0) return ''
   const [top] = mix
   if (total >= 4 && top.share >= 0.6) {
     return `${top.count} repas sur ${total} sont dans « ${top.category} » : pensez à varier.`
   }
-  if (total >= 5 && !mix.some((item) => item.category === 'Végétarien')) {
+  if (total >= 5 && !hasVegetarianMeal) {
     return 'Aucun repas végétarien cette semaine : une idée pour alléger le menu ?'
   }
   return mix.length > 1

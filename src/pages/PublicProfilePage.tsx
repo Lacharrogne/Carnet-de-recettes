@@ -467,7 +467,7 @@ export default function PublicProfilePage() {
 
               {nextBadge && (
                 <p className="mt-3 text-sm font-semibold text-stone-500">
-                  Prochain objectif&nbsp;: {nextBadge.minRecipes} recettes publiées.
+                  Prochain objectif&nbsp;: {nextBadge.minRecipes} recette{nextBadge.minRecipes > 1 ? 's' : ''} publiée{nextBadge.minRecipes > 1 ? 's' : ''}.
                 </p>
               )}
             </div>
