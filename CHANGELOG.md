@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Tests dans le navigateur : fausse base remise à jour (#78)
+
+- **Ce qui change** : la fausse base des tests rend les lignes supprimées et répond aux demandes de comptage, comme la vraie.
+- **Pourquoi** : elle doit rester identique dans les trois carnets, et la version du sport venait d'être complétée.
+- **À savoir** : aucun changement dans l'application.
+
 ### Filtres, recherche, frigo, courses et planning : grande vérification (#77)
 
 - **Ce qui change** :
