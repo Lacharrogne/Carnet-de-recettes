@@ -478,7 +478,7 @@ export default function FridgePage() {
                   setPriorityIngredient(event.target.value)
                   clearMessages()
                 }}
-                aria-label="Ajouter un ingrédient" placeholder="Exemple : courgettes"
+                aria-label="Ingrédient à finir en priorité" placeholder="Exemple : courgettes"
                 className="pop-field mt-5"
               />
 

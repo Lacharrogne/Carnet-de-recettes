@@ -170,7 +170,7 @@ export default function SocialPage() {
         <button
           type="button"
           onClick={() => setActiveTab('friends')}
-          className={`pop-choice p-3 text-left md:p-5 ${activeTab === 'friends' ? 'is-active' : ''}`}
+          className={`pop-choice min-w-0 p-2.5 text-left [overflow-wrap:anywhere] sm:p-3 md:p-5 ${activeTab === 'friends' ? 'is-active' : ''}`}
         >
           <p className="text-sm font-bold">Amis</p>
           <p className="mt-1 text-2xl font-black md:text-3xl">{friends.length}</p>
@@ -183,7 +183,7 @@ export default function SocialPage() {
         <button
           type="button"
           onClick={() => setActiveTab('followers')}
-          className={`pop-choice p-3 text-left md:p-5 ${activeTab === 'followers' ? 'is-active' : ''}`}
+          className={`pop-choice min-w-0 p-2.5 text-left [overflow-wrap:anywhere] sm:p-3 md:p-5 ${activeTab === 'followers' ? 'is-active' : ''}`}
         >
           <p className="text-sm font-bold">Abonnés</p>
           <p className="mt-1 text-2xl font-black md:text-3xl">{followers.length}</p>
@@ -196,7 +196,7 @@ export default function SocialPage() {
         <button
           type="button"
           onClick={() => setActiveTab('following')}
-          className={`pop-choice p-3 text-left md:p-5 ${activeTab === 'following' ? 'is-active' : ''}`}
+          className={`pop-choice min-w-0 p-2.5 text-left [overflow-wrap:anywhere] sm:p-3 md:p-5 ${activeTab === 'following' ? 'is-active' : ''}`}
         >
           <p className="text-sm font-bold opacity-80">Abonnements</p>
           <p className="mt-1 text-2xl font-black md:text-3xl">{following.length}</p>
