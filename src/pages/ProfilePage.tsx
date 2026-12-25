@@ -1,6 +1,6 @@
 import { formatMinutes } from '../lib/kitchenDuration'
 import StatCard from '../components/ui/StatCard'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import Alert from '../components/ui/Alert'
@@ -24,6 +24,7 @@ import { getFavoriteRecipes } from '../services/favorites'
 import {
   getProfile,
   saveProfile,
+  eraseAvatar,
   uploadProfileAvatar,
   type UserProfile,
 } from '../services/profiles'
@@ -41,6 +42,8 @@ export default function ProfilePage() {
   const [username, setUsername] = useState('')
   const [bio, setBio] = useState('')
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [isPhotoRemoved, setIsPhotoRemoved] = useState(false)
+  const photoInput = useRef<HTMLInputElement>(null)
 
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -117,7 +120,7 @@ export default function ProfilePage() {
   }, [myRecipes])
 
   const displayedName = profile?.username || username || user?.email || 'Profil'
-  const displayedAvatarUrl = avatarPreviewUrl ?? profile?.avatarUrl ?? ''
+  const displayedAvatarUrl = avatarPreviewUrl ?? (isPhotoRemoved ? '' : profile?.avatarUrl) ?? ''
   const avatarLetter = displayedName.charAt(0).toUpperCase()
 
   const currentBadge = getRecipePublicationBadge(myRecipes.length)
@@ -139,6 +142,7 @@ export default function ProfilePage() {
     setSuccessMessage('')
     setErrorMessage('')
     setAvatarFile(null)
+    setIsPhotoRemoved(false)
 
     if (profile) {
       setUsername(profile.username)
@@ -159,7 +163,8 @@ export default function ProfilePage() {
       setErrorMessage('')
       setSuccessMessage('')
 
-      let avatarUrl = profile?.avatarUrl ?? ''
+      const previousUrl = profile?.avatarUrl ?? ''
+      let avatarUrl = isPhotoRemoved ? '' : previousUrl
 
       if (avatarFile) {
         avatarUrl = await uploadProfileAvatar(userId, avatarFile)
@@ -172,10 +177,15 @@ export default function ProfilePage() {
         avatarUrl,
       })
 
+      if (previousUrl && previousUrl !== savedProfile.avatarUrl) {
+        void eraseAvatar(previousUrl, user?.user_metadata.avatar_url)
+      }
+
       setProfile(savedProfile)
       setUsername(savedProfile.username)
       setBio(savedProfile.bio)
       setAvatarFile(null)
+      setIsPhotoRemoved(false)
       setSuccessMessage('Profil mis à jour avec succès.')
       setIsEditing(false)
     } catch (error) {
@@ -335,6 +345,7 @@ export default function ProfilePage() {
               </div>
 
               <input
+                ref={photoInput}
                 type="file"
                 aria-label="Changer la photo de profil"
                 accept="image/*"
@@ -343,6 +354,20 @@ export default function ProfilePage() {
                 }
                 className="mt-5 pop-field text-sm"
               />
+
+              {displayedAvatarUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (photoInput.current) photoInput.current.value = ''
+                    setAvatarFile(null)
+                    setIsPhotoRemoved(true)
+                  }}
+                  className="pop-btn pop-btn-secondary pop-btn-sm mt-3"
+                >
+                  Retirer la photo
+                </button>
+              )}
 
               <p className="mt-2 text-sm text-stone-500">
                 Format image, 2 Mo maximum.

@@ -102,3 +102,15 @@ export async function uploadProfileAvatar(
 
   return data.publicUrl
 }
+
+/**
+ * Efface une photo de profil remplacée ou retirée : sinon elle resterait
+ * visible par son adresse. Le carnet de sport garde sa photo au même endroit
+ * (`sportAvatarUrl`) : on n'y touche pas.
+ */
+export async function eraseAvatar(url: string, sportAvatarUrl?: unknown): Promise<void> {
+  const path = url.split('/storage/v1/object/public/avatars/')[1]
+  if (!path || url === sportAvatarUrl) return
+  const { error } = await supabase.storage.from('avatars').remove([decodeURIComponent(path)])
+  if (error) console.warn('L’ancienne photo de profil n’a pas pu être effacée.', error)
+}

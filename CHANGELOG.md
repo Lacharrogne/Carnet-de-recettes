@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Retirer sa photo de profil (#85)
+
+- **Ce qui change** : le profil a un bouton « Retirer la photo ». Une photo retirée ou remplacée est effacée pour de bon.
+- **Pourquoi** : le fichier restait stocké et visible par toute personne ayant gardé son adresse.
+- **À savoir** : les photos remplacées avant cette version restent stockées. Le sport et les recettes rangent leurs photos dans le même dossier `avatars`, avec un fichier chacun.
+
 ### Boutons nommés pour les lecteurs d'écran (#84)
 
 - **Ce qui change** : dans le formulaire de recette, chaque bouton « Supprimer » dit quel ingrédient ou quelle étape il enlève.

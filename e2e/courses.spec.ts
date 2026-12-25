@@ -247,3 +247,19 @@ test('le planning et la liste s’impriment sans page blanche', async ({ page })
     expect(file.match(/\/Type\s*\/Page\b/g)?.length, path).toBeLessThanOrEqual(2)
   }
 })
+
+test('retirer sa photo de profil l’enlève et efface le fichier', async ({ page, account }) => {
+  const avatar_url = `https://demo.supabase.co/storage/v1/object/public/avatars/${USER_ID}/avatar-1.jpg`
+  account.tables.profiles = [{ user_id: USER_ID, username: 'Moi', bio: '', avatar_url, role: 'user' }]
+  const erased: string[] = []
+  await page.route('**/storage/v1/object/avatars', (route) => {
+    if (route.request().method() === 'DELETE') erased.push(route.request().postData() ?? '')
+    return route.fulfill({ json: [], headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
+  })
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Modifier le profil' }).click()
+  await page.getByRole('button', { name: 'Retirer la photo' }).click()
+  await page.getByRole('button', { name: /^Enregistrer/ }).click()
+  await expect.poll(() => account.rows('profiles')[0]?.avatar_url).toBe('')
+  await expect.poll(() => erased.join()).toContain(`${USER_ID}/avatar-1.jpg`)
+})
