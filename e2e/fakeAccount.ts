@@ -122,7 +122,7 @@ export class FakeAccount {
     }
     if (method === 'DELETE') {
       this.tables[target] = rows.filter((row) => !selected.includes(row))
-      return send([])
+      return send(selected)
     }
     if (method === 'PATCH') {
       for (const row of selected) Object.assign(row, request.postDataJSON())
