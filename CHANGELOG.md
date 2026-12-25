@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Menu « Collection » visible sur téléphone (#81)
+
+- **Ce qui change** : sur une recette à soi, le menu « Collection » s'ouvre en entier à l'écran. Il se referme en touchant ailleurs ou avec Échap. Le champ anti-gaspi du mode frigo est annoncé correctement aux lecteurs d'écran. L'import, le profil et la page des relations ne débordent plus sur petit écran avec texte agrandi.
+- **Pourquoi** : le bouton est dans la première colonne pour l'auteur de la recette, et le menu, aligné à droite du bouton, sortait à gauche de l'écran : impossible de choisir ou de créer une collection.
+- **À savoir** : la place du menu est calculée à l'ouverture (`placePanel`). Un débordement à gauche ne crée pas de barre de défilement : le contrôle habituel de largeur de page ne le voit pas. Le geste est rejoué par `npm run e2e`.
+
 ### Titre obligatoire, retour en brouillon, photos des avis (#80)
 
 - **Ce qui change** :

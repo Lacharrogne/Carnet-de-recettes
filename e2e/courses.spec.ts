@@ -202,3 +202,16 @@ test('retirer la photo d’un avis l’enlève et efface le fichier', async ({ p
   await expect.poll(() => erased.length).toBe(1)
   expect(erased[0]).toContain('public/avis.jpg')
 })
+
+test('le menu Collection reste entier à l’écran sur téléphone', async ({ page, account }) => {
+  account.tables.recipe_collections = []
+  account.tables.recipe_collection_items = []
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/recipes/7')
+  await page.locator('main button', { hasText: 'Collection' }).click()
+  const field = page.getByLabel('Nom de la nouvelle collection')
+  await expect(field).toBeInViewport({ ratio: 1 })
+  await field.fill('Desserts')
+  await page.keyboard.press('Escape')
+  await expect(field).toHaveCount(0)
+})

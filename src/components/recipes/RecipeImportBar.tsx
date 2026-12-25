@@ -68,7 +68,7 @@ export default function RecipeImportBar({
           </h2>
 
           <div
-            className="mt-3 inline-flex rounded-full bg-white p-1 ring-1 ring-bark"
+            className="mt-3 inline-flex flex-wrap rounded-3xl bg-white p-1 ring-1 ring-bark"
             role="tablist"
             aria-label="Source de l’import"
           >

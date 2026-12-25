@@ -256,7 +256,7 @@ export default function ProfilePage() {
 
               <p className="mt-3 text-stone-600">
                 Connecté avec&nbsp;:{' '}
-                <span className="font-bold text-stone-900">{user.email}</span>
+                <span className="break-all font-bold text-stone-900">{user.email}</span>
               </p>
 
               {profile?.bio ? (

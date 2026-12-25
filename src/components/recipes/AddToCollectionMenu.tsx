@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../../context/useAuth'
@@ -17,12 +17,27 @@ import {
  * collections, avec création à la volée. Réservé aux personnes connectées et
  * avec un accès valide (comme les autres actions perso).
  */
+const PANEL_WIDTH = 288
+const SCREEN_MARGIN = 16
+
+/** Largeur et décalage du menu pour qu'il reste entier à l'écran, quelle que soit la place du bouton. */
+function placePanel(button: DOMRect) {
+  const width = Math.min(PANEL_WIDTH, window.innerWidth - 2 * SCREEN_MARGIN)
+  const left = Math.min(
+    Math.max(button.right - width, SCREEN_MARGIN),
+    window.innerWidth - SCREEN_MARGIN - width,
+  )
+  return { width, left: left - button.left }
+}
+
 export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) {
   const { user } = useAuth()
   const { hasAccess } = useEntitlement()
   const navigate = useNavigate()
 
   const [open, setOpen] = useState(false)
+  const [place, setPlace] = useState({ width: PANEL_WIDTH, left: 0 })
+  const menuRef = useRef<HTMLDivElement>(null)
   const [loading, setLoading] = useState(false)
   const [collections, setCollections] = useState<RecipeCollection[]>([])
   const [memberIds, setMemberIds] = useState<Set<string>>(new Set())
@@ -30,7 +45,24 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  async function handleTogglePanel() {
+  // Toucher ailleurs ou Échap referme le menu.
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  async function handleTogglePanel(event: MouseEvent<HTMLButtonElement>) {
     if (open) {
       setOpen(false)
       return
@@ -46,6 +78,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
       return
     }
 
+    setPlace(placePanel(event.currentTarget.getBoundingClientRect()))
     setOpen(true)
     setLoading(true)
     setError('')
@@ -120,7 +153,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
   }
 
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       <button
         type="button"
         onClick={handleTogglePanel}
@@ -140,7 +173,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-2xl bg-card p-4 text-left shadow-lg">
+        <div style={place} className="absolute z-30 mt-2 rounded-2xl bg-card p-4 text-left shadow-lg">
           {error && (
             <p className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-bold text-red-700">
               {error}
@@ -189,6 +222,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
                   value={newName}
                   onChange={(event) => setNewName(event.target.value)}
                   placeholder="Nouvelle collection…"
+                  aria-label="Nom de la nouvelle collection"
                   className="pop-field min-w-0 flex-1"
                 />
                 <button
