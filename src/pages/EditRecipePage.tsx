@@ -204,9 +204,9 @@ export default function EditRecipePage() {
           isSubmitting={isSubmitting}
           errorMessage={errorMessage}
           onSubmit={handleSubmit}
-          onSaveDraft={isDraft ? handleSaveDraft : undefined}
+          onSaveDraft={handleSaveDraft}
           isSavingDraft={isSavingDraft}
-          draftLabel="Garder en brouillon"
+          draftLabel={isDraft ? 'Garder en brouillon' : 'Repasser en brouillon (visible par vous seul)'}
         />
       </div>
     </section>

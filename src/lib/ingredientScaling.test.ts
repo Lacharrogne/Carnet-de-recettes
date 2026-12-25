@@ -54,4 +54,15 @@ describe('scaleIngredientText', () => {
   it('gère un nombre entier suivi d’une fraction unicode', () => {
     expect(scaleIngredientText('1 ½ pomme', 1, 2)).toBe('3 pommes')
   })
+
+  it('passe aux kilos et aux litres au-delà de 1 000', () => {
+    expect(scaleIngredientText('500 g de farine', 3, 6)).toBe('1 kg de farine')
+    expect(scaleIngredientText('625g de farine', 2, 4)).toBe('1,25 kg de farine')
+    expect(scaleIngredientText('750 ml de lait', 2, 4)).toBe('1,5 l de lait')
+    expect(scaleIngredientText('500 grains de café', 2, 4)).toBe('1000 grains de café')
+  })
+
+  it('écrit une fourchette en fractions simples', () => {
+    expect(scaleIngredientText('3 à 4 gousses d’ail', 3, 2)).toBe('2 à 2 2/3 gousses d’ail')
+  })
 })

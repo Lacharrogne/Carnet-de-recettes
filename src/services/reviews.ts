@@ -198,9 +198,8 @@ export async function saveRecipeReview({
     updated_at: new Date().toISOString(),
   }
 
-  // On n'écrit `image_url` que si une photo est fournie : les avis sans photo
-  // restent compatibles même si la migration n'est pas encore lancée.
-  if (imageUrl) {
+  // `undefined` : on n'y touche pas ; `null` : la personne a retiré sa photo.
+  if (imageUrl !== undefined) {
     row.image_url = imageUrl
   }
 

@@ -12,6 +12,16 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Titre obligatoire, retour en brouillon, photos des avis (#80)
+
+- **Ce qui change** :
+  - **Titre** : un titre fait seulement d'espaces est refusé, à l'ajout comme à la modification.
+  - **Repasser en brouillon** : une recette publiée peut redevenir visible par son auteur seul, depuis « Modifier ».
+  - **Avis** : « Retirer la photo » enlève bien la photo d'un avis déjà publié. Une photo remplacée, retirée ou dont l'avis est supprimé est effacée du stockage.
+  - **Quantités** : à partir de 1 000, les grammes et millilitres passent en kilos et en litres, et une fourchette s'écrit en fractions simples (« 2 à 2 2/3 gousses »).
+- **Pourquoi** : second essai du site en ligne, cette fois en publiant vraiment des recettes et des avis. Un titre d'espaces effaçait le titre d'une recette publiée.
+- **À savoir** : `releaseRecipeImage` vérifie maintenant les recettes et les avis avant d'effacer un fichier.
+
 ### Corrections après un essai complet sur le site en ligne (#79)
 
 - **Ce qui change** :
