@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Imprimer le planning sans pages blanches (#83)
+
+- **Ce qui change** : « Imprimer le planning » sort une ou deux feuilles, au lieu de huit dont six blanches.
+- **Pourquoi** : la page affichée était rendue invisible à l'impression, mais gardait toute sa hauteur sur le papier.
+- **À savoir** : pour masquer un écran à l'impression, utiliser `display: none` (comme la liste de courses), jamais `visibility: hidden` seul. Le nombre de pages est vérifié par `npm run e2e`.
+
 ### Annuler un lien de partage de la liste de courses (#82)
 
 - **Ce qui change** : un lien déjà créé reste affiché après un rechargement, avec « Annuler ce lien ».

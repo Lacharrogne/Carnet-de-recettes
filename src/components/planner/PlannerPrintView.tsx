@@ -51,6 +51,17 @@ export default function PlannerPrintView({
               visibility: hidden !important;
             }
 
+            /* Invisible ne suffit pas : l'écran garderait sa hauteur, en pages blanches. */
+            header,
+            footer,
+            .screen-planning {
+              display: none !important;
+            }
+
+            main {
+              padding: 0 !important;
+            }
+
             .print-planning,
             .print-planning * {
               visibility: visible !important;
@@ -58,9 +69,6 @@ export default function PlannerPrintView({
 
             .print-planning {
               display: block !important;
-              position: absolute;
-              inset: 0;
-              width: 100%;
               padding: 0;
               color: #22183a;
               background: white;
