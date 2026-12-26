@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-26
 
+### La photo et le titre quand on envoie une recette (#89)
+
+- **Ce qui change** : le lien d'une recette partagée affiche sa photo, son titre, le temps et les portions dans WhatsApp, iMessage, Messenger, Telegram, etc. Sans photo : le titre et le logo.
+- **Pourquoi** : tous les liens montraient « Carnet de recettes ». Les messageries ne lancent pas le JavaScript de l'appli, qui remplissait ces informations trop tard.
+- **À savoir** : `vercel.json` envoie ces robots, et eux seuls, vers `api/recipe-preview.ts` ; un navigateur reçoit l'appli comme avant. Une recette privée n'affiche que le nom du carnet. Une messagerie garde souvent l'aperçu d'un lien déjà envoyé : un changement de photo ne s'y voit pas tout de suite.
+
 ### Choisir qui voit une recette, privée par défaut (#88)
 
 - **Ce qui change** : le formulaire demande « Qui peut voir cette recette ? » : « Privée » (cochée au départ) ou « Partagée ». Les brouillons disparaissent, une recette pas finie est simplement une recette privée. Une recette privée sert partout pour son auteur : recherche, planning, frigo, recettes liées. « Mes recettes » se filtre par visibilité, et une étiquette « 🔒 Privée » s'affiche sur la carte et la fiche.
