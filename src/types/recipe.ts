@@ -8,7 +8,10 @@ export type RecipeCategory =
 
 export type Difficulty = 'Facile' | 'Moyen' | 'Difficile'
 
-/** Brouillon (visible du seul auteur) ou recette publiée (visible de tous). */
+/**
+ * Qui voit la recette. En base, « privée » s'écrit `draft` : la règle d'accès de
+ * la migration 0025 ne laisse lire ces lignes qu'à leur auteur.
+ */
 export type RecipeStatus = 'draft' | 'published'
 
 export type Recipe = {

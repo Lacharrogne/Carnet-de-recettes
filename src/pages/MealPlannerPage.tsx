@@ -24,7 +24,7 @@ import {
   type MealKey,
   type MealPlannerState,
 } from '../lib/weeklyPlanner'
-import { getMyRecipes, getRecipes } from '../services/recipes'
+import { getRecipesWithMine } from '../services/recipes'
 import {
   getCollectionRecipes,
   getCollections,
@@ -163,7 +163,7 @@ export default function MealPlannerPage() {
   useEffect(() => {
     let ignore = false
 
-    getRecipes()
+    getRecipesWithMine()
       .then((data) => {
         if (!ignore) {
           setRecipes(data)
@@ -187,30 +187,11 @@ export default function MealPlannerPage() {
     }
   }, [])
 
-  // Un brouillon ajouté au planning doit s'y voir, sans être tiré au sort par
-  // « Remplir la semaine » : il reste hors de `recipes`.
-  const [myDrafts, setMyDrafts] = useState<Recipe[]>([])
-
-  useEffect(() => {
-    if (!user) return
-    let ignore = false
-
-    getMyRecipes()
-      .then((mine) => {
-        if (!ignore) setMyDrafts(mine.filter((recipe) => recipe.status === 'draft'))
-      })
-      .catch((error) => console.error(error))
-
-    return () => {
-      ignore = true
-    }
-  }, [user])
-
   const recipesById = useMemo(() => {
     return new Map<string, Recipe>(
-      [...myDrafts, ...recipes].map((recipe) => [String(recipe.id), recipe]),
+      recipes.map((recipe) => [String(recipe.id), recipe]),
     )
-  }, [myDrafts, recipes])
+  }, [recipes])
 
   const plannedRecipeIds = useMemo(() => {
     const ids = getAllPlannedRecipeIds(planner)
@@ -503,6 +484,9 @@ export default function MealPlannerPage() {
       } else if (planSource.startsWith('col:')) {
         pool = await getCollectionRecipes(planSource.slice(4))
       }
+
+      // Une recette notée à moitié ne remplit pas un repas.
+      pool = pool.filter((recipe) => recipe.ingredients.length > 0)
 
       if (pool.length === 0) {
         setErrorMessage(

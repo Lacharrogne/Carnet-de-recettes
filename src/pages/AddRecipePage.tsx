@@ -4,7 +4,7 @@ import RecipeForm from '../components/recipes/RecipeForm'
 import { saveAdvice } from '../lib/saveAdvice'
 import type { RecipeFormValues } from '../components/recipes/RecipeForm'
 import RecipeImportBar from '../components/recipes/RecipeImportBar'
-import { createRecipe, getRecipes, uploadRecipeImage } from '../services/recipes'
+import { createRecipe, getRecipesWithMine, uploadRecipeImage } from '../services/recipes'
 import type { ImportedRecipe } from '../services/recipeImport'
 import { clearRecipeDraftSnapshot } from '../lib/recipeDraftAutosave'
 import type { Recipe } from '../types/recipe'
@@ -15,7 +15,6 @@ export default function AddRecipePage() {
   const [availableRecipes, setAvailableRecipes] = useState<Recipe[]>([])
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSavingDraft, setIsSavingDraft] = useState(false)
 
   // Prise en charge de l'import depuis un lien : on préremplit le formulaire
   // (remonté via `key`) et on conserve l'URL de la photo importée.
@@ -41,7 +40,7 @@ export default function AddRecipePage() {
       ingredients: recipe.ingredients,
       steps: recipe.steps,
       relatedRecipeIds: [],
-      status: 'published',
+      status: 'draft',
     })
     setImportedImageUrl(recipe.imageUrl)
     setImportKey((key) => key + 1)
@@ -59,7 +58,7 @@ export default function AddRecipePage() {
   useEffect(() => {
     let ignore = false
 
-    getRecipes()
+    getRecipesWithMine()
       .then((recipes) => {
         if (!ignore) setAvailableRecipes(recipes)
       })
@@ -95,35 +94,6 @@ export default function AddRecipePage() {
       console.error(error)
       setErrorMessage(`La recette n'a pas pu être ajoutée. ${saveAdvice(error)}`)
       setIsSubmitting(false)
-    }
-  }
-
-  async function handleSaveDraft(values: RecipeFormValues) {
-    setErrorMessage('')
-    setIsSavingDraft(true)
-
-    try {
-      const { imageFile, ...recipeValues } = values
-
-      let imageUrl: string | null = importedImageUrl
-
-      if (imageFile) {
-        imageUrl = await uploadRecipeImage(imageFile)
-      }
-
-      await createRecipe({
-        ...recipeValues,
-        imageUrl,
-        status: 'draft',
-      })
-
-      clearRecipeDraftSnapshot()
-      // On retrouve le brouillon dans « Mes recettes ».
-      navigate('/my-recipes')
-    } catch (error) {
-      console.error(error)
-      setErrorMessage(`Le brouillon n'a pas pu être enregistré. ${saveAdvice(error)}`)
-      setIsSavingDraft(false)
     }
   }
 
@@ -207,9 +177,6 @@ export default function AddRecipePage() {
           isSubmitting={isSubmitting}
           errorMessage={errorMessage}
           onSubmit={handleSubmit}
-          onSaveDraft={handleSaveDraft}
-          isSavingDraft={isSavingDraft}
-          draftLabel="Enregistrer comme brouillon"
           autosave
         />
       </div>

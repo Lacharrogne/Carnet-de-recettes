@@ -12,6 +12,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-26
 
+### Choisir qui voit une recette, privée par défaut (#88)
+
+- **Ce qui change** : le formulaire demande « Qui peut voir cette recette ? » : « Privée » (cochée au départ) ou « Partagée ». Les brouillons disparaissent, une recette pas finie est simplement une recette privée. Une recette privée sert partout pour son auteur : recherche, planning, frigo, recettes liées. « Mes recettes » se filtre par visibilité, et une étiquette « 🔒 Privée » s'affiche sur la carte et la fiche.
+- **Aussi** : partager ou copier le lien d'une recette privée demande d'abord si on veut la rendre visible. Sans cela, la personne qui reçoit le lien ne verrait rien.
+- **Pourquoi** : « Ajouter la recette » la montrait à tout le monde sans le dire, alors que le pied de page annonçait « Recettes privées ».
+- **À savoir** : en base, « privée » s'écrit toujours `draft`, que la règle d'accès de la migration `0025` réserve à l'auteur : aucun script à lancer. Les recettes déjà partagées le restent. Pour lire « ce que la personne peut cuisiner », utiliser `getRecipesWithMine` ; `getRecipes` ne rend que les recettes partagées (profil public).
+
+
 ### Un lien direct vers l'inscription (#87)
 
 - **Ce qui change** : l'adresse `/auth?inscription` ouvre le formulaire d'inscription. Sans ce mot, la page s'ouvre toujours sur la connexion.

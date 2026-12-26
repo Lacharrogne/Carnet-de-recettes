@@ -20,7 +20,7 @@ import { useAuth } from '../context/useAuth'
 import { getCategoryBurst, getHomeCardStyle } from '../data/categoryStyles'
 import { RECIPE_CATEGORIES } from '../data/recipeOptions'
 import { getProfile } from '../services/profiles'
-import { getMyRecipes, getRecipes } from '../services/recipes'
+import { getMyRecipes, getRecipesWithMine } from '../services/recipes'
 import { getRecipeRatings, type RecipeRating } from '../services/reviews'
 import { refreshShopping, shoppingList } from '../lib/shoppingSync'
 import { PLANNER_STORAGE_KEY, getSavedPlanner } from '../lib/weeklyPlanner'
@@ -164,7 +164,7 @@ export default function HomePage() {
   useEffect(() => {
     let ignore = false
 
-    getRecipes()
+    getRecipesWithMine()
       .then((data) => {
         if (!ignore) {
           setRecipes(data)

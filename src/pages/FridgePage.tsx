@@ -15,7 +15,7 @@ import {
   type FridgeRecipeMatch,
 } from '../lib/fridgeMatching'
 import { formatMinutes } from '../lib/kitchenDuration'
-import { getRecipes } from '../services/recipes'
+import { getRecipesWithMine } from '../services/recipes'
 import { addRecipeIngredientsToShoppingList } from '../services/shoppingList'
 import type { Recipe } from '../types/recipe'
 
@@ -213,7 +213,7 @@ export default function FridgePage() {
   useEffect(() => {
     let ignore = false
 
-    getRecipes()
+    getRecipesWithMine()
       .then((data) => {
         if (!ignore) {
           setRecipes(data)

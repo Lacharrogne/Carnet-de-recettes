@@ -7,6 +7,7 @@ import RecipeReviews from '../components/reviews/RecipeReviews'
 import RecipeSeo from '../components/recipes/RecipeSeo'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
+import { saveAdvice } from '../lib/saveAdvice'
 import { useDialogs } from '../context/dialogContext'
 import Select from '../components/ui/Select'
 import { RecipeDetailSkeleton } from '../components/ui/Skeleton'
@@ -41,7 +42,8 @@ import {
   deleteRecipe,
   duplicateRecipe,
   getRecipeById,
-  getRecipes,
+  getRecipesWithMine,
+  publishRecipe,
 } from '../services/recipes'
 import {
   addRecipeIngredientsToShoppingList,
@@ -202,7 +204,7 @@ export default function RecipeDetailsPage() {
             })
           : Promise.resolve(null)
 
-        const recipesPromise = getRecipes().catch((error) => {
+        const recipesPromise = getRecipesWithMine().catch((error) => {
           console.error(error)
           return []
         })
@@ -430,7 +432,7 @@ export default function RecipeDetailsPage() {
 
       const copy = await duplicateRecipe(recipe)
 
-      // On ouvre la copie (brouillon) pour l'adapter puis la publier.
+      // On ouvre la copie, privée, pour l'adapter.
       navigate(`/recipes/${copy.id}/edit`)
     } catch (error) {
       console.error(error)
@@ -613,7 +615,32 @@ export default function RecipeDetailsPage() {
     )
   }
 
+  /** Un lien vers une recette privée ne s'ouvre pas chez les autres : on demande d'abord. */
+  async function confirmPublic(): Promise<boolean> {
+    if (!recipe || !isOwner || recipe.status !== 'draft') return true
+
+    const confirmed = await confirm({
+      title: 'Cette recette est privée',
+      message:
+        'Le lien ne marchera pas tant que vous seul pouvez la voir. La rendre visible par tout le monde ?',
+      confirmLabel: 'Partager la recette',
+    })
+    if (!confirmed) return false
+
+    try {
+      await publishRecipe(recipe.id)
+      setRecipe({ ...recipe, status: 'published' })
+      return true
+    } catch (error) {
+      console.error(error)
+      setErrorMessage(`La recette est restée privée. ${saveAdvice(error)}`)
+      return false
+    }
+  }
+
   async function handleCopyLink() {
+    if (!(await confirmPublic())) return
+
     try {
       await navigator.clipboard.writeText(window.location.href)
 
@@ -628,7 +655,7 @@ export default function RecipeDetailsPage() {
   }
 
   async function handleShare() {
-    if (!recipe) return
+    if (!recipe || !(await confirmPublic())) return
 
     const url = window.location.href
     const shareData: ShareData = {

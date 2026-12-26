@@ -43,7 +43,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLink[] }[] = [
 ]
 
 const TRUST_SIGNALS: { icon: string; label: string }[] = [
-  { icon: '🔒', label: 'Recettes privées, sans publicité' },
+  { icon: '🔒', label: 'Recettes privées par défaut, sans publicité' },
   { icon: '📶', label: 'Fonctionne sans réseau' },
   { icon: '🗓️', label: '14 jours d’essai gratuit' },
 ]

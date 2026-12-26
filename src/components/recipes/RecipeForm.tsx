@@ -17,7 +17,7 @@ import {
   RECIPE_DIFFICULTIES,
   RECIPE_TAG_GROUPS,
 } from '../../data/recipeOptions'
-import type { Difficulty, Recipe, RecipeCategory } from '../../types/recipe'
+import type { Difficulty, Recipe, RecipeCategory, RecipeStatus } from '../../types/recipe'
 import {
   clearRecipeDraftSnapshot,
   loadRecipeDraftSnapshot,
@@ -28,6 +28,7 @@ import Alert from '../ui/Alert'
 import { EmojiPicker } from '../ui/EmojiPicker'
 import { PopSlider } from '../ui/PopSlider'
 import ImageCropper from './ImageCropper'
+import RecipePrivacyChoice from './RecipePrivacyChoice'
 
 export type RecipeFormValues = {
   title: string
@@ -42,6 +43,7 @@ export type RecipeFormValues = {
   ingredients: string[]
   steps: string[]
   relatedRecipeIds: number[]
+  status: RecipeStatus
   imageFile: File | null
 }
 
@@ -53,10 +55,6 @@ type RecipeFormProps = {
   // Autres recettes proposées pour créer des liens manuels.
   availableRecipes?: Recipe[]
   onSubmit: (values: RecipeFormValues) => Promise<void>
-  // Enregistrement en brouillon (facultatif) : n'exige qu'un titre.
-  onSaveDraft?: (values: RecipeFormValues) => Promise<void>
-  isSavingDraft?: boolean
-  draftLabel?: string
   // Sauvegarde automatique locale du formulaire (création uniquement).
   autosave?: boolean
 }
@@ -76,9 +74,6 @@ export default function RecipeForm({
   errorMessage,
   availableRecipes = [],
   onSubmit,
-  onSaveDraft,
-  isSavingDraft = false,
-  draftLabel = 'Enregistrer le brouillon',
   autosave = false,
 }: RecipeFormProps) {
   const ingredientInputRefs = useRef<Array<HTMLInputElement | null>>([])
@@ -96,7 +91,7 @@ export default function RecipeForm({
   const [title, setTitle] = useState(
     initialValues?.title ?? restoredSnapshot?.title ?? '',
   )
-  const [draftError, setDraftError] = useState('')
+  const [titleError, setTitleError] = useState('')
   const [restoredNotice, setRestoredNotice] = useState(() =>
     snapshotHasContent(restoredSnapshot),
   )
@@ -105,6 +100,11 @@ export default function RecipeForm({
     initialValues?.category ??
       (restoredSnapshot?.category as RecipeCategory) ??
       DEFAULT_RECIPE_CATEGORY,
+  )
+
+  // Privée tant que la personne ne choisit pas de la partager.
+  const [status, setStatus] = useState<RecipeStatus>(
+    initialValues?.status ?? restoredSnapshot?.status ?? 'draft',
   )
 
   const [difficulty, setDifficulty] = useState<Difficulty>(
@@ -424,6 +424,7 @@ export default function RecipeForm({
         ingredients,
         steps,
         relatedRecipeIds,
+        status,
       })
     }, 600)
 
@@ -442,6 +443,7 @@ export default function RecipeForm({
     ingredients,
     steps,
     relatedRecipeIds,
+    status,
   ])
 
   function handleDiscardAutosave() {
@@ -459,8 +461,9 @@ export default function RecipeForm({
     setIngredients([''])
     setSteps([''])
     setRelatedRecipeIds([])
+    setStatus('draft')
     setImageFile(null)
-    setDraftError('')
+    setTitleError('')
   }
 
   function collectValues(): RecipeFormValues {
@@ -477,6 +480,7 @@ export default function RecipeForm({
       ingredients: cleanList(ingredients),
       steps: cleanList(steps),
       relatedRecipeIds,
+      status,
       imageFile,
     }
   }
@@ -486,25 +490,12 @@ export default function RecipeForm({
 
     // `required` laisse passer un titre fait d'espaces.
     if (!title.trim()) {
-      setDraftError('Donnez un titre à votre recette.')
+      setTitleError('Donnez un titre à votre recette.')
       return
     }
 
-    setDraftError('')
+    setTitleError('')
     await onSubmit(collectValues())
-  }
-
-  async function handleSaveDraft() {
-    if (!onSaveDraft) return
-
-    // Un brouillon n'exige qu'un titre (le reste est facultatif).
-    if (!title.trim()) {
-      setDraftError('Donnez au moins un titre à votre brouillon pour l’enregistrer.')
-      return
-    }
-
-    setDraftError('')
-    await onSaveDraft(collectValues())
   }
 
   return (
@@ -537,8 +528,8 @@ export default function RecipeForm({
         </h2>
 
         <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600 sm:text-base sm:leading-7">
-          Ajoutez les détails essentiels de la recette pour pouvoir la retrouver,
-          la refaire et la partager facilement.
+          Ajoutez les détails essentiels de la recette pour pouvoir la retrouver
+          et la refaire.
         </p>
       </div>
 
@@ -1037,27 +1028,18 @@ export default function RecipeForm({
       )}
 
       <div className="z-20 space-y-2 print:static rounded-3xl shadow-sm bg-white p-5 md:p-6">
-        {draftError && <Alert tone="error">{draftError}</Alert>}
+        <RecipePrivacyChoice value={status} onChange={setStatus} />
+
+        {titleError && <Alert tone="error">{titleError}</Alert>}
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
         <button
           type="submit"
-          disabled={isSubmitting || isSavingDraft}
+          disabled={isSubmitting}
           className="pop-btn pop-btn-primary pop-btn-lg w-full"
         >
           {isSubmitting ? 'Enregistrement...' : submitLabel}
         </button>
-
-        {onSaveDraft && (
-          <button
-            type="button"
-            onClick={handleSaveDraft}
-            disabled={isSubmitting || isSavingDraft}
-            className="pop-btn pop-btn-secondary w-full"
-          >
-            {isSavingDraft ? 'Enregistrement...' : draftLabel}
-          </button>
-        )}
       </div>
     </form>
   )

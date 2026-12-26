@@ -180,7 +180,9 @@ test('une recette ne perd pas son titre, et se retire de la vue des autres', asy
   expect(account.rows('recipes')[0]?.title).toBe(recipe.title)
 
   await title.fill('Risotto du soir')
-  await page.getByRole('button', { name: /^Repasser en brouillon/ }).click()
+  await expect(page.getByRole('radio', { name: /^Partagée/ })).toBeChecked()
+  await page.getByText('Vous seul la voyez.').click()
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click()
   await expect.poll(() => account.rows('recipes')[0]?.status).toBe('draft')
   expect(account.rows('recipes')[0]?.title).toBe('Risotto du soir')
 })
@@ -277,4 +279,36 @@ test('le lien « Créer mon compte » de la vitrine ouvre l’inscription', asyn
   await expect(page.locator('input[autocomplete="new-password"]')).toBeVisible()
   await page.goto('/auth')
   await expect(page.locator('input[autocomplete="current-password"]')).toBeVisible()
+})
+
+test('une nouvelle recette est privée, sauf si on choisit de la partager', async ({ page, account }) => {
+  const add = async (title: string, isShared: boolean) => {
+    await page.goto('/add-recipe')
+    await page.getByPlaceholder(/Lasagnes/).fill(title)
+    await expect(page.getByRole('radio', { name: /^Privée/ })).toBeChecked()
+    if (isShared) await page.getByText('Partagée', { exact: true }).click()
+    await page.getByRole('button', { name: 'Ajouter la recette' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    return account.rows('recipes').find((row) => row.title === title)?.status
+  }
+  expect(await add('Tarte partagée', true)).toBe('published')
+  await expect(page.getByText('🔒 Privée')).toHaveCount(0)
+  expect(await add('Tarte secrète', false)).toBe('draft')
+  await expect(page.getByText('🔒 Privée')).toBeVisible()
+
+  await page.goto('/my-recipes')
+  await page.getByLabel('Filtrer par visibilité').selectOption('draft')
+  await expect(page.locator('article h3')).toHaveText(['Tarte secrète'])
+})
+
+test('partager le lien d’une recette privée demande d’abord de la rendre visible', async ({ page, account }) => {
+  account.rows('recipes')[0]!.status = 'draft'
+  await page.goto('/recipes/7')
+  await page.getByRole('button', { name: /Copier$/ }).click()
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  expect(account.rows('recipes')[0]?.status).toBe('draft')
+  await page.getByRole('button', { name: /Copier$/ }).click()
+  await page.getByRole('button', { name: 'Partager la recette' }).click()
+  await expect.poll(() => account.rows('recipes')[0]?.status).toBe('published')
+  await expect(page.getByText('🔒 Privée')).toHaveCount(0)
 })

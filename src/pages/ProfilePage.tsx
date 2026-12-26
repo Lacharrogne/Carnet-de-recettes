@@ -28,7 +28,7 @@ import {
   uploadProfileAvatar,
   type UserProfile,
 } from '../services/profiles'
-import { getRecipes } from '../services/recipes'
+import { getMyRecipes } from '../services/recipes'
 import type { Recipe } from '../types/recipe'
 
 export default function ProfilePage() {
@@ -74,15 +74,11 @@ export default function ProfilePage() {
 
     if (!userId) return
 
-    Promise.all([getRecipes(), getFavoriteRecipes(), getProfile(userId)])
-      .then(([allRecipes, favorites, userProfile]) => {
+    Promise.all([getMyRecipes(), getFavoriteRecipes(), getProfile(userId)])
+      .then(([ownRecipes, favorites, userProfile]) => {
         if (ignore) return
 
-        const userRecipes = allRecipes.filter(
-          (recipe) => recipe.userId === userId,
-        )
-
-        setMyRecipes(userRecipes)
+        setMyRecipes(ownRecipes)
         setFavoriteRecipes(favorites)
 
         if (userProfile) {
@@ -123,7 +119,9 @@ export default function ProfilePage() {
   const displayedAvatarUrl = avatarPreviewUrl ?? (isPhotoRemoved ? '' : profile?.avatarUrl) ?? ''
   const avatarLetter = displayedName.charAt(0).toUpperCase()
 
-  const currentBadge = getRecipePublicationBadge(myRecipes.length)
+  // Les badges récompensent les recettes partagées, pas les privées.
+  const sharedCount = myRecipes.filter((recipe) => recipe.status === 'published').length
+  const currentBadge = getRecipePublicationBadge(sharedCount)
   const profileBadgeEmoji = currentBadge?.emoji ?? '🍳'
   const profileBadgeName = currentBadge?.name ?? 'Aucun badge débloqué'
 
@@ -261,7 +259,7 @@ export default function ProfilePage() {
               </h1>
 
               <div className="mt-3">
-                <RecipeBadgePill recipeCount={myRecipes.length} />
+                <RecipeBadgePill recipeCount={sharedCount} />
               </div>
 
               <p className="mt-3 text-stone-600">
@@ -444,7 +442,7 @@ export default function ProfilePage() {
         />
       </div>
 
-      <RecipeBadgesPanel recipeCount={myRecipes.length} />
+      <RecipeBadgesPanel recipeCount={sharedCount} />
 
       <RecipeVisibilitySettings />
 
