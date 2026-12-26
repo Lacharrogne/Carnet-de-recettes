@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-26
 
+### La liste de courses suit le nombre de personnes à table (#91)
+
+- **Ce qui change** : un curseur « À table » dans le planning règle les quantités de la liste de courses pour votre foyer. Une recette prévue deux fois compte double, et retirer un des deux repas enlève juste sa part. Ce qui est déjà coché est considéré comme acheté : seul le manque est ajouté. La fiche d'une recette prévue s'ouvre pour ce nombre de personnes.
+- **Pourquoi** : une recette écrite pour 2 et prévue par une famille de 4 donnait des courses pour 2, et la même recette prévue deux soirs n'était achetée qu'une fois.
+- **À savoir** : sans réglage, chaque recette garde son nombre de personnes. Une recette sucrée ou de petit déjeuner n'est jamais réduite (on ne fait pas un demi-gâteau). Des portions réglées à la main sur la fiche valent au moment où on ajoute la recette au planning, mais le planning ne les retient pas : le prochain calcul de cette recette reprend le nombre à table. Le réglage est gardé avec le compte (`user_metadata.table_size`), sans changement en base. Règles dans `src/lib/recipeShopping.ts`.
+
 ### Le message envoyé ne répète plus la description (#90)
 
 - **Ce qui change** : « Partager » envoie le titre de la recette et son lien. La photo, le temps et la description viennent de l'aperçu.

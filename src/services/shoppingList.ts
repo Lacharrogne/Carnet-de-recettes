@@ -1,5 +1,7 @@
 import { getCurrentUserId } from './currentUser'
 import { isTapWater } from '../lib/foodWords'
+import { reconcileRecipeLines } from '../lib/recipeShopping'
+import type { Recipe } from '../types/recipe'
 import { currentListOwner, getSharing, refreshSharing } from '../lib/shoppingShares'
 import { supabase } from '../lib/supabase'
 
@@ -19,6 +21,7 @@ type ShoppingListItemRow = {
   text: string
   checked: boolean
   created_at: string
+  added_by?: string | null
 }
 
 type AddRecipeIngredientsOptions = {
@@ -203,6 +206,63 @@ export async function addRecipeIngredientsToShoppingList(
   return (data ?? []).map((row) =>
     mapShoppingListItem(row as ShoppingListItemRow),
   )
+}
+
+let planningQueue: Promise<unknown> = Promise.resolve()
+
+/**
+ * Met la liste au bon compte pour des recettes du planning. `servings` couvre
+ * toutes les fois où la recette est prévue. Un appel à la fois : deux calculs
+ * croisés ajouteraient les mêmes ingrédients deux fois.
+ */
+export function syncPlannedRecipes(planned: { recipe: Recipe; servings: number }[]): Promise<void> {
+  const run = planningQueue.then(() => writePlannedRecipes(planned))
+  planningQueue = run.catch(() => undefined)
+  return run
+}
+
+async function writePlannedRecipes(planned: { recipe: Recipe; servings: number }[]) {
+  if (planned.length === 0) return
+  const userId = await getCurrentUserId()
+  const ownerId = currentListOwner(userId)
+
+  const { data, error: readError } = await supabase
+    .from('shopping_list_items')
+    .select('*')
+    .eq('user_id', ownerId)
+    .in('recipe_id', planned.map(({ recipe }) => recipe.id))
+  if (readError) throw readError
+
+  const isShared = getSharing().shares.length > 0
+  const rows = (data ?? []) as ShoppingListItemRow[]
+  const changes = planned.map(({ recipe, servings }) => ({
+    recipe,
+    ...reconcileRecipeLines(
+      recipe,
+      servings,
+      rows
+        .filter((row) => row.recipe_id === recipe.id)
+        .map((row) => ({ ...row, isOther: isShared && Boolean(row.added_by) && row.added_by !== userId })),
+    ),
+  }))
+
+  const added = changes.flatMap(({ recipe, add }) =>
+    add.map((text) => ({ user_id: userId, recipe_id: recipe.id, text, checked: false })),
+  )
+  // Ajouter d'abord : une coupure laisse une ligne en trop, jamais un oubli.
+  if (added.length > 0) {
+    const { error } = await supabase.from('shopping_list_items').insert(added)
+    if (error) throw error
+  }
+  const removed = changes.flatMap(({ remove }) => remove)
+  if (removed.length > 0) {
+    const { error } = await supabase
+      .from('shopping_list_items')
+      .delete()
+      .eq('user_id', ownerId)
+      .in('id', removed)
+    if (error) throw error
+  }
 }
 
 /** Enlève de la liste les ingrédients d'une recette retirée du planning. */

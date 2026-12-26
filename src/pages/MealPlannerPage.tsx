@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import PlannerPrintView from '../components/planner/PlannerPrintView'
 import PlannerWeekGrid from '../components/planner/PlannerWeekGrid'
 import RecipeMiniCard from '../components/planner/RecipeMiniCard'
 import RecipePickerModal from '../components/planner/RecipePickerModal'
+import TableSizeCard from '../components/planner/TableSizeCard'
+import { getTableSize, plannedServings, saveTableSize } from '../lib/tableSize'
+import { saveAdvice } from '../lib/saveAdvice'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
 import { useDialogs } from '../context/dialogContext'
@@ -31,8 +34,8 @@ import {
   type RecipeCollection,
 } from '../services/collections'
 import {
-  addRecipeIngredientsToShoppingList,
   deleteRecipeIngredientsFromShoppingList,
+  syncPlannedRecipes,
 } from '../services/shoppingList'
 import {
   generateWeeklyPlan,
@@ -312,7 +315,36 @@ export default function MealPlannerPage() {
     setSuccessMessage('')
   }
 
-  async function addRecipeIngredientsAutomatically(recipe: Recipe) {
+  const [tableSize, setTableSize] = useState(getTableSize)
+  const tableTimer = useRef<number | undefined>(undefined)
+
+  /** Curseur : on attend que le geste soit fini avant d'écrire. */
+  function changeTableSize(size: number | null) {
+    setTableSize(size)
+    window.clearTimeout(tableTimer.current)
+    tableTimer.current = window.setTimeout(() => void applyTableSize(size), 700)
+  }
+
+  async function applyTableSize(size: number | null) {
+    clearMessages()
+    try {
+      await saveTableSize(size)
+      const current = getSavedPlanner()
+      await syncPlannedRecipes(
+        uniquePlannedRecipes
+          .filter((recipe) => isRecipeInPlanner(current, recipe.id))
+          .map((recipe) => ({ recipe, servings: plannedServings(current, recipe, size) })),
+      )
+      if (uniquePlannedRecipes.length > 0) {
+        setSuccessMessage('Les quantités de la liste de courses sont à jour.')
+      }
+    } catch (error) {
+      console.error(error)
+      setErrorMessage(`Le nombre de personnes n’a pas pu être appliqué partout. ${saveAdvice(error)}`)
+    }
+  }
+
+  async function addRecipeIngredientsAutomatically(recipe: Recipe, nextPlanner: MealPlannerState) {
     if (!user) {
       return false
     }
@@ -320,18 +352,11 @@ export default function MealPlannerPage() {
     try {
       setSyncingRecipeId(recipe.id)
 
-      await addRecipeIngredientsToShoppingList(recipe.id, recipe.ingredients)
+      await syncPlannedRecipes([{ recipe, servings: plannedServings(nextPlanner, recipe, tableSize) }])
 
       return true
     } catch (error) {
       console.error(error)
-
-      if (
-        error instanceof Error &&
-        error.message.toLowerCase().includes('déjà')
-      ) {
-        return true
-      }
 
       setErrorMessage(
         'La recette a été ajoutée au planning, mais la liste de courses n’a pas pu être mise à jour.',
@@ -351,11 +376,16 @@ export default function MealPlannerPage() {
       return false
     }
 
-    if (isRecipeInPlanner(nextPlanner, recipeId)) {
-      return true
-    }
-
     try {
+      if (isRecipeInPlanner(nextPlanner, recipeId)) {
+        // Prévue encore un autre jour : il en faut seulement moins.
+        const recipe = recipesById.get(String(recipeId))
+        if (recipe) {
+          await syncPlannedRecipes([{ recipe, servings: plannedServings(nextPlanner, recipe, tableSize) }])
+        }
+        return true
+      }
+
       await deleteRecipeIngredientsFromShoppingList(recipeId)
 
       return true
@@ -405,7 +435,7 @@ export default function MealPlannerPage() {
 
     clearMessages()
 
-    const shoppingListUpdated = await addRecipeIngredientsAutomatically(recipe)
+    const shoppingListUpdated = await addRecipeIngredientsAutomatically(recipe, nextPlanner)
 
     if (oldRecipeId && oldRecipeId !== String(recipe.id)) {
       await removeRecipeIngredientsIfUnused(nextPlanner, Number(oldRecipeId))
@@ -549,6 +579,7 @@ export default function MealPlannerPage() {
       if (user) {
         // Les courses des repas remplacés n'ont plus lieu d'être.
         for (const recipeId of replacedIds) {
+          if (isRecipeInPlanner(nextPlanner, Number(recipeId))) continue
           await removeRecipeIngredientsIfUnused(nextPlanner, Number(recipeId))
         }
 
@@ -556,13 +587,11 @@ export default function MealPlannerPage() {
           .map((id) => pool.find((recipe) => String(recipe.id) === id))
           .filter((recipe): recipe is Recipe => Boolean(recipe))
 
-        await Promise.all(
-          plannedRecipes.map((recipe) =>
-            addRecipeIngredientsToShoppingList(
-              recipe.id,
-              recipe.ingredients,
-            ).catch((error) => console.error(error)),
-          ),
+        await syncPlannedRecipes(
+          plannedRecipes.map((recipe) => ({
+            recipe,
+            servings: plannedServings(nextPlanner, recipe, tableSize),
+          })),
         )
 
         setSuccessMessage(
@@ -575,7 +604,7 @@ export default function MealPlannerPage() {
       }
     } catch (error) {
       console.error(error)
-      setErrorMessage('Impossible de générer le planning.')
+      setErrorMessage(`La semaine n’a pas pu être préparée jusqu’au bout. ${saveAdvice(error)}`)
     } finally {
       setGenerating(false)
     }
@@ -717,6 +746,8 @@ export default function MealPlannerPage() {
                   </div>
                 </div>
               )}
+
+              {user && <TableSizeCard value={tableSize} onChange={changeTableSize} />}
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button to="/shopping-list">

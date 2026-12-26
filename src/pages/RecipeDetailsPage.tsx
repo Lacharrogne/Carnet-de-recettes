@@ -37,6 +37,8 @@ import {
   type DayKey,
   type MealKey,
 } from '../lib/weeklyPlanner'
+import { servingsForPlan } from '../lib/recipeShopping'
+import { getTableSize, plannedServings } from '../lib/tableSize'
 import { getProfile, type UserProfile } from '../services/profiles'
 import {
   deleteRecipe,
@@ -48,6 +50,7 @@ import {
 import {
   addRecipeIngredientsToShoppingList,
   deleteRecipeIngredientsFromShoppingList,
+  syncPlannedRecipes,
 } from '../services/shoppingList'
 import { getRecipeNote, saveRecipeNote } from '../services/recipeNotes'
 import RecipeNutritionCard from '../components/recipes/RecipeNutritionCard'
@@ -219,7 +222,9 @@ export default function RecipeDetailsPage() {
           // Recette laissée en cours (page rechargée, autre page ouverte) : on y revient.
           const saved = loadCookingSession()
           const cooking = saved?.recipeId === String(data.id) ? saved : null
-          setSelectedServings(cooking?.servings ?? Math.max(1, data.servings))
+          // Prévue au planning : on la montre pour le nombre de personnes à table.
+          const planned = isRecipeInPlanner(getSavedPlanner(), data.id) ? getTableSize() : null
+          setSelectedServings(cooking?.servings ?? servingsForPlan(data, planned))
           setAuthorProfile(loadedAuthorProfile)
           setSimilarRecipes(findSimilarRecipes(data, allRecipes))
           setAllRecipes(allRecipes)
@@ -529,42 +534,40 @@ export default function RecipeDetailsPage() {
         await deleteRecipeIngredientsFromShoppingList(Number(currentRecipeId))
       }
 
-      const ingredientsToAdd = recipe.ingredients.map((ingredient) =>
-        scaleIngredientText(ingredient, recipe.servings, selectedServings),
-      )
+      if (
+        currentRecipeId &&
+        currentRecipeId !== String(recipe.id) &&
+        isRecipeInPlanner(getSavedPlanner(), Number(currentRecipeId))
+      ) {
+        // La recette remplacée reste prévue un autre jour : il en faut moins.
+        const replaced = allRecipes.find((item) => String(item.id) === currentRecipeId)
+        if (replaced) {
+          await syncPlannedRecipes([
+            { recipe: replaced, servings: plannedServings(getSavedPlanner(), replaced) },
+          ])
+        }
+      }
 
-      const addedItems = await addRecipeIngredientsToShoppingList(
-        recipe.id,
-        ingredientsToAdd,
-      )
+      // Portions réglées à la main sur cette page : elles valent pour ce repas.
+      const usual = servingsForPlan(recipe, getTableSize())
+      const forThisMeal = selectedServings === recipe.servings ? usual : selectedServings
+      const total = plannedServings(getSavedPlanner(), recipe) - usual + forThisMeal
+      await syncPlannedRecipes([{ recipe, servings: total }])
+      const people = `${forThisMeal} personne${forThisMeal > 1 ? 's' : ''}`
 
       if (currentRecipeId && currentRecipeId !== String(recipe.id)) {
         showSuccessMessage(
           `Recette remplacée dans le planning pour ${dayLabel.toLowerCase()} ${mealLabel.toLowerCase()}.`,
         )
-      } else if (addedItems.length > 0) {
-        showSuccessMessage(
-          'Recette ajoutée au planning. Les ingrédients ont aussi été ajoutés à la liste de courses.',
-        )
       } else {
         showSuccessMessage(
-          'Recette ajoutée au planning. Les ingrédients étaient déjà dans la liste de courses.',
+          `Recette ajoutée au planning pour ${people}. La liste de courses est à jour.`,
         )
       }
     } catch (error) {
       console.error(error)
 
       hideSuccessMessage()
-
-      if (
-        error instanceof Error &&
-        error.message.toLowerCase().includes('déjà dans la liste')
-      ) {
-        showSuccessMessage(
-          'Recette ajoutée au planning. Les ingrédients étaient déjà dans la liste de courses.',
-        )
-        return
-      }
 
       setErrorMessage(
         'La recette a peut-être été ajoutée au planning, mais impossible d’ajouter les ingrédients à la liste de courses.',
