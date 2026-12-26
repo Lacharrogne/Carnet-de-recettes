@@ -660,9 +660,8 @@ export default function RecipeDetailsPage() {
     const url = window.location.href
     const shareData: ShareData = {
       title: recipe.title,
-      text: recipe.description
-        ? `${recipe.title} : ${recipe.description}`
-        : `${recipe.title}, une recette du Carnet de recettes`,
+      // La description est déjà dans l'aperçu du lien : ici, le titre suffit.
+      text: recipe.title,
       url,
     }
 

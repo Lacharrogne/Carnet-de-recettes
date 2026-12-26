@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-26
 
+### Le message envoyé ne répète plus la description (#90)
+
+- **Ce qui change** : « Partager » envoie le titre de la recette et son lien. La photo, le temps et la description viennent de l'aperçu.
+- **Pourquoi** : dans WhatsApp, la description apparaissait deux fois, dans l'aperçu et dans le message.
+
 ### La photo et le titre quand on envoie une recette (#89)
 
 - **Ce qui change** : le lien d'une recette partagée affiche sa photo, son titre, le temps et les portions dans WhatsApp, iMessage, Messenger, Telegram, etc. Sans photo : le titre et le logo.
