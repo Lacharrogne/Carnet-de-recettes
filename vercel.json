@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/recipes/:id(\\d+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?:WhatsApp/.*|.*(?:facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|SkypeUriPreview|Pinterestbot|redditbot|Mastodon|Bluesky).*)"
+        }
+      ],
+      "destination": "/api/recipe-preview?id=:id"
+    },
+    {
       "source": "/((?!assets/|_vercel/).*)",
       "destination": "/index.html"
     }
