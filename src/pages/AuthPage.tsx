@@ -19,10 +19,15 @@ function cleanFileName(fileName: string) {
     .replace(/[^a-z0-9.-]/g, '')
 }
 
+/** `/auth?inscription` : lien « Créer mon compte » des pages de lescarnets.app. */
+function wantsSignUp() {
+  return new URLSearchParams(window.location.search).has('inscription')
+}
+
 export default function AuthPage() {
   const navigate = useNavigate()
 
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [mode, setMode] = useState<'login' | 'signup'>(() => (wantsSignUp() ? 'signup' : 'login'))
   useDocumentTitle(mode === 'login' ? 'Connexion' : 'Créer un compte')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

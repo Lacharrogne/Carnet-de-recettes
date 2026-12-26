@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-26
+
+### Un lien direct vers l'inscription (#87)
+
+- **Ce qui change** : l'adresse `/auth?inscription` ouvre le formulaire d'inscription. Sans ce mot, la page s'ouvre toujours sur la connexion.
+- **Pourquoi** : « Créer mon compte » et « Essayer gratuitement », sur lescarnets.app, menaient à l'écran de connexion. Il fallait trouver soi-même l'onglet d'inscription.
+- **À savoir** : les adresses utilisées par la vitrine sont dans son `src/config.ts` (`signupUrl`).
+
 ## 2026-12-25
 
 ### Se déconnecter n'agit que sur l'appareil utilisé (#86)
