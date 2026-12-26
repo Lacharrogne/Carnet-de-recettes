@@ -175,6 +175,12 @@ export default function RecipeCard({
               {recipe.difficulty}
             </span>
 
+            {recipe.status === 'draft' && (
+              <span className="rounded-full bg-honey-soft px-3 py-1 text-xs font-bold text-cacao shadow-soft">
+                🔒 Privée{recipe.ingredients.length === 0 ? ', à compléter' : ''}
+              </span>
+            )}
+
             {reviewsCount > 0 && (
               <span className="rounded-full bg-card px-3 py-1 text-xs font-bold text-honey-deep shadow-soft">
                 ★ {averageRating}/5

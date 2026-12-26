@@ -52,6 +52,12 @@ export function RecipeHero({
           <span className="rounded-full bg-card px-4 py-2 text-xs font-bold text-cacao shadow-soft ring-1 ring-bark sm:text-sm">
             {recipe.difficulty}
           </span>
+
+          {recipe.status === 'draft' && (
+            <span className="rounded-full bg-honey-soft px-4 py-2 text-xs font-bold text-cacao shadow-soft ring-1 ring-bark sm:text-sm">
+              🔒 Privée
+            </span>
+          )}
         </div>
     
         <p className="pop-eyebrow mb-2">

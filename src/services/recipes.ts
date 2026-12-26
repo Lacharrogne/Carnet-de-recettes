@@ -95,6 +95,30 @@ export async function getRecipes(): Promise<Recipe[]> {
   return (data ?? []).map((row) => mapRecipe(row as RecipeRow))
 }
 
+/**
+ * Ce que la personne peut cuisiner : les recettes partagées, plus les siennes,
+ * privées comprises. Sans compte, seulement les recettes partagées.
+ */
+export async function getRecipesWithMine(): Promise<Recipe[]> {
+  const {
+    data: { user },
+  } = await getStoredUser()
+
+  if (!user) return getRecipes()
+
+  const { data, error } = await tryReadAll((from, to) => supabase
+    .from('recipes')
+    .select(RECIPE_LIST_COLUMNS_WITH_STATUS)
+    .or(`status.eq.published,user_id.eq.${user.id}`)
+    .order('created_at', { ascending: false })
+    .order('id')
+    .range(from, to))
+
+  if (error) throw error
+
+  return (data ?? []).map((row) => mapRecipe(row as RecipeRow))
+}
+
 export async function getRecipeById(id: number): Promise<Recipe | null> {
   const { data, error } = await supabase
     .from('recipes')
@@ -185,7 +209,7 @@ export async function createRecipe(recipe: {
   ingredients: string[]
   steps: string[]
   relatedRecipeIds: number[]
-  status?: RecipeStatus
+  status: RecipeStatus
 }): Promise<Recipe> {
   const {
     data: { user },
@@ -213,9 +237,8 @@ export async function createRecipe(recipe: {
         ingredients: recipe.ingredients,
         steps: recipe.steps,
         related_recipe_ids: recipe.relatedRecipeIds,
-        // On n'écrit `status` que pour un brouillon : une publication normale
-        // s'appuie sur la valeur par défaut (reste tolérant sans la migration).
-        ...(recipe.status === 'draft' ? { status: 'draft' } : {}),
+        // Toujours écrit : la valeur par défaut de la base est « partagée ».
+        status: recipe.status,
       },
     ])
     .select()
@@ -227,9 +250,8 @@ export async function createRecipe(recipe: {
 }
 
 /**
- * Duplique une recette (la sienne ou celle d'un autre) en un nouveau
- * BROUILLON appartenant à l'utilisateur courant, prêt à être adapté puis
- * publié. Le titre reçoit le suffixe « (copie) ».
+ * Duplique une recette (la sienne ou celle d'un autre). La copie appartient à
+ * la personne et reste privée. Le titre reçoit le suffixe « (copie) ».
  */
 export async function duplicateRecipe(source: Recipe): Promise<Recipe> {
   return createRecipe({
@@ -266,7 +288,7 @@ export async function updateRecipe(
     ingredients: string[]
     steps: string[]
     relatedRecipeIds: number[]
-    status?: RecipeStatus
+    status: RecipeStatus
   }
 ): Promise<Recipe> {
   const {
@@ -295,9 +317,7 @@ export async function updateRecipe(
       ingredients: recipe.ingredients,
       steps: recipe.steps,
       related_recipe_ids: recipe.relatedRecipeIds,
-      // Écrit seulement lors d'un changement d'état (publier / repasser en
-      // brouillon) — une simple modification n'y touche pas.
-      ...(recipe.status ? { status: recipe.status } : {}),
+      status: recipe.status,
     })
     .eq('id', id)
     .eq('user_id', user.id)
@@ -307,6 +327,24 @@ export async function updateRecipe(
   if (error) throw error
 
   return mapRecipe(data as RecipeRow)
+}
+
+/** Rend visible par tous une recette privée de la personne. */
+export async function publishRecipe(id: number): Promise<void> {
+  const {
+    data: { user },
+  } = await getStoredUser()
+  if (!user) throw new Error('Utilisateur non connecté')
+
+  const { error } = await supabase
+    .from('recipes')
+    .update({ status: 'published' })
+    .eq('id', id)
+    .eq('user_id', user.id)
+    .select('id')
+    .single()
+
+  if (error) throw error
 }
 
 export async function deleteRecipe(id: number): Promise<void> {
@@ -340,7 +378,7 @@ export async function getMyRecipes(): Promise<Recipe[]> {
   if (userError) throw userError
   if (!user) throw new Error('Utilisateur non connecté')
 
-  // On récupère aussi les brouillons de l'auteur (colonne `status`), avec repli
+  // On récupère aussi les recettes privées de l'auteur (colonne `status`), avec repli
   // si la migration n'est pas encore lancée.
   const { data, error } = await tryReadAll((from, to) => supabase
     .from('recipes')

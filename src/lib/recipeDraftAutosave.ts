@@ -1,11 +1,13 @@
 /**
  * Sauvegarde automatique (locale) du formulaire d'ajout de recette en cours.
- * Protège contre la perte de travail si l'onglet est fermé, en complément du
- * bouton « Enregistrer le brouillon » (qui, lui, persiste sur le compte).
+ * Protège contre la perte de travail si l'onglet est fermé,
+ * avant l'enregistrement sur le compte.
  *
  * On stocke l'instantané BRUT du formulaire (les champs numériques restent des
  * chaînes) pour restaurer exactement ce que la personne avait saisi.
  */
+import type { RecipeStatus } from '../types/recipe'
+
 const STORAGE_KEY = 'recettes-add-autosave'
 
 export type RecipeDraftSnapshot = {
@@ -21,6 +23,8 @@ export type RecipeDraftSnapshot = {
   ingredients: string[]
   steps: string[]
   relatedRecipeIds: number[]
+  /** Absent des saisies gardées avant l'ajout du choix. */
+  status?: RecipeStatus
 }
 
 export function loadRecipeDraftSnapshot(): RecipeDraftSnapshot | null {

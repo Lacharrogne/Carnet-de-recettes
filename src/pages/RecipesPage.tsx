@@ -37,7 +37,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useCookingHistory } from '../lib/cookingHistory'
 import { buildTasteProfile, recommendRecipes } from '../lib/recommendations'
 import { useFavorites } from '../context/useFavorites'
-import { getRecipes } from '../services/recipes'
+import { getRecipesWithMine } from '../services/recipes'
 import {
   getFriends,
   getProfilesByUserIds,
@@ -153,7 +153,7 @@ export default function RecipesPage() {
   useEffect(() => {
     let ignore = false
 
-    getRecipes()
+    getRecipesWithMine()
       .then((data) => {
         if (!ignore) {
           setRecipes(data)

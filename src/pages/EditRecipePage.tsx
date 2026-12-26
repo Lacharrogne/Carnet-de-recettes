@@ -8,7 +8,7 @@ import Button from '../components/ui/Button'
 import {
   releaseRecipeImage,
   getRecipeById,
-  getRecipes,
+  getRecipesWithMine,
   updateRecipe,
   uploadRecipeImage,
 } from '../services/recipes'
@@ -23,9 +23,6 @@ export default function EditRecipePage() {
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSavingDraft, setIsSavingDraft] = useState(false)
-
-  const isDraft = recipe?.status === 'draft'
 
   useEffect(() => {
     async function loadRecipe() {
@@ -37,7 +34,7 @@ export default function EditRecipePage() {
 
         const [data, allRecipes] = await Promise.all([
           getRecipeById(Number(id)),
-          getRecipes().catch((error) => {
+          getRecipesWithMine().catch((error) => {
             console.error(error)
             return [] as Recipe[]
           }),
@@ -82,8 +79,6 @@ export default function EditRecipePage() {
       const updatedRecipe = await updateRecipe(Number(id), {
         ...recipeValues,
         imageUrl,
-        // Le bouton principal d'un brouillon le publie.
-        ...(isDraft ? { status: 'published' as const } : {}),
       })
 
       if (imageFile) await releaseRecipeImage(oldImageUrl)
@@ -93,41 +88,6 @@ export default function EditRecipePage() {
       console.error(error)
       setErrorMessage(`La recette n'a pas pu être modifiée. ${saveAdvice(error)}`)
       setIsSubmitting(false)
-    }
-  }
-
-  // Enregistre les modifications sans publier (le brouillon reste privé).
-  async function handleSaveDraft(values: RecipeFormValues) {
-    setErrorMessage('')
-    setIsSavingDraft(true)
-
-    try {
-      if (!id || !recipe) {
-        throw new Error('Recette introuvable')
-      }
-
-      const { imageFile, ...recipeValues } = values
-
-      const oldImageUrl = recipe.imageUrl
-      let imageUrl = oldImageUrl
-
-      if (imageFile) {
-        imageUrl = await uploadRecipeImage(imageFile)
-      }
-
-      await updateRecipe(Number(id), {
-        ...recipeValues,
-        imageUrl,
-        status: 'draft',
-      })
-
-      if (imageFile) await releaseRecipeImage(oldImageUrl)
-
-      navigate('/my-recipes')
-    } catch (error) {
-      console.error(error)
-      setErrorMessage(`Le brouillon n'a pas pu être enregistré. ${saveAdvice(error)}`)
-      setIsSavingDraft(false)
     }
   }
 
@@ -183,13 +143,11 @@ export default function EditRecipePage() {
           <p className="pop-eyebrow">Carnet familial</p>
 
           <h1 className="pop-title mt-2">
-            {isDraft ? 'Terminer le brouillon' : 'Modifier la recette'}
+            Modifier la recette
           </h1>
 
           <p className="mt-3 max-w-2xl leading-7 text-stone-600">
-            {isDraft
-              ? 'Complétez votre brouillon, puis publiez-le pour le partager, ou gardez-le en brouillon pour plus tard.'
-              : 'Mettez à jour les informations de votre recette, puis enregistrez les modifications pour les retrouver dans le carnet.'}
+            Mettez à jour les informations de votre recette, puis enregistrez les modifications pour les retrouver dans le carnet.
           </p>
         </div>
       </div>
@@ -198,15 +156,10 @@ export default function EditRecipePage() {
         <RecipeForm
           initialValues={recipe}
           availableRecipes={availableRecipes}
-          submitLabel={
-            isDraft ? 'Publier la recette' : 'Enregistrer les modifications'
-          }
+          submitLabel="Enregistrer les modifications"
           isSubmitting={isSubmitting}
           errorMessage={errorMessage}
           onSubmit={handleSubmit}
-          onSaveDraft={handleSaveDraft}
-          isSavingDraft={isSavingDraft}
-          draftLabel={isDraft ? 'Garder en brouillon' : 'Repasser en brouillon (visible par vous seul)'}
         />
       </div>
     </section>

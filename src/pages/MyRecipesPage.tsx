@@ -1,25 +1,22 @@
 import { filterAndSortRecipes, type RecipeSort } from '../lib/recipeFilter'
 import StatCard from '../components/ui/StatCard'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import RecipeCard from '../components/recipes/RecipeCard'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
-import { useDialogs } from '../context/dialogContext'
 import EmptyState from '../components/ui/EmptyState'
 import Select from '../components/ui/Select'
 import { RecipeCardGridSkeleton } from '../components/ui/Skeleton'
 import { RECIPE_CATEGORIES } from '../data/recipeOptions'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import { getMyRecipes, deleteRecipe } from '../services/recipes'
-import type { Recipe, RecipeCategory } from '../types/recipe'
+import { getMyRecipes } from '../services/recipes'
+import type { Recipe, RecipeCategory, RecipeStatus } from '../types/recipe'
 
 
 /** Nombre de recettes affichées par page (pagination « Voir plus »). */
 const PAGE_SIZE = 12
 
 export default function MyRecipesPage() {
-  const { confirm } = useDialogs()
   useDocumentTitle('Mes recettes')
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
@@ -29,6 +26,7 @@ export default function MyRecipesPage() {
   const [selectedCategory, setSelectedCategory] = useState<RecipeCategory | ''>(
     '',
   )
+  const [selectedStatus, setSelectedStatus] = useState<RecipeStatus | ''>('')
   const [sort, setSort] = useState<RecipeSort>('recent')
 
   useEffect(() => {
@@ -57,57 +55,24 @@ export default function MyRecipesPage() {
     }
   }, [])
 
-  async function handleDeleteDraft(draft: Recipe) {
-    const label = draft.title || 'Sans titre'
-    const confirmed = await confirm({
-      title: 'Supprimer le brouillon',
-      message: `Voulez-vous vraiment supprimer le brouillon « ${label} » ? Cette action est définitive.`,
-      confirmLabel: 'Supprimer',
-      tone: 'danger',
-    })
-    if (!confirmed) {
-      return
-    }
-
-    try {
-      await deleteRecipe(draft.id)
-      setRecipes((current) => current.filter((r) => r.id !== draft.id))
-    } catch (error) {
-      console.error(error)
-      setErrorMessage('Impossible de supprimer le brouillon.')
-    }
-  }
-
-  // Brouillons (visibles de l'auteur seul) séparés des recettes publiées.
-  const drafts = useMemo(
-    () => recipes.filter((recipe) => recipe.status === 'draft'),
-    [recipes],
-  )
-
-  const publishedRecipes = useMemo(
-    () => recipes.filter((recipe) => recipe.status !== 'draft'),
-    [recipes],
-  )
-
   const filteredRecipes = useMemo(
     () =>
-      filterAndSortRecipes(publishedRecipes, {
-        search,
-        category: selectedCategory,
-        sort,
-      }),
-    [publishedRecipes, search, selectedCategory, sort],
+      filterAndSortRecipes(
+        recipes.filter((recipe) => !selectedStatus || recipe.status === selectedStatus),
+        { search, category: selectedCategory, sort },
+      ),
+    [recipes, search, selectedCategory, selectedStatus, sort],
   )
 
   const usedCategoriesCount = useMemo(() => {
     return new Set(recipes.map((recipe) => recipe.category)).size
   }, [recipes])
 
-  const hasActiveFilters = search.trim().length > 0 || selectedCategory !== ''
+  const hasActiveFilters = search.trim().length > 0 || selectedCategory !== '' || selectedStatus !== ''
 
   // Pagination : on réinitialise le nombre visible dès qu'un filtre change
   // (ajustement d'état pendant le rendu, sans effet).
-  const filtersKey = `${search.trim().toLowerCase()}|${selectedCategory}|${sort}`
+  const filtersKey = `${search.trim().toLowerCase()}|${selectedCategory}|${selectedStatus}|${sort}`
   const [paginationKey, setPaginationKey] = useState(filtersKey)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
@@ -122,6 +87,7 @@ export default function MyRecipesPage() {
   function resetFilters() {
     setSearch('')
     setSelectedCategory('')
+    setSelectedStatus('')
     setSort('recent')
   }
 
@@ -160,59 +126,6 @@ export default function MyRecipesPage() {
       </div>
 
       {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
-
-      {drafts.length > 0 && (
-        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-honey-soft text-2xl">
-              📝
-            </span>
-
-            <div>
-              <h2 className="text-stone-950 text-2xl">Brouillons</h2>
-              <p className="text-sm text-stone-600">
-                {drafts.length} recette{drafts.length > 1 ? 's' : ''} à terminer,
-                visible{drafts.length > 1 ? 's' : ''} de vous seul.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {drafts.map((draft) => (
-              <div
-                key={draft.id}
-                className="group flex items-center gap-3 rounded-2xl bg-honey-soft/40 p-4 ring-1 ring-honey/40 transition hover:bg-honey-soft"
-              >
-                <Link
-                  to={`/recipes/${draft.id}/edit`}
-                  className="flex min-w-0 flex-1 items-center gap-3"
-                >
-                  <span className="text-2xl">{draft.image || '🍽️'}</span>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-black text-stone-950">
-                      {draft.title || 'Sans titre'}
-                    </p>
-
-                    <span className="mt-0.5 inline-block rounded-full bg-honey/20 px-2 py-0.5 text-[0.65rem] font-black uppercase tracking-wide text-stone-700">
-                      Continuer →
-                    </span>
-                  </div>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => handleDeleteDraft(draft)}
-                  aria-label={`Supprimer le brouillon ${draft.title || 'Sans titre'}`}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-base text-red-600 ring-1 ring-red-100 transition hover:bg-red-50"
-                >
-                  🗑️
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="grid grid-cols-3 gap-2 md:gap-4">
         <StatCard
@@ -255,7 +168,7 @@ export default function MyRecipesPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <input
             type="text"
             value={search}
@@ -282,6 +195,16 @@ export default function MyRecipesPage() {
           </Select>
 
           <Select
+            value={selectedStatus}
+            onChange={(event) => setSelectedStatus(event.target.value as RecipeStatus | '')}
+            aria-label="Filtrer par visibilité"
+          >
+            <option value="">Privées et partagées</option>
+            <option value="draft">Privées</option>
+            <option value="published">Partagées</option>
+          </Select>
+
+          <Select
             value={sort}
             onChange={(event) => setSort(event.target.value as RecipeSort)}
             aria-label="Trier mes recettes"
@@ -304,8 +227,7 @@ export default function MyRecipesPage() {
         )}
       </div>
 
-      {publishedRecipes.length === 0 ? (
-        drafts.length === 0 ? (
+      {recipes.length === 0 ? (
           <EmptyState
             emoji="📖"
             title="Aucune recette pour le moment"
@@ -314,7 +236,6 @@ export default function MyRecipesPage() {
               <Button to="/add-recipe">Ajouter ma première recette</Button>
             }
           />
-        ) : null
       ) : filteredRecipes.length === 0 ? (
         <EmptyState
           emoji="🔎"
