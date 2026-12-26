@@ -407,7 +407,13 @@ function cleanIngredientName(value: string) {
   return singularizeText(words.join(' '))
 }
 
-function capitalize(value: string) {
+/** Nom de l'article sans sa quantité : « 6 œufs » et « 12 œufs » sont le même achat. */
+export function shoppingItemName(text: string): string {
+  const name = cleanIngredientName(text) || normalizeText(text)
+  return parseQuantityInfo(text, name)?.name ?? name
+}
+
+export function capitalize(value: string) {
   if (!value) return value
 
   return value.charAt(0).toUpperCase() + value.slice(1)

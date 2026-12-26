@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
 import BudgetHandoffCard from '../components/shopping/BudgetHandoffCard'
+import UsualItems from '../components/shopping/UsualItems'
 import ShareListCard from '../components/shopping/ShareListCard'
 import { useDialogs } from '../context/dialogContext'
 import EmptyState from '../components/ui/EmptyState'
@@ -16,6 +17,7 @@ import {
   type ShoppingSection,
   splitShoppingInput,
 } from '../lib/shoppingAggregation'
+import { learnHabits, loadHabits, saveHabits, suggestHabits, type ShoppingHabit } from '../lib/shoppingHabits'
 import { useAuth } from '../context/useAuth'
 import { saveAdvice } from '../lib/saveAdvice'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -93,12 +95,31 @@ export default function ShoppingListPage() {
     return activeSections.length
   }, [activeSections])
 
+  // Articles tapés à la main les fois d'avant. Au premier passage, on part de
+  // ceux qui sont déjà dans la liste.
+  const storedHabits = useMemo(() => (userId ? loadHabits(userId) : null), [userId])
+  const [changedHabits, setChangedHabits] = useState<{ owner: string; list: ShoppingHabit[] } | null>(null)
+  const savedHabits = changedHabits && changedHabits.owner === userId ? changedHabits.list : storedHabits
+  const today = new Date().toLocaleDateString('sv')
+  const habits =
+    savedHabits ??
+    learnHabits([], visibleItems.filter((item) => item.recipeId === null && item.userId === userId).map((item) => item.text), today)
+  const usualItems = suggestHabits(habits, activeItems)
+
+  function changeHabits(next: ShoppingHabit[]) {
+    if (!userId) return
+    setChangedHabits({ owner: userId, list: next })
+    saveHabits(userId, next)
+  }
+
   const loading = !isLoaded && visibleItems.length === 0
 
   /** L'écran change tout de suite ; l'envoi suit, au besoin au retour du réseau. */
   function changeItems(edit: (current: ShoppingListItem[]) => ShoppingListItem[]) {
     setErrorMessage('')
     setSuccessMessage('')
+    // Avant de vider la liste, on retient ce qu'elle contenait.
+    if (!savedHabits) changeHabits(habits)
     const current = shoppingList.get()
     const saving = shoppingList.save(current, edit(current))
     setItems(shoppingList.get())
@@ -117,6 +138,14 @@ export default function ShoppingListPage() {
     )
   }
 
+  function addTexts(texts: string[], owner: string) {
+    changeItems((current) => [
+      ...texts.map((text) => newShoppingItem(text, owner)).reverse(),
+      ...current,
+    ])
+    changeHabits(learnHabits(habits, texts, today))
+  }
+
   function handleAddItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -126,10 +155,7 @@ export default function ShoppingListPage() {
       return
     }
 
-    changeItems((current) => [
-      ...texts.map((text) => newShoppingItem(text, userId)).reverse(),
-      ...current,
-    ])
+    addTexts(texts, userId)
     setNewItemText('')
     setSuccessMessage(
       texts.length > 1
@@ -388,6 +414,12 @@ export default function ShoppingListPage() {
                 Ajouter à la liste
               </Button>
             </form>
+
+            <UsualItems
+              habits={usualItems}
+              onAdd={(text) => userId && addTexts([text], userId)}
+              onForget={(text) => changeHabits(habits.filter((habit) => habit.text !== text))}
+            />
 
             {checkedLines.length > 0 ? (
               <BudgetHandoffCard checkedCount={checkedLines.length} />

@@ -345,3 +345,34 @@ test('la liste de courses suit le nombre de personnes et les repas prévus', asy
   await page.getByRole('button', { name: /^Retirer/ }).first().click()
   await expect.poll(list).toEqual(['100 g champignons', '300 g riz (pris)'])
 })
+
+test('les articles habituels se remettent dans la liste en les touchant', async ({ page, account }) => {
+  // « lait » était déjà dans la liste avant que la page ne retienne les habituels.
+  account.tables.shopping_list_items = [
+    { id: 1, user_id: USER_ID, recipe_id: null, text: 'lait', checked: false, created_at: new Date().toISOString() },
+  ]
+  await page.goto('/shopping-list')
+  await expect(tick(page, /^Cocher .*lait/i)).toBeVisible()
+  await page.getByRole('button', { name: 'Vider la liste' }).click()
+  await page.getByRole('button', { name: 'Tout vider' }).click()
+  await page.getByRole('button', { name: 'Remettre lait dans la liste' }).click()
+  await addItem(page, '6 œufs')
+  await expect.poll(() => account.rows('shopping_list_items').length).toBe(2)
+  // Déjà à acheter : pas proposés.
+  await expect(page.getByRole('heading', { name: 'Vos habituels' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Vider la liste' }).click()
+  await page.getByRole('button', { name: 'Tout vider' }).click()
+  await expect.poll(() => account.rows('shopping_list_items').length).toBe(0)
+  await page.reload()
+  await page.getByRole('button', { name: 'Remettre 6 œufs dans la liste' }).click()
+  await expect.poll(() => account.rows('shopping_list_items').map((row) => row.text)).toEqual(['6 œufs'])
+  await expect(page.getByRole('button', { name: 'Remettre 6 œufs dans la liste' })).toHaveCount(0)
+
+  const usual = page.getByRole('region', { name: 'Vos habituels' })
+  await usual.getByRole('button', { name: 'Modifier' }).click()
+  await usual.getByRole('button', { name: 'Ne plus proposer lait' }).click()
+  await page.reload()
+  await expect(tick(page, /^Cocher .*œufs/i)).toBeVisible()
+  await expect(usual).toHaveCount(0)
+})
