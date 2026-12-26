@@ -312,3 +312,36 @@ test('partager le lien d’une recette privée demande d’abord de la rendre vi
   await expect.poll(() => account.rows('recipes')[0]?.status).toBe('published')
   await expect(page.getByText('🔒 Privée')).toHaveCount(0)
 })
+
+test('la liste de courses suit le nombre de personnes et les repas prévus', async ({ page, account }) => {
+  // La recette est écrite pour 4.
+  await page.route('**/auth/v1/user', async (route) => {
+    if (route.request().method() !== 'PUT') return route.fallback()
+    const { data } = route.request().postDataJSON() as { data: Record<string, unknown> }
+    const user = { ...account.session.user, user_metadata: data }
+    await route.fulfill({ json: user, headers: { 'access-control-allow-origin': '*' } })
+  })
+  const list = () => account.rows('shopping_list_items').map((row) => `${row.text}${row.checked ? ' (pris)' : ''}`).sort()
+  const plan = async () => {
+    await page.getByRole('button', { name: '+ Ajouter' }).first().click()
+    await page.getByRole('dialog').getByRole('button', { name: /Risotto/ }).first().click()
+  }
+
+  await page.goto('/planning')
+  await plan()
+  await expect.poll(list).toEqual(['200 g champignons', '300 g riz'])
+  // Prévue une seconde fois : le double.
+  await plan()
+  await expect.poll(list).toEqual(['400 g champignons', '600 g riz'])
+
+  // Deux à table, au clavier depuis la position d'attente (4).
+  await page.getByRole('slider', { name: 'À table' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(list).toEqual(['200 g champignons', '300 g riz'])
+
+  // Riz déjà acheté : retirer un repas ne laisse que les champignons à ajuster.
+  account.rows('shopping_list_items').find((row) => row.text === '300 g riz')!.checked = true
+  await page.getByRole('button', { name: /^Retirer/ }).first().click()
+  await expect.poll(list).toEqual(['100 g champignons', '300 g riz (pris)'])
+})
