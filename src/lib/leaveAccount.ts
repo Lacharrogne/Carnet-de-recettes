@@ -1,6 +1,7 @@
 import { forgetCopies } from './offlineAccess'
 import { pausePush } from './push'
 import { forgetSharing } from './shoppingShares'
+import { forgetHabits } from './shoppingHabits'
 import { shoppingList } from './shoppingSync'
 import { readStoredUser, supabase } from './supabase'
 
@@ -18,6 +19,7 @@ export async function leaveAccount(): Promise<boolean> {
   if (userId) {
     shoppingList.forget(userId)
     forgetSharing(userId)
+    forgetHabits(userId)
     await forgetCopies(userId)
   }
   return true

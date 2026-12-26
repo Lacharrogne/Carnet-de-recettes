@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-26
 
+### Liste de courses : remettre ses articles habituels en les touchant (#92)
+
+- **Ce qui change** : sous le champ d'ajout, « Vos habituels » propose les articles déjà tapés à la main (lait, pain, café, lessive), les plus fréquents d'abord. Un toucher les remet dans la liste avec leur dernière quantité. « Modifier » retire ceux qu'on ne veut plus voir.
+- **Pourquoi** : une fois la liste vidée, tout ce qui ne vient pas d'une recette était à retaper chaque semaine.
+- **À savoir** : un article déjà à acheter n'est pas proposé. Les habituels sont gardés sur l'appareil, pas sur le compte, et s'effacent à la déconnexion comme les autres copies. Règles dans `src/lib/shoppingHabits.ts` (testé). Aucun changement en base.
+
 ### La liste de courses suit le nombre de personnes à table (#91)
 
 - **Ce qui change** : un curseur « À table » dans le planning règle les quantités de la liste de courses pour votre foyer. Une recette prévue deux fois compte double, et retirer un des deux repas enlève juste sa part. Ce qui est déjà coché est considéré comme acheté : seul le manque est ajouté. La fiche d'une recette prévue s'ouvre pour ce nombre de personnes.
