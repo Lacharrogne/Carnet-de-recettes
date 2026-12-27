@@ -169,6 +169,7 @@ export default function SocialPage() {
       <div className="grid grid-cols-3 gap-2 md:gap-4">
         <button
           type="button"
+          aria-pressed={activeTab === 'friends'}
           onClick={() => setActiveTab('friends')}
           className={`pop-choice min-w-0 p-2.5 text-left [overflow-wrap:anywhere] sm:p-3 md:p-5 ${activeTab === 'friends' ? 'is-active' : ''}`}
         >
@@ -182,6 +183,7 @@ export default function SocialPage() {
 
         <button
           type="button"
+          aria-pressed={activeTab === 'followers'}
           onClick={() => setActiveTab('followers')}
           className={`pop-choice min-w-0 p-2.5 text-left [overflow-wrap:anywhere] sm:p-3 md:p-5 ${activeTab === 'followers' ? 'is-active' : ''}`}
         >
@@ -195,6 +197,7 @@ export default function SocialPage() {
 
         <button
           type="button"
+          aria-pressed={activeTab === 'following'}
           onClick={() => setActiveTab('following')}
           className={`pop-choice min-w-0 p-2.5 text-left [overflow-wrap:anywhere] sm:p-3 md:p-5 ${activeTab === 'following' ? 'is-active' : ''}`}
         >
