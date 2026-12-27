@@ -28,6 +28,9 @@ export const PLANNER_STORAGE_KEY = 'carnet-recettes-weekly-planner'
  */
 export const PLANNER_CHANGE_EVENT = 'cr-planner-change'
 
+/** Dernier planning, quand le navigateur refuse de le garder (mode privé). */
+let unsaved: MealPlannerState | null = null
+
 /**
  * **Le** point de passage pour écrire le planning.
  *
@@ -39,8 +42,10 @@ export function persistPlanner(planner: MealPlannerState): void {
 
   try {
     window.localStorage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(planner))
+    unsaved = null
   } catch {
     // Stockage indisponible : on continue, la synchronisation prendra le relais.
+    unsaved = planner
   }
 
   window.dispatchEvent(
@@ -91,6 +96,7 @@ export function getSavedPlanner(): MealPlannerState {
   if (typeof window === 'undefined') {
     return createEmptyPlanner()
   }
+  if (unsaved) return unsaved
 
   try {
     const savedPlanner = window.localStorage.getItem(PLANNER_STORAGE_KEY)

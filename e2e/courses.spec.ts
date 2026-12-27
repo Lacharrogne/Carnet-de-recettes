@@ -324,6 +324,36 @@ test('partager le lien d’une recette privée demande d’abord de la rendre vi
   await expect(page.getByText('🔒 Privée')).toHaveCount(0)
 })
 
+test('un planning arrivé pendant l’ouverture de la page n’est pas effacé par le repas suivant', async ({ page, account }) => {
+  account.tables.meal_plan_entries = ['monday', 'tuesday', 'sunday'].map((day_key) => ({
+    user_id: USER_ID, day_key, meal_key: 'lunch', recipe_id: 7,
+  }))
+  // Le compte répond juste avant que la page se mette à l'écoute : son signal est perdu.
+  await page.addInitScript(() => {
+    const listen = window.addEventListener.bind(window)
+    let listeners = 0
+    window.addEventListener = ((...args: Parameters<typeof listen>) => {
+      if (args[0] === 'cr-planner-change' && ++listeners === 2) {
+        const meals = { lunch: '7' }
+        const planner = JSON.stringify({ monday: meals, tuesday: meals, sunday: meals })
+        localStorage.setItem('carnet-recettes-weekly-planner', planner)
+      }
+      listen(...args)
+    }) as typeof window.addEventListener
+  })
+  await page.route('**/rest/v1/meal_plan_entries?select*', async (route) => {
+    await page.waitForFunction(() => localStorage.getItem('carnet-recettes-weekly-planner'))
+    await route.fallback()
+  })
+  await page.goto('/planning')
+  await expect(page.getByRole('button', { name: /^Retirer/ }).first()).toBeVisible()
+  await page.getByRole('button', { name: '+ Ajouter' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: /Risotto/ }).first().click()
+  await expect.poll(() => account.rows('meal_plan_entries').length).toBe(4)
+  await page.waitForTimeout(800)
+  expect(account.rows('meal_plan_entries')).toHaveLength(4)
+})
+
 test('la liste de courses suit le nombre de personnes et les repas prévus', async ({ page, account }) => {
   // La recette est écrite pour 4.
   await page.route('**/auth/v1/user', async (route) => {

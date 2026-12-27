@@ -64,6 +64,19 @@ describe('createAccountSync', () => {
     expect(accounts.a).toEqual({ lundi: 1 })
   })
 
+  it('garde un changement fait pendant la première lecture du compte', async () => {
+    accounts.a = { mardi: 2 }
+    const app = openApp()
+    const connection = app.setUser('a')
+    await Promise.resolve()
+    local = { lundi: 1 }
+    void app.localChanged()
+    await connection
+    await app.localChanged()
+    expect(local).toEqual({ lundi: 1, mardi: 2 })
+    expect(accounts.a).toEqual({ lundi: 1, mardi: 2 })
+  })
+
   it('renvoie un changement fait sans réseau, même après avoir fermé l’appli', async () => {
     accounts.a = { lundi: 1, mardi: 2 }
     const app = openApp()

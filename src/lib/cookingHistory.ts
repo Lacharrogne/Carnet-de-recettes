@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useStoredValue } from './useStoredValue'
 
 /**
  * Historique de cuisine « Déjà cuisiné » — combien de fois et quand une recette
@@ -84,17 +84,7 @@ export function getCookingEntry(
 
 /** Hook réactif : historique courant + actions. */
 export function useCookingHistory() {
-  const [history, setHistory] = useState<CookingHistory>(getCookingHistory)
-
-  useEffect(() => {
-    const sync = () => setHistory(getCookingHistory())
-    window.addEventListener(CHANGE_EVENT, sync)
-    window.addEventListener('storage', sync)
-    return () => {
-      window.removeEventListener(CHANGE_EVENT, sync)
-      window.removeEventListener('storage', sync)
-    }
-  }, [])
+  const history = useStoredValue(CHANGE_EVENT, getCookingHistory)
 
   return { history, recordCooked, undoCooked }
 }

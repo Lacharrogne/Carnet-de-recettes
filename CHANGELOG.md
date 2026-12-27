@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Le planning ne peut plus perdre des repas à l'ouverture (#100)
+
+- **Ce qui change** : si le planning du compte arrive pile pendant l'ouverture de la page Planning, il s'affiche. Un repas ajouté pendant que le compte se charge pour la première fois est gardé, avec les autres.
+- **Pourquoi** : pendant un tour de vérification, l'appli effaçait des repas toute seule. Le signal « le planning vient d'arriver » tombait entre l'affichage et la mise à l'écoute : l'écran croyait la semaine vide, et le premier repas ajouté effaçait tous les autres sur le compte. Rare (quelques millisecondes), mais avec perte de données.
+- **À savoir** : pour afficher une donnée gardée sur l'appareil, passer par `useStoredValue`, jamais par `useState` + `addEventListener`. Historique de cuisine et préférence nutrition y passent aussi.
+
 ### Amis, abonnés, abonnements : l'onglet ouvert est annoncé (#99)
 
 - **Ce qui change** : un lecteur d'écran dit lequel des trois onglets est ouvert.

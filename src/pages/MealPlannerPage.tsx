@@ -27,6 +27,7 @@ import {
   type MealKey,
   type MealPlannerState,
 } from '../lib/weeklyPlanner'
+import { useStoredValue } from '../lib/useStoredValue'
 import { getRecipesWithMine } from '../services/recipes'
 import {
   getCollectionRecipes,
@@ -93,20 +94,9 @@ export default function MealPlannerPage() {
   const { confirm } = useDialogs()
 
   const [recipes, setRecipes] = useState<Recipe[]>([])
-  const [planner, setPlanner] = useState<MealPlannerState>(() =>
-    getSavedPlanner(),
-  )
-
-  // Le planning du compte arrive après l'ouverture de la page. Sans cette
-  // écoute, l'écran resterait sur l'ancienne version et le premier repas ajouté
-  // effacerait tous les autres sur le compte.
-  useEffect(() => {
-    const sync = (event: Event) => {
-      setPlanner((event as CustomEvent<MealPlannerState>).detail)
-    }
-    window.addEventListener(PLANNER_CHANGE_EVENT, sync)
-    return () => window.removeEventListener(PLANNER_CHANGE_EVENT, sync)
-  }, [])
+  // Le planning du compte arrive pendant ou après l'ouverture de la page. S'il
+  // passait inaperçu, le premier repas ajouté effacerait tous les autres.
+  const planner = useStoredValue(PLANNER_CHANGE_EVENT, getSavedPlanner)
 
   const [loading, setLoading] = useState(true)
   const [openPickerSlot, setOpenPickerSlot] = useState<OpenPickerSlot | null>(
@@ -429,7 +419,6 @@ export default function MealPlannerPage() {
       },
     }
 
-    setPlanner(nextPlanner)
     savePlanner(nextPlanner)
     closeRecipePicker()
 
@@ -469,7 +458,6 @@ export default function MealPlannerPage() {
       },
     }
 
-    setPlanner(nextPlanner)
     savePlanner(nextPlanner)
 
     clearMessages()
@@ -562,7 +550,6 @@ export default function MealPlannerPage() {
           : 'Ajustez ce que vous voulez.'
 
       const replacedIds = new Set(getAllPlannedRecipeIds(planner))
-      setPlanner(nextPlanner)
       savePlanner(nextPlanner)
 
       // Mémorise les recettes de cette semaine pour la prochaine génération.
@@ -629,7 +616,6 @@ export default function MealPlannerPage() {
     const recipeIdsToRemove = Array.from(new Set(plannedRecipeIds))
     const emptyPlanner = createEmptyPlanner()
 
-    setPlanner(emptyPlanner)
     savePlanner(emptyPlanner)
 
     clearMessages()
