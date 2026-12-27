@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Le profil public vouvoie comme le reste du carnet (#94)
+
+- **Ce qui change** : sur le profil d'une personne sans recette partagée, le texte devient « Le badge Petite toque s'affiche dès la première recette publiée. »
+- **Pourquoi** : tour complet du site avec le compte test. L'ancien texte tutoyait et s'adressait au visiteur comme si le profil était le sien.
+
 ### Moins de déploiements Vercel (#93)
 
 - **Ce qui change** : les branches de travail `claude/…` ne créent plus d'aperçu Vercel. Seul `main` est mis en ligne.
