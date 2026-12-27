@@ -77,7 +77,9 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
     Record<string, UserProfile | null>
   >({})
 
-  const [rating, setRating] = useState(5)
+  // 0 : pas encore de note choisie.
+  const [rating, setRating] = useState(0)
+  const [isRatingMissing, setIsRatingMissing] = useState(false)
   const [comment, setComment] = useState('')
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
@@ -127,7 +129,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
             setComment(loadedMyReview.comment)
             setPhotoPreview(loadedMyReview.imageUrl)
           } else {
-            setRating(5)
+            setRating(0)
             setComment('')
           }
         }
@@ -183,6 +185,11 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
     event.preventDefault()
 
     if (!userId) return
+
+    if (rating === 0) {
+      setIsRatingMissing(true)
+      return
+    }
 
     try {
       setSaving(true)
@@ -280,7 +287,7 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
       )
 
       setMyReview(null)
-      setRating(5)
+      setRating(0)
       setComment('')
       setPhotoFile(null)
       setPhotoPreview(null)
@@ -523,7 +530,11 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setRating(value)}
+                  aria-pressed={value === rating}
+                  onClick={() => {
+                    setRating(value)
+                    setIsRatingMissing(false)
+                  }}
                   className={`rounded-2xl px-4 py-3 text-xl font-black shadow-sm transition ${
                     value <= rating
                       ? 'bg-orange-500 text-espresso hover:bg-orange-400'
@@ -537,6 +548,9 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
                 </button>
               ))}
             </div>
+            <p role="alert" className="mt-2 text-sm font-bold text-danger-deep empty:hidden">
+              {isRatingMissing && 'Choisissez de 1 à 5 étoiles avant de publier.'}
+            </p>
           </div>
 
           <div className="mt-5">

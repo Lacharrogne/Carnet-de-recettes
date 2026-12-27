@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Avis : la note n'est plus cochée d'avance (#98)
+
+- **Ce qui change** : le formulaire d'avis s'ouvre sans étoile choisie. Publier sans note affiche « Choisissez de 1 à 5 étoiles avant de publier. » et n'envoie rien.
+- **Pourquoi** : 5 étoiles étaient cochées d'office. Un seul appui sur « Publier » donnait un 5/5 que la personne n'avait pas choisi, et les moyennes montaient toutes seules.
+- **À savoir** : `rating` vaut 0 tant que rien n'est choisi. Les avis déjà publiés ne changent pas.
+
 ### Le message d'échec d'import vouvoie comme le reste (#97)
 
 - **Ce qui change** : quand l'import par lien échoue, le message dit « Réessayez dans un instant, ou saisissez la recette à la main ».

@@ -187,6 +187,17 @@ test('une recette ne perd pas son titre, et se retire de la vue des autres', asy
   expect(account.rows('recipes')[0]?.title).toBe('Risotto du soir')
 })
 
+test('un avis part seulement avec une note choisie par la personne', async ({ page, account }) => {
+  await page.goto('/recipes/7')
+  await page.getByRole('button', { name: 'Publier mon avis' }).click()
+  await expect(page.getByText('Choisissez de 1 à 5 étoiles avant de publier.')).toBeVisible()
+  expect(account.rows('recipe_reviews')).toHaveLength(0)
+
+  await page.getByRole('button', { name: 'Mettre 3 étoiles' }).click()
+  await page.getByRole('button', { name: 'Publier mon avis' }).click()
+  await expect.poll(() => account.rows('recipe_reviews')[0]?.rating).toBe(3)
+})
+
 test('retirer la photo d’un avis l’enlève et efface le fichier', async ({ page, account }) => {
   const image_url = 'https://demo.supabase.co/storage/v1/object/public/recipe-images/public/avis.jpg'
   account.tables.recipe_reviews = [
