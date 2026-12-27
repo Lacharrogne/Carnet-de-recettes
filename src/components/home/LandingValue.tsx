@@ -158,7 +158,7 @@ export default function LandingValue() {
       <div className="relative overflow-hidden bg-espresso px-6 py-10 text-center sm:px-10 sm:py-14 rounded-3xl shadow-sm">
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-cream-100">
-            Gratuit · sans engagement
+            Essai gratuit · sans engagement
           </span>
 
           <h2 className="mx-auto mt-5 max-w-2xl text-white text-2xl">

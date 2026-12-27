@@ -312,7 +312,7 @@ export default function AuthPage() {
 
         {mode === 'signup' && (
           <p className="text-center text-xs font-semibold text-hazel">
-            ✓ Gratuit · ✓ Sans publicité · ✓ Sans engagement
+            ✓ 14 jours gratuits · ✓ Sans carte bancaire · ✓ Sans publicité
           </p>
         )}
       </form>

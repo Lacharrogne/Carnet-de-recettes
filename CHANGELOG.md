@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### « 14 jours gratuits » au lieu de « Gratuit » pour les visiteurs (#95)
+
+- **Ce qui change** : l'accueil sans compte, l'encart d'inscription et le formulaire « Créer le compte » annoncent « 14 jours gratuits » ou « Essai gratuit », comme le reste du site.
+- **Pourquoi** : tour du site sans compte. « Gratuit » tout court laissait croire que le carnet l'était pour toujours, alors que l'abonnement prend le relais après l'essai.
+- **À savoir** : si la durée de l'essai change (`src/config/subscription.ts`), ces trois textes sont à revoir.
+
 ### Le profil public vouvoie comme le reste du carnet (#94)
 
 - **Ce qui change** : sur le profil d'une personne sans recette partagée, le texte devient « Le badge Petite toque s'affiche dès la première recette publiée. »
