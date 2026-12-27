@@ -316,7 +316,7 @@ export default function PublicProfilePage() {
                   </p>
 
                   <p className="mt-2 text-sm leading-6 text-stone-600">
-                    Publie une recette pour débloquer le badge Petite toque.
+                    Le badge Petite toque s’affiche dès la première recette publiée.
                   </p>
                 </>
               )}
