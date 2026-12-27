@@ -6,6 +6,7 @@ import FollowButton from '../components/social/FollowButton'
 import Alert from '../components/ui/Alert'
 import { ProfileSkeleton } from '../components/ui/Skeleton'
 import { useAuth } from '../context/useAuth'
+import { isUuid } from '../lib/linkIds'
 import { getProfile, type UserProfile } from '../services/profiles'
 import { getRecipes } from '../services/recipes'
 import { getFollowStats, type FollowStats } from '../services/social'
@@ -130,7 +131,10 @@ export default function PublicProfilePage() {
     let ignore = false
 
     async function loadProfile() {
-      if (!userId) {
+      if (!userId || !isUuid(userId)) {
+        setProfile(null)
+        setRecipes([])
+        setErrorMessage('')
         setLoading(false)
         return
       }
@@ -205,7 +209,10 @@ export default function PublicProfilePage() {
     }
   }
 
-  if (!userId) {
+  // Lien abîmé, ou personne qui n'existe plus : rien à montrer.
+  const isUnknown = !loading && !errorMessage && !profile && recipes.length === 0 && !isOwnProfile
+
+  if (!userId || isUnknown) {
     return (
       <section className="bg-white px-6 py-10 rounded-3xl shadow-sm">
         <Alert tone="error" className="mb-6">

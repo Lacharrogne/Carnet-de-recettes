@@ -1,3 +1,4 @@
+import { isRowId } from '../lib/linkIds'
 import { readAllRows } from '../lib/readAllRows'
 import { wholeNumber } from '../lib/wholeNumber'
 import { getStoredUser, supabase } from '../lib/supabase'
@@ -120,6 +121,8 @@ export async function getRecipesWithMine(): Promise<Recipe[]> {
 }
 
 export async function getRecipeById(id: number): Promise<Recipe | null> {
+  if (!isRowId(id)) return null
+
   const { data, error } = await supabase
     .from('recipes')
     .select('*')

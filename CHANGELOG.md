@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Un lien abîmé répond « introuvable » (#96)
+
+- **Ce qui change** : un profil, une recette ou une collection dont l'adresse est coupée ou n'existe plus affiche « introuvable ». Avant, la page disait « Impossible de charger » ou montrait un profil vide nommé « Utilisateur ».
+- **Pourquoi** : tour du site sans compte. La base refusait ces adresses, et chaque lien mal recopié arrivait dans les erreurs de la console d'administration.
+- **À savoir** : contrôle dans `src/lib/linkIds.ts` (testé), à utiliser pour tout identifiant lu dans une adresse.
+
 ### « 14 jours gratuits » au lieu de « Gratuit » pour les visiteurs (#95)
 
 - **Ce qui change** : l'accueil sans compte, l'encart d'inscription et le formulaire « Créer le compte » annoncent « 14 jours gratuits » ou « Essai gratuit », comme le reste du site.
