@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Le message d'échec d'import vouvoie comme le reste (#97)
+
+- **Ce qui change** : quand l'import par lien échoue, le message dit « Réessayez dans un instant, ou saisissez la recette à la main ».
+- **Pourquoi** : c'était la seule phrase du carnet qui tutoyait, repérée en relisant tous les textes pendant un tour complet.
+
 ### Un lien abîmé répond « introuvable » (#96)
 
 - **Ce qui change** : un profil, une recette ou une collection dont l'adresse est coupée ou n'existe plus affiche « introuvable ». Avant, la page disait « Impossible de charger » ou montrait un profil vide nommé « Utilisateur ».
