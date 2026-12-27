@@ -350,7 +350,7 @@ export default function HomePage() {
 
               <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-hazel">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="text-sage-deep">✓</span> Gratuit
+                  <span className="text-sage-deep">✓</span> 14 jours gratuits
                 </span>
                 <span aria-hidden="true" className="text-bark">
                   ·
