@@ -376,3 +376,19 @@ test('les articles habituels se remettent dans la liste en les touchant', async 
   await expect(tick(page, /^Cocher .*œufs/i)).toBeVisible()
   await expect(usual).toHaveCount(0)
 })
+
+test('un lien abîmé répond « introuvable » sans signaler de panne', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (message) => message.type() === 'error' && !message.text().startsWith('Failed to load') && errors.push(message.text()))
+  for (const [path, text] of [
+    ['/users/abc', 'Profil introuvable'],
+    ['/users/00000000-0000-4000-8000-00000000dead', 'Profil introuvable'],
+    ['/recipes/999999999999999999999', 'Recette introuvable'],
+    ['/recipes/abc/edit', 'Recette introuvable'],
+    ['/collections/abc', 'Collection introuvable'],
+  ]) {
+    await page.goto(path)
+    await expect(page.getByText(text).first()).toBeVisible()
+  }
+  expect(errors).toEqual([])
+})

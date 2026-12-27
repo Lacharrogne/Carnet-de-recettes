@@ -1,3 +1,4 @@
+import { isUuid } from '../lib/linkIds'
 import { getStoredUser, supabase } from '../lib/supabase'
 import {
   mapRecipe,
@@ -103,6 +104,8 @@ export async function deleteCollection(id: string): Promise<void> {
 export async function getCollection(
   id: string,
 ): Promise<RecipeCollection | null> {
+  if (!isUuid(id)) return null
+
   const { data, error } = await supabase
     .from('recipe_collections')
     .select('id, name, emoji, recipe_collection_items(count)')
@@ -117,6 +120,8 @@ export async function getCollection(
 export async function getCollectionRecipes(
   collectionId: string,
 ): Promise<Recipe[]> {
+  if (!isUuid(collectionId)) return []
+
   const { data, error } = await supabase
     .from('recipe_collection_items')
     .select(`recipe:recipes(${RECIPE_LIST_COLUMNS})`)

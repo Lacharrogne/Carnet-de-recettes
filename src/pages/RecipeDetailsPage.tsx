@@ -7,6 +7,7 @@ import RecipeReviews from '../components/reviews/RecipeReviews'
 import RecipeSeo from '../components/recipes/RecipeSeo'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
+import { isRowId } from '../lib/linkIds'
 import { saveAdvice } from '../lib/saveAdvice'
 import { useDialogs } from '../context/dialogContext'
 import Select from '../components/ui/Select'
@@ -74,7 +75,7 @@ export default function RecipeDetailsPage() {
     useFavorites()
 
   const recipeId = Number(id)
-  const invalidRecipeId = !id || Number.isNaN(recipeId)
+  const invalidRecipeId = !isRowId(recipeId)
   const viewerId = user?.id
   const isFavorite = !!viewerId && isFavoriteCtx(recipeId)
 
