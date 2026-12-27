@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Amis, abonnés, abonnements : l'onglet ouvert est annoncé (#99)
+
+- **Ce qui change** : un lecteur d'écran dit lequel des trois onglets est ouvert.
+- **Pourquoi** : il ne se voyait qu'à la couleur du bouton, repéré pendant les tours de vérification.
+
 ### Avis : la note n'est plus cochée d'avance (#98)
 
 - **Ce qui change** : le formulaire d'avis s'ouvre sans étoile choisie. Publier sans note affiche « Choisissez de 1 à 5 étoiles avant de publier. » et n'envoie rien.
