@@ -78,6 +78,7 @@ export function createAccountSync<State, Op>(options: AccountSyncOptions<State, 
   /** Relit le compte, y reporte les changements en attente, puis les envoie. */
   const pull = async (userId: string, isIdle: () => boolean) => {
     if (userId !== currentUserId) return
+    const before = read()
     const remote = await fetch(userId)
     // Lecture impossible : on ne décide rien sur une information incomplète.
     if (remote === null || userId !== currentUserId || !isIdle()) return
@@ -89,7 +90,8 @@ export function createAccountSync<State, Op>(options: AccountSyncOptions<State, 
         ? merge(confirmed, local, remote)
         : isUnclaimed && isEmpty(remote)
           ? local
-          : remote
+          : // Première lecture de ce compte : ce que la personne a changé pendant qu'elle attendait.
+            merge(before, local, remote)
 
     confirm(userId, remote)
     if (diff(local, next).length > 0) {

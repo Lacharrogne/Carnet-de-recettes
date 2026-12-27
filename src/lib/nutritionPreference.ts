@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useStoredValue } from './useStoredValue'
 
 /**
  * Préférence de confort : flouter la carte « Nutrition & coût ».
@@ -34,22 +34,9 @@ export function setBlurNutrition(value: boolean): void {
  * même onglet via l'événement dédié, ou depuis un autre onglet via `storage`).
  */
 export function useNutritionPreference() {
-  const [blurNutrition, setBlurState] = useState<boolean>(getBlurNutrition)
-
-  useEffect(() => {
-    const sync = () => setBlurState(getBlurNutrition())
-
-    window.addEventListener(CHANGE_EVENT, sync)
-    window.addEventListener('storage', sync)
-
-    return () => {
-      window.removeEventListener(CHANGE_EVENT, sync)
-      window.removeEventListener('storage', sync)
-    }
-  }, [])
+  const blurNutrition = useStoredValue(CHANGE_EVENT, getBlurNutrition)
 
   const setBlur = (value: boolean) => {
-    setBlurState(value)
     setBlurNutrition(value)
   }
 
