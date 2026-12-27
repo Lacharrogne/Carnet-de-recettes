@@ -27,7 +27,7 @@ export async function importRecipeFromUrl(url: string): Promise<ImportedRecipe> 
   if (error) {
     // Erreur réseau / fonction non déployée : message générique.
     throw new Error(
-      "L'import n'a pas pu aboutir. Réessaie dans un instant, ou saisis la recette à la main.",
+      "L'import n'a pas pu aboutir. Réessayez dans un instant, ou saisissez la recette à la main.",
     )
   }
 
