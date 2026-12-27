@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-27
+
+### Moins de déploiements Vercel (#93)
+
+- **Ce qui change** : les branches de travail `claude/…` ne créent plus d'aperçu Vercel. Seul `main` est mis en ligne.
+- **Pourquoi** : le 26 décembre, la limite quotidienne de déploiements a été atteinte et « Vos habituels » (#92) n'a pas pu partir en ligne. Ces aperçus, protégés par une connexion, ne servaient pas.
+- **À savoir** : réglage `git.deploymentEnabled` de `vercel.json`. Une branche `claude/…` n'a donc plus de contrôle « Vercel » sur sa PR. Un déploiement refusé pour cause de limite ne repart pas seul : il faut un nouveau commit sur `main` ou « Redeploy » dans Vercel.
+
 ## 2026-12-26
 
 ### Liste de courses : remettre ses articles habituels en les touchant (#92)
