@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Un test sur les liens « Tarifs » et « Mon abonnement » (#102)
+
+- **Ce qui change** : rien à l'écran. Un test vérifie où mènent ces deux liens du pied de page, comme dans le budget et le sport.
+- **Pourquoi** : dans les deux autres carnets, « Tarifs » menait au mauvais endroit.
+
 ### « Créer mon carnet » ouvre l'inscription (#101)
 
 - **Ce qui change** : les deux boutons « Créer mon carnet » de l'accueil ouvrent directement le formulaire d'inscription.
