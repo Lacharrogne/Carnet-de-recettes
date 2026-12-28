@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Toutes les familles de recettes sont de nouveau montrées (#104)
+
+- **Ce qui change** : l'accueil et la page Recettes montrent les six familles, même celles qui n'ont pas encore de recette.
+- **Pourquoi** : la grille complète est plus belle, c'est un choix. Ne plus masquer les familles vides.
+
 ### Recettes mises en avant, avertissements au partage, unités uniformes (#103)
 
 - **Ce qui change** : « Les mieux notées du moment » ne montre que des recettes ayant au moins 3 avis d'autres personnes que leur auteur. Tant qu'il n'y en a pas trois, la page affiche « Dernières recettes publiées », celles avec photo d'abord. Le tri « Les plus populaires » ignore aussi la note de l'auteur. Les familles sans recette ne sont plus proposées.

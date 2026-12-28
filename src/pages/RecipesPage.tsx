@@ -257,8 +257,7 @@ export default function RecipesPage() {
         count: shownRecipes.filter((recipe) =>
           matchesCategory(recipe, category.value),
         ).length,
-        // Une famille vide ne mène nulle part. Sans aucune recette, on les garde.
-      })).filter(({ count }) => count > 0 || shownRecipes.length === 0),
+      })),
     [shownRecipes],
   )
 
@@ -477,11 +476,7 @@ export default function RecipesPage() {
               >
                 <option value="">Toutes les catégories</option>
 
-                {RECIPE_CATEGORIES.filter(
-                  ({ value }) =>
-                    value === selectedCategory?.value ||
-                    categoriesWithCount.some((category) => category.value === value),
-                ).map((category) => (
+                {RECIPE_CATEGORIES.map((category) => (
                   <option key={category.value} value={category.value}>
                     {category.label}
                   </option>
