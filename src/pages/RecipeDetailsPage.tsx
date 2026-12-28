@@ -48,7 +48,7 @@ import {
   duplicateRecipe,
   getRecipeById,
   getRecipesWithMine,
-  publishRecipe,
+  setRecipeStatus,
 } from '../services/recipes'
 import {
   addRecipeIngredientsToShoppingList,
@@ -57,7 +57,7 @@ import {
 } from '../services/shoppingList'
 import { getRecipeNote, saveRecipeNote } from '../services/recipeNotes'
 import RecipeNutritionCard from '../components/recipes/RecipeNutritionCard'
-import type { Recipe } from '../types/recipe'
+import type { Recipe, RecipeStatus } from '../types/recipe'
 import { GuidedCookingMode } from '../components/recipes/GuidedCookingMode'
 import { pickCookingCelebration } from '../lib/cookingMilestones'
 import { celebrate } from '../lib/playful'
@@ -66,7 +66,7 @@ import { RecipeQuickActions } from '../components/recipes/RecipeQuickActions'
 import { RecipeHero } from '../components/recipes/RecipeHero'
 
 export default function RecipeDetailsPage() {
-  const { confirm } = useDialogs()
+  const { choose, confirm } = useDialogs()
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -621,41 +621,52 @@ export default function RecipeDetailsPage() {
     )
   }
 
-  /** Un lien vers une recette privée ne s'ouvre pas chez les autres : on demande d'abord. */
-  async function confirmPublic(): Promise<boolean> {
-    if (!recipe || !isOwner || recipe.status !== 'draft') return true
+  /** Un lien vers une recette privée ne s'ouvre pas chez les autres : on demande d'abord avec qui la partager. */
+  async function confirmShared(): Promise<RecipeStatus | null> {
+    if (!recipe) return null
+    if (!isOwner || recipe.status !== 'draft') return recipe.status
 
-    const warnings = publishWarnings({ hasPhoto: Boolean(recipe.imageUrl), ingredients: recipe.ingredients, steps: recipe.steps })
-    const confirmed = await confirm({
-      title: 'Cette recette est privée',
+    const warnings = publishWarnings({ hasPhoto: true, ingredients: recipe.ingredients, steps: recipe.steps })
+    const status = (await choose({
+      title: 'Avec qui la partager ?',
       message: [
-        'Le lien ne marchera pas tant que vous seul pouvez la voir.',
+        'Cette recette est privée : le lien ne marche que pour vous. Vos amis sont les personnes que vous suivez et qui vous suivent.',
         ...warnings,
-        'La rendre visible par tout le monde ?',
       ].join(' '),
-      confirmLabel: 'Partager la recette',
-    })
-    if (!confirmed) return false
+      choices: [
+        { value: 'friends', label: 'Mes amis seulement' },
+        { value: 'published', label: 'Tout le monde' },
+      ],
+    })) as RecipeStatus | null
+    if (!status) return null
 
     try {
-      await publishRecipe(recipe.id)
-      setRecipe({ ...recipe, status: 'published' })
-      return true
+      await setRecipeStatus(recipe.id, status)
+      setRecipe({ ...recipe, status })
+      return status
     } catch (error) {
       console.error(error)
       setErrorMessage(`La recette est restée privée. ${saveAdvice(error)}`)
-      return false
+      return null
     }
   }
 
   async function handleCopyLink() {
-    if (!(await confirmPublic())) return
+    const status = await confirmShared()
+    if (status) await copyLink(status)
+  }
 
+  async function copyLink(status: RecipeStatus) {
     try {
       await navigator.clipboard.writeText(window.location.href)
 
       setErrorMessage('')
-      showSuccessMessage('Lien copié dans le presse-papiers.', 2500)
+      showSuccessMessage(
+        status === 'friends'
+          ? 'Lien copié. Il s’ouvre seulement pour les amis de l’auteur, une fois connectés.'
+          : 'Lien copié dans le presse-papiers.',
+        status === 'friends' ? 5000 : 2500,
+      )
     } catch (error) {
       console.error(error)
 
@@ -665,7 +676,8 @@ export default function RecipeDetailsPage() {
   }
 
   async function handleShare() {
-    if (!recipe || !(await confirmPublic())) return
+    const status = await confirmShared()
+    if (!recipe || !status) return
 
     const url = window.location.href
     const shareData: ShareData = {
@@ -688,7 +700,7 @@ export default function RecipeDetailsPage() {
       return
     }
 
-    await handleCopyLink()
+    await copyLink(status)
   }
 
   function handlePrint() {
@@ -720,7 +732,12 @@ export default function RecipeDetailsPage() {
     return (
       <section className="bg-white px-6 py-10 rounded-3xl shadow-sm">
         <Alert tone="error" className="mb-6">
-          {errorMessage || 'Recette introuvable.'}
+          {errorMessage || (
+            <>
+              Recette introuvable. Si un ami vous a envoyé ce lien, elle est peut-être réservée à ses amis
+              {user ? ' : suivez-vous l’un l’autre pour la voir.' : ' : connectez-vous pour la voir.'}
+            </>
+          )}
         </Alert>
 
         <Link

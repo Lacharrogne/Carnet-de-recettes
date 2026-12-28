@@ -9,10 +9,10 @@ export type RecipeCategory =
 export type Difficulty = 'Facile' | 'Moyen' | 'Difficile'
 
 /**
- * Qui voit la recette. En base, « privée » s'écrit `draft` : la règle d'accès de
- * la migration 0025 ne laisse lire ces lignes qu'à leur auteur.
+ * Qui voit la recette : son auteur, ses amis, ou tout le monde. En base, « amis »
+ * est une recette privée avec une permission en plus : voir `lib/recipeStatus.ts`.
  */
-export type RecipeStatus = 'draft' | 'published'
+export type RecipeStatus = 'draft' | 'friends' | 'published'
 
 export type Recipe = {
   id: number

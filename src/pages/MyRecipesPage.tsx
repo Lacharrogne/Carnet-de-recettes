@@ -199,9 +199,10 @@ export default function MyRecipesPage() {
             onChange={(event) => setSelectedStatus(event.target.value as RecipeStatus | '')}
             aria-label="Filtrer par visibilité"
           >
-            <option value="">Privées et partagées</option>
+            <option value="">Toutes les visibilités</option>
             <option value="draft">Privées</option>
-            <option value="published">Partagées</option>
+            <option value="friends">Amis</option>
+            <option value="published">Partagées avec tous</option>
           </Select>
 
           <Select

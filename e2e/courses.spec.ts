@@ -319,7 +319,7 @@ test('partager le lien d’une recette privée demande d’abord de la rendre vi
   await page.getByRole('button', { name: 'Annuler' }).click()
   expect(account.rows('recipes')[0]?.status).toBe('draft')
   await page.getByRole('button', { name: /Copier$/ }).click()
-  await page.getByRole('button', { name: 'Partager la recette' }).click()
+  await page.getByRole('button', { name: 'Tout le monde' }).click()
   await expect.poll(() => account.rows('recipes')[0]?.status).toBe('published')
   await expect(page.getByText('🔒 Privée')).toHaveCount(0)
 })
@@ -506,4 +506,38 @@ test('partager une recette incomplète prévient sans bloquer, et le texte reste
     status: 'published',
     ingredients: ['200gr de pâtes'],
   })
+})
+
+test('une recette pour les amis reste privée pour les autres', async ({ page, account }) => {
+  const FRIEND = 'aaaaaaaa-0000-4000-8000-000000000000'
+  const STRANGER = 'bbbbbbbb-0000-4000-8000-000000000000'
+  const follow = (follower_id: string, following_id: string) => ({ follower_id, following_id })
+  account.tables.profiles = [{ user_id: FRIEND, username: 'Léa' }, { user_id: STRANGER, username: 'Paul' }]
+  account.tables.user_follows = [follow(USER_ID, FRIEND), follow(FRIEND, USER_ID), follow(USER_ID, STRANGER)]
+
+  // Depuis le formulaire : les amis sont nommés, la base garde la recette privée.
+  await page.goto('/add-recipe')
+  await page.getByPlaceholder(/Lasagnes/).fill('Tarte des amis')
+  await page.getByRole('radio', { name: /^Amis/ }).check({ force: true })
+  await expect(page.getByText('Visible par Léa.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ajouter la recette' }).click()
+  await expect(page.getByText('👥 Amis')).toBeVisible()
+  const saved = account.rows('recipes').find((row) => row.title === 'Tarte des amis')
+  expect(saved).toMatchObject({ status: 'draft', shared_with_friends: true })
+
+  // Depuis « Copier le lien » d'une recette privée.
+  Object.assign(account.rows('recipes')[0]!, { status: 'draft', shared_with_friends: false })
+  await page.goto('/recipes/7')
+  await page.getByRole('button', { name: /Copier$/ }).click()
+  await page.getByRole('button', { name: 'Mes amis seulement' }).click()
+  await expect.poll(() => account.rows('recipes')[0]).toMatchObject({ status: 'draft', shared_with_friends: true })
+
+  // Dans les listes : celles des amis, pas celles des autres.
+  const [risotto] = account.rows('recipes')
+  account.tables.recipes = [
+    { ...risotto, id: 20, user_id: FRIEND, title: 'Quiche de Léa' },
+    { ...risotto, id: 21, user_id: STRANGER, title: 'Soupe de Paul' },
+  ]
+  await page.goto('/recipes?vue=toutes')
+  await expect(page.locator('article h3')).toHaveText(['Quiche de Léa'])
 })

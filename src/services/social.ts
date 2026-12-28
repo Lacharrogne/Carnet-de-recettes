@@ -134,7 +134,8 @@ export async function getFollowing(userId: string) {
   return getProfilesByUserIds(followingIds)
 }
 
-export async function getFriends(userId: string) {
+/** Amis : les personnes qu'on suit et qui nous suivent. Même règle que `is_my_friend` en base (0036). */
+export async function getFriendIds(userId: string): Promise<string[]> {
   const [followersResponse, followingResponse] = await Promise.all([
     supabase
       .from('user_follows')
@@ -163,9 +164,11 @@ export async function getFriends(userId: string) {
     (follow) => follow.following_id,
   )
 
-  const friendIds = followersIds.filter((followerId) =>
+  return followersIds.filter((followerId) =>
     followingIds.includes(followerId),
   )
+}
 
-  return getProfilesByUserIds(friendIds)
+export async function getFriends(userId: string) {
+  return getProfilesByUserIds(await getFriendIds(userId))
 }

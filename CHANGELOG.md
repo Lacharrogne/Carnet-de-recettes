@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Partager une recette seulement avec ses amis (#105)
+
+- **Ce qui change** : une recette peut être « Privée », « Amis » ou « Partagée ». « Amis » : les personnes que vous suivez et qui vous suivent. Le formulaire dit qui la verra, et « Copier » ou « Partager » sur une recette privée demande avec qui.
+- **Pourquoi** : demandé. Il fallait choisir entre personne et tout le monde.
+- **À savoir** : demande la migration 0036 (dépôt vitrine-carnet), à exécuter **avant** la mise en ligne. En base, « amis » est une recette `draft` avec `shared_with_friends` : ne jamais écrire un autre statut, la base montre à tous ce qui n'est pas `draft`. Si l'amitié s'arrête, l'accès aussi. Un ami peut garder sa propre copie. L'adresse d'une photo reste lisible par qui la connaît, comme pour une recette privée.
+
 ### Toutes les familles de recettes sont de nouveau montrées (#104)
 
 - **Ce qui change** : l'accueil et la page Recettes montrent les six familles, même celles qui n'ont pas encore de recette.

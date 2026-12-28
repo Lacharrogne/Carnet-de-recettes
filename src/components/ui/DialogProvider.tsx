@@ -10,6 +10,7 @@ import {
 import {
   DialogContext,
   type AlertOptions,
+  type ChooseOptions,
   type ConfirmOptions,
   type DialogApi,
   type PromptOptions,
@@ -24,6 +25,11 @@ type ActiveDialog =
   | {
       kind: 'prompt'
       options: PromptOptions
+      resolve: (value: string | null) => void
+    }
+  | {
+      kind: 'choose'
+      options: ChooseOptions
       resolve: (value: string | null) => void
     }
   | {
@@ -60,9 +66,15 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const choose = useCallback((options: ChooseOptions) => {
+    return new Promise<string | null>((resolve) => {
+      setActive({ kind: 'choose', options, resolve })
+    })
+  }, [])
+
   const api = useMemo<DialogApi>(
-    () => ({ confirm, prompt, alert }),
-    [confirm, prompt, alert],
+    () => ({ confirm, prompt, alert, choose }),
+    [confirm, prompt, alert, choose],
   )
 
   const close = useCallback(
@@ -71,7 +83,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
 
       if (active.kind === 'confirm') {
         active.resolve(result === true)
-      } else if (active.kind === 'prompt') {
+      } else if (active.kind === 'prompt' || active.kind === 'choose') {
         active.resolve(typeof result === 'string' ? result : null)
       } else {
         active.resolve()
@@ -164,6 +176,23 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
               />
             )}
 
+            {active.kind === 'choose' ? (
+              <div className="mt-6 flex flex-col gap-2">
+                {active.options.choices.map((choice, index) => (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    onClick={() => close(choice.value)}
+                    className={`pop-btn ${index === 0 ? 'pop-btn-primary' : 'pop-btn-secondary'}`}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+                <button type="button" onClick={cancel} className="pop-btn pop-btn-secondary">
+                  Annuler
+                </button>
+              </div>
+            ) : (
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               {active.kind !== 'alert' && (
                 <button
@@ -189,6 +218,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
                   : active.options.confirmLabel ?? 'Confirmer'}
               </button>
             </div>
+            )}
           </div>
         </div>
       )}

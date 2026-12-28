@@ -1,3 +1,5 @@
+import { isListedFor, readStatus, statusColumns } from '../lib/recipeStatus'
+import { getFriendIds } from './social'
 import { isRowId } from '../lib/linkIds'
 import { readAllRows } from '../lib/readAllRows'
 import { wholeNumber } from '../lib/wholeNumber'
@@ -28,6 +30,7 @@ export type RecipeRow = {
   related_recipe_ids: number[] | null
   // Optionnel : absent tant que la migration `status` n'est pas lancée.
   status?: string | null
+  shared_with_friends?: boolean | null
 }
 
 export function mapRecipe(row: RecipeRow): Recipe {
@@ -47,7 +50,7 @@ export function mapRecipe(row: RecipeRow): Recipe {
     ingredients: row.ingredients ?? [],
     steps: row.steps ?? [],
     relatedRecipeIds: row.related_recipe_ids ?? [],
-    status: (row.status as RecipeStatus) ?? 'published',
+    status: readStatus(row),
   }
 }
 
@@ -57,7 +60,7 @@ export function mapRecipe(row: RecipeRow): Recipe {
 export const RECIPE_LIST_COLUMNS =
   'id,user_id,title,category,difficulty,prep_time,cook_time,servings,description,image,image_url,tags,ingredients,related_recipe_ids,created_at'
 
-const RECIPE_LIST_COLUMNS_WITH_STATUS = `${RECIPE_LIST_COLUMNS},status`
+export const RECIPE_LIST_COLUMNS_WITH_STATUS = `${RECIPE_LIST_COLUMNS},status,shared_with_friends`
 
 type RecipePage = Parameters<typeof readAllRows<RecipeRow>>[0]
 
@@ -97,8 +100,8 @@ export async function getRecipes(): Promise<Recipe[]> {
 }
 
 /**
- * Ce que la personne peut cuisiner : les recettes partagées, plus les siennes,
- * privées comprises. Sans compte, seulement les recettes partagées.
+ * Ce que la personne peut cuisiner : les recettes partagées, celles que ses amis
+ * lui réservent, plus les siennes, privées comprises. Sans compte, seulement les recettes partagées.
  */
 export async function getRecipesWithMine(): Promise<Recipe[]> {
   const {
@@ -107,17 +110,27 @@ export async function getRecipesWithMine(): Promise<Recipe[]> {
 
   if (!user) return getRecipes()
 
-  const { data, error } = await tryReadAll((from, to) => supabase
-    .from('recipes')
-    .select(RECIPE_LIST_COLUMNS_WITH_STATUS)
-    .or(`status.eq.published,user_id.eq.${user.id}`)
-    .order('created_at', { ascending: false })
-    .order('id')
-    .range(from, to))
+  const [{ data, error }, friendIds] = await Promise.all([
+    tryReadAll((from, to) => supabase
+      .from('recipes')
+      .select(RECIPE_LIST_COLUMNS_WITH_STATUS)
+      .or(`status.eq.published,user_id.eq.${user.id},shared_with_friends.is.true`)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to)),
+    // Sans la liste d'amis, le reste du carnet s'affiche quand même.
+    getFriendIds(user.id).catch((reason) => {
+      console.error(reason)
+      return [] as string[]
+    }),
+  ])
 
   if (error) throw error
 
-  return (data ?? []).map((row) => mapRecipe(row as RecipeRow))
+  // La base ouvre tout aux administrateurs : on ne garde que les vrais amis.
+  return (data ?? [])
+    .map((row) => mapRecipe(row as RecipeRow))
+    .filter((recipe) => isListedFor(recipe, user.id, friendIds))
 }
 
 export async function getRecipeById(id: number): Promise<Recipe | null> {
@@ -241,7 +254,7 @@ export async function createRecipe(recipe: {
         steps: recipe.steps,
         related_recipe_ids: recipe.relatedRecipeIds,
         // Toujours écrit : la valeur par défaut de la base est « partagée ».
-        status: recipe.status,
+        ...statusColumns(recipe.status),
       },
     ])
     .select()
@@ -320,7 +333,7 @@ export async function updateRecipe(
       ingredients: recipe.ingredients,
       steps: recipe.steps,
       related_recipe_ids: recipe.relatedRecipeIds,
-      status: recipe.status,
+      ...statusColumns(recipe.status),
     })
     .eq('id', id)
     .eq('user_id', user.id)
@@ -332,8 +345,8 @@ export async function updateRecipe(
   return mapRecipe(data as RecipeRow)
 }
 
-/** Rend visible par tous une recette privée de la personne. */
-export async function publishRecipe(id: number): Promise<void> {
+/** Change seulement qui voit une recette de la personne. */
+export async function setRecipeStatus(id: number, status: RecipeStatus): Promise<void> {
   const {
     data: { user },
   } = await getStoredUser()
@@ -341,7 +354,7 @@ export async function publishRecipe(id: number): Promise<void> {
 
   const { error } = await supabase
     .from('recipes')
-    .update({ status: 'published' })
+    .update(statusColumns(status))
     .eq('id', id)
     .eq('user_id', user.id)
     .select('id')

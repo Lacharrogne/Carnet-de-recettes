@@ -1,3 +1,4 @@
+import { readStatus } from '../lib/recipeStatus'
 import { readAllRows } from '../lib/readAllRows'
 import { getStoredUser, supabase } from '../lib/supabase'
 import type { Recipe } from '../types/recipe'
@@ -20,6 +21,7 @@ type FavoriteRecipeRow = {
     steps: string[] | null
     related_recipe_ids: number[] | null
     status?: string | null
+    shared_with_friends?: boolean | null
   } | null
 }
 
@@ -42,8 +44,7 @@ function mapFavoriteRecipe(row: FavoriteRecipeRow): Recipe | null {
     ingredients: row.recipes.ingredients ?? [],
     steps: row.recipes.steps ?? [],
     relatedRecipeIds: row.recipes.related_recipe_ids ?? [],
-    status:
-      (row.recipes.status as Recipe['status']) ?? 'published',
+    status: readStatus(row.recipes),
   }
 }
 
@@ -95,7 +96,8 @@ export async function getFavoriteRecipes(): Promise<Recipe[]> {
         ingredients,
         steps,
         related_recipe_ids,
-        status
+        status,
+        shared_with_friends
       )
     `,
     )

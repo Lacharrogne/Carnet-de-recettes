@@ -470,9 +470,14 @@ export default function RecipeForm({
   // Seulement pour une recette partagée : la version privée peut rester un brouillon.
   const warnings = useMemo(
     () =>
-      status === 'published'
-        ? publishWarnings({ hasPhoto: Boolean(imageFile || initialValues?.imageUrl), ingredients, steps })
-        : [],
+      status === 'draft'
+        ? []
+        : publishWarnings({
+            // Seule la page publique met les photos en avant.
+            hasPhoto: status === 'friends' || Boolean(imageFile || initialValues?.imageUrl),
+            ingredients,
+            steps,
+          }),
     [status, imageFile, initialValues?.imageUrl, ingredients, steps],
   )
 

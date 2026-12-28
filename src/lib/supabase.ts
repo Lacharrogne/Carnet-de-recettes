@@ -29,6 +29,7 @@ const offline = createOfflineAccess({
     'recipe_review_likes',
     'recipe_review_replies',
     'profiles',
+    'user_follows',
   ],
 })
 

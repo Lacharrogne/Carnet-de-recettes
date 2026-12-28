@@ -8,7 +8,7 @@ import { ProfileSkeleton } from '../components/ui/Skeleton'
 import { useAuth } from '../context/useAuth'
 import { isUuid } from '../lib/linkIds'
 import { getProfile, type UserProfile } from '../services/profiles'
-import { getRecipes } from '../services/recipes'
+import { getRecipesWithMine } from '../services/recipes'
 import { getFollowStats, type FollowStats } from '../services/social'
 import type { Recipe } from '../types/recipe'
 
@@ -145,7 +145,7 @@ export default function PublicProfilePage() {
 
         const [userProfile, allRecipes, stats] = await Promise.all([
           getProfile(userId),
-          getRecipes(),
+          getRecipesWithMine(),
           getFollowStats(userId),
         ])
 
@@ -154,7 +154,7 @@ export default function PublicProfilePage() {
         }
 
         const userRecipes = allRecipes.filter(
-          (recipe) => recipe.userId === userId,
+          (recipe) => recipe.userId === userId && recipe.status !== 'draft',
         )
 
         setProfile(userProfile)
@@ -485,8 +485,8 @@ export default function PublicProfilePage() {
 
                 <p className="mt-2 leading-7">
                   Quand deux utilisateurs se suivent mutuellement, ils deviennent
-                  amis. Plus tard, cette relation permettra de partager des
-                  recettes privées, des carnets et des plannings.
+                  amis. Chacun peut alors réserver des recettes à ses amis, en
+                  choisissant « Amis » au moment de l’enregistrer.
                 </p>
               </div>
             )}

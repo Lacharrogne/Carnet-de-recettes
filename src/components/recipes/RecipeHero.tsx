@@ -1,3 +1,4 @@
+import { STATUS_BADGES } from '../../lib/recipeStatus'
 import { formatMinutes } from '../../lib/kitchenDuration'
 import { Link } from 'react-router-dom'
 import type { Recipe } from '../../types/recipe'
@@ -53,9 +54,9 @@ export function RecipeHero({
             {recipe.difficulty}
           </span>
 
-          {recipe.status === 'draft' && (
+          {recipe.status !== 'published' && (
             <span className="rounded-full bg-honey-soft px-4 py-2 text-xs font-bold text-cacao shadow-soft ring-1 ring-bark sm:text-sm">
-              🔒 Privée
+              {STATUS_BADGES[recipe.status]}
             </span>
           )}
         </div>
