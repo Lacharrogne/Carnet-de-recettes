@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-28
+
+### « Créer mon carnet » ouvre l'inscription (#101)
+
+- **Ce qui change** : les deux boutons « Créer mon carnet » de l'accueil ouvrent directement le formulaire d'inscription.
+- **Pourquoi** : ils menaient à la connexion, « Heureux de vous revoir ! », pour des personnes qui n'ont pas encore de compte.
+- **À savoir** : un bouton qui invite à créer un compte pointe vers `/auth?inscription`, « Se connecter » vers `/auth`. Passer de l'une à l'autre change bien de formulaire. Test sur téléphone et ordinateur.
+
 ## 2026-12-27
 
 ### Le planning ne peut plus perdre des repas à l'ouverture (#100)

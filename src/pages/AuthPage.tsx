@@ -19,7 +19,7 @@ function cleanFileName(fileName: string) {
     .replace(/[^a-z0-9.-]/g, '')
 }
 
-/** `/auth?inscription` : lien « Créer mon compte » des pages de lescarnets.app. */
+/** `/auth?inscription` : tout bouton qui invite à créer un compte, ici ou sur lescarnets.app. */
 function wantsSignUp() {
   return new URLSearchParams(window.location.search).has('inscription')
 }

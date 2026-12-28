@@ -119,7 +119,7 @@ export default function App() {
               </PremiumRoute>
             }
           />
-          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/auth" element={<AuthPage key={location.search} />} />
           <Route
             path="/shopping-list"
             element={
