@@ -76,6 +76,7 @@ export function writeCatalogFilters(filters: CatalogFilters): Record<string, str
 export const showsResults = (filters: CatalogFilters) =>
   Object.keys(writeCatalogFilters(filters)).length > 0
 
+/** Notes données par d'autres que l'auteur (`ratingsFromOthers`). */
 type Ratings = Map<number, { average: number; count: number }>
 
 export function filterCatalog(recipes: Recipe[], filters: CatalogFilters, ratings: Ratings): Recipe[] {

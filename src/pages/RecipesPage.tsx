@@ -43,7 +43,8 @@ import {
   getProfilesByUserIds,
   type SocialProfile,
 } from '../services/social'
-import { getRecipeRatings, type RecipeRating } from '../services/reviews'
+import { averageRatings, pickFeatured, ratingsFromOthers, type RatingRow } from '../lib/recipeRatings'
+import { getRatingRows } from '../services/reviews'
 import type { Difficulty, Recipe, RecipeCategory } from '../types/recipe'
 
 /** Nombre de recettes affichées par page (pagination « Voir plus »). */
@@ -56,7 +57,10 @@ export default function RecipesPage() {
   const { isFavorite } = useFavorites()
 
   const [recipes, setRecipes] = useState<Recipe[]>([])
-  const [ratings, setRatings] = useState<Map<number, RecipeRating>>(new Map())
+  // `null` : notes pas encore lues, on ne met rien en avant trop tôt.
+  const [ratingRows, setRatingRows] = useState<RatingRow[] | null>(null)
+  const ratings = useMemo(() => averageRatings(ratingRows ?? []), [ratingRows])
+  const othersRatings = useMemo(() => ratingsFromOthers(ratingRows ?? [], recipes), [ratingRows, recipes])
   const [fetchedAuthors, setFetchedAuthors] = useState<
     Map<string, SocialProfile>
   >(new Map())
@@ -181,14 +185,13 @@ export default function RecipesPage() {
 
     let ignore = false
 
-    getRecipeRatings(recipes.map((recipe) => recipe.id))
-      .then((map) => {
-        if (!ignore) {
-          setRatings(map)
-        }
+    getRatingRows(recipes.map((recipe) => recipe.id))
+      .then((rows) => {
+        if (!ignore) setRatingRows(rows)
       })
       .catch((error) => {
         console.error(error)
+        if (!ignore) setRatingRows([])
       })
 
     return () => {
@@ -254,7 +257,8 @@ export default function RecipesPage() {
         count: shownRecipes.filter((recipe) =>
           matchesCategory(recipe, category.value),
         ).length,
-      })),
+        // Une famille vide ne mène nulle part. Sans aucune recette, on les garde.
+      })).filter(({ count }) => count > 0 || shownRecipes.length === 0),
     [shownRecipes],
   )
 
@@ -272,28 +276,15 @@ export default function RecipesPage() {
   }, [shownRecipes, selectedTags])
 
   const filteredRecipes = useMemo(
-    () => filterCatalog(shownRecipes, { ...filters, search: debouncedSearch }, ratings),
-    [shownRecipes, filters, debouncedSearch, ratings],
+    () => filterCatalog(shownRecipes, { ...filters, search: debouncedSearch }, othersRatings),
+    [shownRecipes, filters, debouncedSearch, othersRatings],
   )
 
   const showResults =
     showsResults({ ...filters, search: debouncedSearch }) ||
     effectiveVisibility.mode !== 'community'
 
-  // « Tendances » : les recettes les mieux notées (au moins un avis).
-  const trendingRecipes = useMemo(() => {
-    return shownRecipes
-      .filter((recipe) => (ratings.get(recipe.id)?.count ?? 0) > 0)
-      .sort((a, b) => {
-        const ra = ratings.get(a.id)
-        const rb = ratings.get(b.id)
-        const avgA = ra?.average ?? 0
-        const avgB = rb?.average ?? 0
-        if (avgB !== avgA) return avgB - avgA
-        return (rb?.count ?? 0) - (ra?.count ?? 0)
-      })
-      .slice(0, 3)
-  }, [shownRecipes, ratings])
+  const featured = useMemo(() => pickFeatured(shownRecipes, othersRatings), [shownRecipes, othersRatings])
 
   // « Pour toi » : recommandations basées sur les favoris et l'historique.
   const recommendedRecipes = useMemo(() => {
@@ -486,7 +477,11 @@ export default function RecipesPage() {
               >
                 <option value="">Toutes les catégories</option>
 
-                {RECIPE_CATEGORIES.map((category) => (
+                {RECIPE_CATEGORIES.filter(
+                  ({ value }) =>
+                    value === selectedCategory?.value ||
+                    categoriesWithCount.some((category) => category.value === value),
+                ).map((category) => (
                   <option key={category.value} value={category.value}>
                     {category.label}
                   </option>
@@ -663,24 +658,39 @@ export default function RecipesPage() {
         </div>
       )}
 
-      {!showResults && trendingRecipes.length >= 3 && (
+      {!showResults && featured.recipes.length > 0 && (
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-          <SectionHeader
-            className="mb-6 sm:mb-8"
-            eyebrow="Tendances"
-            title="Les mieux notées du moment"
-            subtitle="Les recettes qui plaisent le plus à la communauté."
-          />
+          {ratingRows === null ? (
+            <RecipeCardGridSkeleton count={featured.recipes.length} />
+          ) : (
+            <>
+              {featured.kind === 'topRated' ? (
+                <SectionHeader
+                  className="mb-6 sm:mb-8"
+                  eyebrow="Tendances"
+                  title="Les mieux notées du moment"
+                  subtitle="Au moins trois avis, sans compter celui de l’auteur."
+                />
+              ) : (
+                <SectionHeader
+                  className="mb-6 sm:mb-8"
+                  eyebrow="À découvrir"
+                  title="Dernières recettes publiées"
+                  subtitle="Les plus récentes du carnet, celles avec photo d’abord."
+                />
+              )}
 
-          <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {trendingRecipes.map((recipe) => (
-              <RecipeCard
-                key={recipe.id}
-                recipe={recipe}
-                rating={ratings.get(recipe.id)}
-              />
-            ))}
-          </div>
+              <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {featured.recipes.map((recipe) => (
+                  <RecipeCard
+                    key={recipe.id}
+                    recipe={recipe}
+                    rating={(featured.kind === 'topRated' ? othersRatings : ratings).get(recipe.id)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
 

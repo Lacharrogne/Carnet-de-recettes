@@ -1,3 +1,4 @@
+import { displayUnits } from '../../lib/displayUnits'
 import type { RefObject } from 'react'
 import type { StepTimer } from '../../lib/stepTimers'
 import type { CookingTimersControls } from '../../lib/useCookingTimers'
@@ -113,7 +114,7 @@ export function GuidedCookingMode({
                         {isPrepared ? '✓' : ''}
                       </span>
                       <span className={`min-w-0 flex-1 ${isPrepared ? 'line-through' : ''}`}>
-                        {ingredient}
+                        {displayUnits(ingredient)}
                       </span>
                       {isInStep && (
                         <span className="shrink-0 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-black text-espresso">
@@ -170,14 +171,14 @@ export function GuidedCookingMode({
                       key={index}
                       className="rounded-full bg-orange-50 px-3 py-1 text-sm font-bold text-stone-800 ring-1 ring-orange-200"
                     >
-                      {scaledIngredients[index]}
+                      {displayUnits(scaledIngredients[index] ?? '')}
                     </span>
                   ))}
                 </div>
               )}
 
               <p className="text-2xl font-black leading-relaxed text-stone-950 sm:text-3xl md:text-5xl md:leading-relaxed">
-                {currentStep}
+                {displayUnits(currentStep)}
               </p>
 
               <p className="mt-3 text-xs font-semibold text-stone-500 sm:hidden">

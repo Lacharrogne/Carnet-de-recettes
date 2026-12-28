@@ -1,3 +1,4 @@
+import { displayUnits } from '../../lib/displayUnits'
 import { Link } from 'react-router-dom'
 import { findLinkedRecipe } from '../../lib/recipeLinks'
 import type { Recipe } from '../../types/recipe'
@@ -126,7 +127,7 @@ export function RecipeIngredientsAndSteps({
                     <span className="font-black text-orange-600">•</span>
     
                     <span className="min-w-0 flex-1 text-sm font-medium leading-6 sm:text-base">
-                      {ingredient}
+                      {displayUnits(ingredient)}
                     </span>
     
                     <button
@@ -136,7 +137,7 @@ export function RecipeIngredientsAndSteps({
                       }
                       disabled={addingIngredientIndex === index}
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-lg font-black text-espresso transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60 print:hidden"
-                      aria-label={`Ajouter ${ingredient} à la liste de courses`}
+                      aria-label={`Ajouter ${displayUnits(ingredient)} à la liste de courses`}
                       title="Ajouter à la liste de courses"
                     >
                       {addingIngredientIndex === index ? '…' : '+'}

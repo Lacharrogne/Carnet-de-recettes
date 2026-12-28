@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 
 import { getRecipeNutrition } from '../../lib/recipeNutrition'
-import { getRecipeRatings, type RecipeRating } from '../../services/reviews'
+import { getRecipeRatings } from '../../services/reviews'
+import type { RecipeRating } from '../../lib/recipeRatings'
 import type { Recipe } from '../../types/recipe'
 
 const SITE_NAME = 'Carnet de recettes'

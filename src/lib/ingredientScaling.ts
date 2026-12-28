@@ -202,9 +202,9 @@ export function adjustIngredientAgreement(quantity: number, ingredientRest: stri
 /** Assemble le résultat : quantité recalculée + reste accordé (pluriel). */
 function buildScaledResult(scaledQuantity: number, restOfIngredient: string, asFraction = false) {
   // « 1250 g de farine » se lit mieux en « 1,25 kg de farine ».
-  const big = scaledQuantity >= 1000 && restOfIngredient.match(/^(\s*)(g|ml)\b(.*)$/iu)
+  const big = scaledQuantity >= 1000 && restOfIngredient.match(/^(\s*)(g|gr|grammes?|ml)\b(.*)$/iu)
   if (big) {
-    const unit = big[2].toLowerCase() === 'g' ? 'kg' : 'l'
+    const unit = /^g/i.test(big[2]) ? 'kg' : 'l'
     return `${formatScaledQuantity(scaledQuantity / 1000)}${big[1] || ' '}${unit}${big[3]}`
   }
 

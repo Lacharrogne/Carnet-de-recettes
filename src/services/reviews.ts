@@ -1,5 +1,6 @@
 import { getCurrentUserId } from './currentUser'
 import { readAllRows } from '../lib/readAllRows'
+import { averageRatings, type RatingRow, type RecipeRating } from '../lib/recipeRatings'
 import { getStoredUser, supabase } from '../lib/supabase'
 
 export type RecipeReviewReply = {
@@ -329,44 +330,18 @@ export function getAverageRating(reviews: RecipeReview[]) {
   return Math.round((total / reviews.length) * 10) / 10
 }
 
-export type RecipeRating = {
-  average: number
-  count: number
-}
+/** Toutes les notes de plusieurs recettes, en une seule requête (grilles). */
+export async function getRatingRows(recipeIds: number[]): Promise<RatingRow[]> {
+  if (recipeIds.length === 0) return []
 
-// Récupère les notes agrégées de plusieurs recettes en une seule requête
-// (évite le N+1 sur les grilles de recettes).
-export async function getRecipeRatings(
-  recipeIds: number[],
-): Promise<Map<number, RecipeRating>> {
-  const result = new Map<number, RecipeRating>()
-
-  if (recipeIds.length === 0) {
-    return result
-  }
-
-  const data = await readAllRows<{ id: number; recipe_id: number; rating: number }>((from, to) => supabase
+  return readAllRows<RatingRow & { id: number }>((from, to) => supabase
     .from('recipe_reviews')
-    .select('id, recipe_id, rating')
+    .select('id, recipe_id, user_id, rating')
     .in('recipe_id', recipeIds)
     .order('id')
     .range(from, to))
+}
 
-  const totals = new Map<number, { total: number; count: number }>()
-
-  for (const row of data) {
-    const current = totals.get(row.recipe_id) ?? { total: 0, count: 0 }
-    current.total += row.rating
-    current.count += 1
-    totals.set(row.recipe_id, current)
-  }
-
-  totals.forEach((value, recipeId) => {
-    result.set(recipeId, {
-      average: Math.round((value.total / value.count) * 10) / 10,
-      count: value.count,
-    })
-  })
-
-  return result
+export async function getRecipeRatings(recipeIds: number[]): Promise<Map<number, RecipeRating>> {
+  return averageRatings(await getRatingRows(recipeIds))
 }

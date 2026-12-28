@@ -1,3 +1,4 @@
+import { displayUnits } from '../../lib/displayUnits'
 import Button from '../ui/Button'
 import type { Recipe } from '../../types/recipe'
 
@@ -44,7 +45,7 @@ export function RecipeStepsSection({
               </span>
     
               <span className="text-sm leading-7 sm:text-base">
-                {step}
+                {displayUnits(step)}
               </span>
             </li>
           ))}

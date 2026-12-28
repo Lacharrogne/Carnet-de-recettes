@@ -1,5 +1,6 @@
 import { formatMinutes, sliderValueOf } from '../../lib/kitchenDuration'
 import { LONG_RANGE_CURVE } from '../../lib/sliderValues'
+import { publishWarnings } from '../../lib/publishChecks'
 import { searchRecipes } from '../../lib/recipeFilter'
 import { wholeNumber } from '../../lib/wholeNumber'
 import {
@@ -465,6 +466,15 @@ export default function RecipeForm({
     setImageFile(null)
     setTitleError('')
   }
+
+  // Seulement pour une recette partagée : la version privée peut rester un brouillon.
+  const warnings = useMemo(
+    () =>
+      status === 'published'
+        ? publishWarnings({ hasPhoto: Boolean(imageFile || initialValues?.imageUrl), ingredients, steps })
+        : [],
+    [status, imageFile, initialValues?.imageUrl, ingredients, steps],
+  )
 
   function collectValues(): RecipeFormValues {
     return {
@@ -1029,6 +1039,18 @@ export default function RecipeForm({
 
       <div className="z-20 space-y-2 print:static rounded-3xl shadow-sm bg-white p-5 md:p-6">
         <RecipePrivacyChoice value={status} onChange={setStatus} />
+
+        {warnings.length > 0 && (
+          <Alert tone="warning" className="mb-3">
+            <p className="font-bold">À vérifier avant de partager</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5 font-medium">
+              {warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+            <p className="mt-1 font-medium">Vous pouvez quand même enregistrer la recette.</p>
+          </Alert>
+        )}
 
         {titleError && <Alert tone="error">{titleError}</Alert>}
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
