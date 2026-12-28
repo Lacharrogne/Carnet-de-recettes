@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Exemple de pseudo fictif (#106)
+
+- **Ce qui change** : le champ Pseudo du profil montre « Exemple : Julie, Cuisine du dimanche... ».
+- **Pourquoi** : l'ancien exemple reprenait de vrais noms.
+- **À savoir** : aucun exemple de formulaire ne doit contenir d'information personnelle.
+
 ### Partager une recette seulement avec ses amis (#105)
 
 - **Ce qui change** : une recette peut être « Privée », « Amis » ou « Partagée ». « Amis » : les personnes que vous suivez et qui vous suivent. Le formulaire dit qui la verra, et « Copier » ou « Partager » sur une recette privée demande avec qui.

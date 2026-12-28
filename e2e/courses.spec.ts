@@ -165,7 +165,7 @@ test('le profil s’enregistre même sans bio', async ({ page, account }) => {
   account.tables.profiles = [{ user_id: USER_ID, username: 'Alex', bio: null, avatar_url: null, role: 'user' }]
   await page.goto('/profile')
   await page.getByRole('button', { name: 'Modifier le profil' }).click()
-  await page.getByPlaceholder(/^Exemple : Chloé, Maxime/).fill('Sam')
+  await page.getByPlaceholder(/^Exemple : Julie/).fill('Sam')
   await page.getByRole('button', { name: 'Enregistrer le profil' }).click()
   await expect.poll(() => account.rows('profiles')[0]?.username).toBe('Sam')
 })
