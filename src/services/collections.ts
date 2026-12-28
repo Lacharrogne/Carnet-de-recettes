@@ -2,7 +2,7 @@ import { isUuid } from '../lib/linkIds'
 import { getStoredUser, supabase } from '../lib/supabase'
 import {
   mapRecipe,
-  RECIPE_LIST_COLUMNS,
+  RECIPE_LIST_COLUMNS_WITH_STATUS,
   type RecipeRow,
 } from './recipes'
 import type { Recipe } from '../types/recipe'
@@ -124,7 +124,7 @@ export async function getCollectionRecipes(
 
   const { data, error } = await supabase
     .from('recipe_collection_items')
-    .select(`recipe:recipes(${RECIPE_LIST_COLUMNS})`)
+    .select(`recipe:recipes(${RECIPE_LIST_COLUMNS_WITH_STATUS})`)
     .eq('collection_id', collectionId)
     .order('added_at', { ascending: false })
 

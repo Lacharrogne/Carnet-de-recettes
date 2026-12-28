@@ -1,3 +1,4 @@
+import { STATUS_BADGES } from '../../lib/recipeStatus'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -175,9 +176,10 @@ export default function RecipeCard({
               {recipe.difficulty}
             </span>
 
-            {recipe.status === 'draft' && (
+            {recipe.status !== 'published' && (
               <span className="rounded-full bg-honey-soft px-3 py-1 text-xs font-bold text-cacao shadow-soft">
-                🔒 Privée{recipe.ingredients.length === 0 ? ', à compléter' : ''}
+                {STATUS_BADGES[recipe.status]}
+                {recipe.status === 'draft' && recipe.ingredients.length === 0 ? ', à compléter' : ''}
               </span>
             )}
 
