@@ -478,9 +478,9 @@ test('la page Recettes met en avant les dernières publiées, puis les mieux not
   await page.goto('/recipes')
   await expect(section.locator('article h3')).toHaveText(['Avec photo', 'Plus récente', 'Récente'])
   await expect(page.getByText('Les mieux notées du moment')).toHaveCount(0)
-  // Les familles sans recette ne sont pas proposées.
+  // Toutes les familles sont montrées, même vides.
   await expect(page.getByRole('heading', { name: 'Plats & accompagnements' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /Petit-déjeuner/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /Petit-déjeuner/ })).toBeVisible()
 
   const people = ['a', 'b', 'c'].map((letter) => `${letter.repeat(8)}-0000-4000-8000-000000000000`)
   account.tables.recipe_reviews = [1, 2, 3].flatMap((id) => people.map((person, index) => review(id, person, id + 2, id * 10 + index)))

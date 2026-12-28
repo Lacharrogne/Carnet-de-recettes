@@ -256,8 +256,7 @@ export default function HomePage() {
         ...category,
         count,
       }
-      // Une famille vide ne mène nulle part. Sans aucune recette, on les garde.
-    }).filter((category) => category.count > 0 || recipes.length === 0)
+    })
   }, [recipes])
 
   function launchRandomRecipe() {
