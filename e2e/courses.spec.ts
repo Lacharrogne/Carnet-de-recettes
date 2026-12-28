@@ -541,3 +541,10 @@ test('une recette pour les amis reste privée pour les autres', async ({ page, a
   await page.goto('/recipes?vue=toutes')
   await expect(page.locator('article h3')).toHaveText(['Quiche de Léa'])
 })
+
+test('une adresse inconnue le dit, sans renvoyer à l’accueil', async ({ page }) => {
+  await page.goto('/page-inexistante-test')
+  await expect(page.getByRole('heading', { name: 'Cette page n’existe pas' })).toBeVisible()
+  await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})

@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Page « Cette page n'existe pas » (#107)
+
+- **Ce qui change** : une adresse inconnue affiche une page avec Chloé, un retour à l'accueil et des liens vers les trois carnets, avec un vrai code 404.
+- **Pourquoi** : une adresse inconnue répondait comme une page normale (code 200). Les moteurs de recherche pouvaient garder de fausses pages.
+- **À savoir** : `vercel.json` cite maintenant chaque page. Une nouvelle page de `App.tsx` doit y être ajoutée, sinon elle répond 404 au rechargement ; `src/lib/siteRoutes.test.ts` le vérifie. `/rejoindre/:code` y figure aussi : le code est lu avant l'affichage des pages.
+
 ### Exemple de pseudo fictif (#106)
 
 - **Ce qui change** : le champ Pseudo du profil montre « Exemple : Julie, Cuisine du dimanche... ».
