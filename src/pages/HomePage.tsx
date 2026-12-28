@@ -333,7 +333,7 @@ export default function HomePage() {
               </p>
 
               <div className="mt-7 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:gap-4">
-                <Button to="/auth" size="lg" fullWidth className="sm:w-auto">
+                <Button to="/auth?inscription" size="lg" fullWidth className="sm:w-auto">
                   Créer mon carnet
                 </Button>
 

@@ -433,3 +433,23 @@ test('un lien abîmé répond « introuvable » sans signaler de panne', async (
   }
   expect(errors).toEqual([])
 })
+
+for (const [device, width] of [['téléphone', 390], ['ordinateur', 1280]] as const) {
+  test(`sans compte, chaque « Créer mon carnet » ouvre l’inscription (${device})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.addInitScript(() => window.localStorage.clear())
+    for (const position of [0, 1]) {
+      await page.goto('/')
+      const buttons = page.getByRole('link', { name: 'Créer mon carnet' })
+      await expect(buttons).toHaveCount(2)
+      await buttons.nth(position).click()
+      // À l'écran sans faire défiler, pas seulement dans la page.
+      await expect(page.locator('input[autocomplete="new-password"]')).toBeInViewport({ ratio: 1 })
+    }
+
+    // `/auth` seul reste la connexion, même en venant de l'inscription.
+    if (width < 1024) await page.getByRole('button', { name: /menu/i }).first().click()
+    await page.getByRole('link', { name: 'Se connecter' }).filter({ visible: true }).click()
+    await expect(page.locator('input[autocomplete="current-password"]')).toBeVisible()
+  })
+}
