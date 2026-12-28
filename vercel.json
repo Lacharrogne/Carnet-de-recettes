@@ -16,9 +16,27 @@
       ],
       "destination": "/api/recipe-preview?id=:id"
     },
-    {
-      "source": "/((?!assets/|_vercel/).*)",
-      "destination": "/index.html"
-    }
-  ]
+    { "source": "/recipes", "destination": "/index.html" },
+    { "source": "/recipes/:id", "destination": "/index.html" },
+    { "source": "/frigo", "destination": "/index.html" },
+    { "source": "/auth", "destination": "/index.html" },
+    { "source": "/shopping-list", "destination": "/index.html" },
+    { "source": "/users/:userId", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/ideas", "destination": "/index.html" },
+    { "source": "/tools", "destination": "/index.html" },
+    { "source": "/avis", "destination": "/index.html" },
+    { "source": "/premium", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/index.html" },
+    { "source": "/add-recipe", "destination": "/index.html" },
+    { "source": "/recipes/:id/edit", "destination": "/index.html" },
+    { "source": "/my-recipes", "destination": "/index.html" },
+    { "source": "/favorites", "destination": "/index.html" },
+    { "source": "/planning", "destination": "/index.html" },
+    { "source": "/collections", "destination": "/index.html" },
+    { "source": "/collections/:id", "destination": "/index.html" },
+    { "source": "/social", "destination": "/index.html" },
+    { "source": "/rejoindre/:code", "destination": "/index.html" }
+  ],
+  "trailingSlash": false
 }
