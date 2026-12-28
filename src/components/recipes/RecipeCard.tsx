@@ -11,8 +11,8 @@ import { getRecipeCardStyle } from '../../data/categoryStyles'
 import {
   getAverageRating,
   getRecipeReviews,
-  type RecipeRating,
 } from '../../services/reviews'
+import type { RecipeRating } from '../../lib/recipeRatings'
 import type { SocialProfile } from '../../services/social'
 import type { Recipe } from '../../types/recipe'
 import { formatMinutes } from '../../lib/kitchenDuration'

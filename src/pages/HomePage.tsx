@@ -21,7 +21,8 @@ import { getCategoryBurst, getHomeCardStyle } from '../data/categoryStyles'
 import { RECIPE_CATEGORIES } from '../data/recipeOptions'
 import { getProfile } from '../services/profiles'
 import { getMyRecipes, getRecipesWithMine } from '../services/recipes'
-import { getRecipeRatings, type RecipeRating } from '../services/reviews'
+import { getRecipeRatings } from '../services/reviews'
+import type { RecipeRating } from '../lib/recipeRatings'
 import { refreshShopping, shoppingList } from '../lib/shoppingSync'
 import { PLANNER_STORAGE_KEY, getSavedPlanner } from '../lib/weeklyPlanner'
 import { buildKitchenReminders } from '../lib/kitchenReminders'
@@ -255,7 +256,8 @@ export default function HomePage() {
         ...category,
         count,
       }
-    })
+      // Une famille vide ne mène nulle part. Sans aucune recette, on les garde.
+    }).filter((category) => category.count > 0 || recipes.length === 0)
   }, [recipes])
 
   function launchRandomRecipe() {

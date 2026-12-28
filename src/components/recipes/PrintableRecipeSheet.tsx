@@ -1,3 +1,4 @@
+import { displayUnits } from '../../lib/displayUnits'
 import { formatMinutes } from '../../lib/kitchenDuration'
 import { LOGO_SRC } from '../../data/brand'
 import type { Recipe } from '../../types/recipe'
@@ -138,7 +139,7 @@ export default function PrintableRecipeSheet({
               {scaledIngredients.map((ingredient, index) => (
                 <li key={`${ingredient}-${index}`} className="flex gap-2">
                   <span className="font-black text-orange-700">•</span>
-                  <span>{ingredient}</span>
+                  <span>{displayUnits(ingredient)}</span>
                 </li>
               ))}
             </ul>
@@ -163,7 +164,7 @@ export default function PrintableRecipeSheet({
                     {index + 1}.
                   </span>
 
-                  <span>{step}</span>
+                  <span>{displayUnits(step)}</span>
                 </li>
               ))}
             </ol>

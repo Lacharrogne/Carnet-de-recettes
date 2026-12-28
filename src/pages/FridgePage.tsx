@@ -1,3 +1,4 @@
+import { displayUnits } from '../lib/displayUnits'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -75,7 +76,7 @@ function FridgeResultCard({
                     key={ingredient}
                     className="rounded-full bg-green-50 px-3 py-1.5 text-xs font-bold text-green-700"
                   >
-                    {ingredient}
+                    {displayUnits(ingredient)}
                   </span>
                 ))}
               </div>
@@ -98,7 +99,7 @@ function FridgeResultCard({
                     key={ingredient}
                     className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700"
                   >
-                    {ingredient}
+                    {displayUnits(ingredient)}
                   </span>
                 ))}
               </div>

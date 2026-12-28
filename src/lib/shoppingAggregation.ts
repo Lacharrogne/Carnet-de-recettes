@@ -1,4 +1,5 @@
 import type { ShoppingListItem } from '../services/shoppingList'
+import { displayUnits } from './displayUnits'
 import { foodPhrase, foodTokens, foodWords, genericFood, singularWord } from './foodWords'
 import { adjustIngredientAgreement } from './ingredientScaling'
 
@@ -555,7 +556,7 @@ function formatQuantityLabel(totalBaseValue: number, quantityInfo: QuantityInfo)
 /** Une seule ligne : le texte d'origine. Plusieurs : on additionne. */
 function getLineDisplayText(items: ParsedShoppingItem[]) {
   const [first] = items
-  const text = capitalize(first.text.trim())
+  const text = capitalize(displayUnits(first.text.trim()))
   if (items.length === 1) return text
 
   if (!first.quantityInfo) return `${text} ×${items.length}`

@@ -12,6 +12,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Recettes mises en avant, avertissements au partage, unités uniformes (#103)
+
+- **Ce qui change** : « Les mieux notées du moment » ne montre que des recettes ayant au moins 3 avis d'autres personnes que leur auteur. Tant qu'il n'y en a pas trois, la page affiche « Dernières recettes publiées », celles avec photo d'abord. Le tri « Les plus populaires » ignore aussi la note de l'auteur. Les familles sans recette ne sont plus proposées.
+- **Au partage** : un message signale l'absence de photo et les ingrédients cités dans une étape mais absents de la liste. Il n'empêche pas d'enregistrer.
+- **Unités** : « 200g », « 50gr » et « 1 càc » s'affichent « 200 g », « 50 g » et « 1 cuillère à café » dans la fiche, le mode cuisine, l'impression, le frigo et la liste de courses.
+- **Pourquoi** : une recette notée 5/5 par sa seule autrice arrivait en tête, et une recette partagée utilisait de l'huile et du parmesan sans les lister.
+- **À savoir** : rien n'est réécrit en base, le formulaire montre toujours le texte saisi. La fiche et les cartes gardent la moyenne de tous les avis, auteur compris. La liste des aliments reconnus est volontairement courte (« crème » ou « pâte » ont trop de sens).
+
 ### Un test sur les liens « Tarifs » et « Mon abonnement » (#102)
 
 - **Ce qui change** : rien à l'écran. Un test vérifie où mènent ces deux liens du pied de page, comme dans le budget et le sport.

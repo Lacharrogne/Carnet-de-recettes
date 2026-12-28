@@ -16,6 +16,8 @@ import { useAuth } from '../context/useAuth'
 import { useEntitlement } from '../lib/useEntitlement'
 import { useFavorites } from '../context/useFavorites'
 import { findSimilarRecipes } from '../lib/recommendations'
+import { displayUnits } from '../lib/displayUnits'
+import { publishWarnings } from '../lib/publishChecks'
 import { scaleIngredientText } from '../lib/ingredientScaling'
 import { useWakeLock } from '../lib/useWakeLock'
 import { loadCookingSession, saveCookingSession } from '../lib/cookingSession'
@@ -473,9 +475,9 @@ export default function RecipeDetailsPage() {
       ])
 
       if (addedItems.length === 0) {
-        showSuccessMessage(`"${ingredient}" est déjà dans votre liste de courses.`)
+        showSuccessMessage(`"${displayUnits(ingredient)}" est déjà dans votre liste de courses.`)
       } else {
-        showSuccessMessage(`"${ingredient}" a été ajouté à votre liste de courses.`)
+        showSuccessMessage(`"${displayUnits(ingredient)}" a été ajouté à votre liste de courses.`)
       }
     } catch (error) {
       console.error(error)
@@ -623,10 +625,14 @@ export default function RecipeDetailsPage() {
   async function confirmPublic(): Promise<boolean> {
     if (!recipe || !isOwner || recipe.status !== 'draft') return true
 
+    const warnings = publishWarnings({ hasPhoto: Boolean(recipe.imageUrl), ingredients: recipe.ingredients, steps: recipe.steps })
     const confirmed = await confirm({
       title: 'Cette recette est privée',
-      message:
-        'Le lien ne marchera pas tant que vous seul pouvez la voir. La rendre visible par tout le monde ?',
+      message: [
+        'Le lien ne marchera pas tant que vous seul pouvez la voir.',
+        ...warnings,
+        'La rendre visible par tout le monde ?',
+      ].join(' '),
       confirmLabel: 'Partager la recette',
     })
     if (!confirmed) return false

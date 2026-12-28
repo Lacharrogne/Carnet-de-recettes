@@ -460,3 +460,50 @@ test('le pied de page mène aux prix et à l’abonnement', async ({ page }) => 
   await expect(footer.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', 'https://lescarnets.app/#tarifs')
   await expect(footer.getByRole('link', { name: 'Mon abonnement' })).toHaveAttribute('href', 'https://lescarnets.app/#hub')
 })
+
+test('la page Recettes met en avant les dernières publiées, puis les mieux notées par d’autres', async ({ page, account }) => {
+  const [risotto] = account.rows('recipes')
+  account.tables.recipes = [
+    { ...risotto, id: 1, title: 'Avec photo', image_url: 'https://demo.supabase.co/photo.jpg' },
+    { ...risotto, id: 2, title: 'Notée par son autrice' },
+    { ...risotto, id: 3, title: 'Récente' },
+    { ...risotto, id: 4, title: 'Plus récente' },
+    { ...risotto, id: 5, title: 'Encore privée', status: 'draft' },
+  ]
+  const review = (recipe_id: number, user_id: string, rating: number, id: number) => ({
+    id, recipe_id, user_id, rating, comment: '', image_url: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  })
+  account.tables.recipe_reviews = [review(2, USER_ID, 5, 1)]
+  const section = page.locator('div.rounded-3xl').filter({ has: page.getByRole('heading', { name: 'Dernières recettes publiées' }) }).last()
+  await page.goto('/recipes')
+  await expect(section.locator('article h3')).toHaveText(['Avec photo', 'Plus récente', 'Récente'])
+  await expect(page.getByText('Les mieux notées du moment')).toHaveCount(0)
+  // Les familles sans recette ne sont pas proposées.
+  await expect(page.getByRole('heading', { name: 'Plats & accompagnements' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Petit-déjeuner/ })).toHaveCount(0)
+
+  const people = ['a', 'b', 'c'].map((letter) => `${letter.repeat(8)}-0000-4000-8000-000000000000`)
+  account.tables.recipe_reviews = [1, 2, 3].flatMap((id) => people.map((person, index) => review(id, person, id + 2, id * 10 + index)))
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Les mieux notées du moment' })).toBeVisible()
+  await expect(page.locator('article h3')).toHaveText(['Récente', 'Notée par son autrice', 'Avec photo'])
+})
+
+test('partager une recette incomplète prévient sans bloquer, et le texte reste tel quel', async ({ page, account }) => {
+  await page.goto('/add-recipe')
+  await page.getByPlaceholder(/Lasagnes/).fill('Salade')
+  await page.getByPlaceholder('Ingrédient 1').fill('200gr de pâtes')
+  await page.getByPlaceholder('Étape 1').fill('Ajouter un filet d’huile d’olive.')
+  await expect(page.getByText('À vérifier avant de partager')).toHaveCount(0)
+  await page.getByText('Partagée', { exact: true }).click()
+  await expect(page.getByText(/pas de photo/)).toBeVisible()
+  await expect(page.getByText(/huile d’olive \(étape 1\)/)).toBeVisible()
+  await page.getByRole('button', { name: 'Ajouter la recette' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Salade' })).toBeVisible()
+  await expect(page.getByText('200 g de pâtes').filter({ visible: true }).first()).toBeVisible()
+  expect(account.rows('recipes').find((row) => row.title === 'Salade')).toMatchObject({
+    status: 'published',
+    ingredients: ['200gr de pâtes'],
+  })
+})
