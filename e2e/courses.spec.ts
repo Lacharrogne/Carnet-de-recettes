@@ -636,3 +636,13 @@ test('une recette à vérifier n’est jamais donnée pour sans gluten, ni plac�
   expect(planned).toContain('"7"')
   expect(planned).not.toContain('"13"')
 })
+
+test('le frigo ne prend pas le lait concentré pour du lait', async ({ page, account }) => {
+  account.rows('recipes')[0].ingredients = ['250 g de lait concentré sucré', '2 pâte feuilletée pur beurre', '50 g d’oignon rouge', '2 œufs']
+  await page.goto('/frigo')
+  await page.getByLabel('Ingrédients présents dans votre frigo').fill('oeuf, oignons, lait, beurre, sel')
+  const column = (title: string) => page.getByRole('article').getByText(title, { exact: true }).locator('..').locator('span')
+  await expect(column('Vous avez déjà')).toHaveText(['50 g d’oignon rouge', '2 œufs'])
+  await expect(column('Il manque')).toHaveText(['250 g de lait concentré sucré', '2 pâte feuilletée pur beurre'])
+  await expect(page.getByText(/quantités disponibles ne sont pas vérifiées/)).toBeVisible()
+})

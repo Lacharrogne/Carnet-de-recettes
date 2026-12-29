@@ -105,7 +105,7 @@ function FridgeResultCard({
               </div>
             ) : (
               <p className="mt-2 text-sm font-medium text-green-700">
-                Rien à acheter.
+                Aucun ingrédient ne manque, vérifiez les quantités.
               </p>
             )}
           </div>
@@ -576,6 +576,12 @@ export default function FridgePage() {
                 Les recettes sont triées automatiquement&nbsp;: d’abord celles qui
                 utilisent votre ingrédient anti-gaspi, puis celles avec le moins
                 d’ingrédients manquants.
+              </p>
+
+              <p className="mt-2 max-w-3xl text-sm font-bold leading-6 text-stone-700">
+                Les quantités disponibles ne sont pas vérifiées&nbsp;: «&nbsp;Vous avez
+                déjà&nbsp;» veut dire que l’ingrédient est noté dans votre frigo, pas
+                qu’il y en a assez pour la recette.
               </p>
             </div>
 

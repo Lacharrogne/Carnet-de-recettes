@@ -176,13 +176,17 @@ const GENERIC_OF = new Map(
  * Les aliments cités, dans l'ordre : « Skyr ou fromage blanc » →
  * `skyr`, `fromage_blanc`. Le premier est l'aliment principal.
  */
-export function foodTokens(ingredient: string): string[] {
+export const foodTokens = (ingredient: string): string[] => readTokens(ingredient, [])
+
+/** Pareil, en gardant aussi entiers ces noms composés (écrits comme `foodPhrase`). */
+export function readTokens(ingredient: string, products: string[]): string[] {
   let phrase = foodPhrase(ingredient.replace(/\bmie de pain\b/i, 'chapelure'))
     // « au naturel », « à l'huile » : façon dont l'aliment est conservé.
     .replace(/ (thon|sardine|maquereau|anchoi|tomate sechee) huile (olive )?/, ' $1 ')
     // « cuillère à café de… » : ce n'est pas du café.
     .replace(SPOON, '')
     .replace(/ (?:noix|noisette) (?=beurre )/, ' ')
+  for (const product of products) phrase = phrase.replaceAll(` ${product} `, ` ${product.replaceAll(' ', '_')} `)
   for (const [compound, token] of COMPOUNDS) phrase = phrase.replaceAll(` ${compound} `, ` ${token} `)
 
   const words = phrase.trim().split(' ').filter((word) => word && !/^\d/.test(word))

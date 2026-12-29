@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Frigo : seul l'ingrédient principal compte (#111)
+
+- **Ce qui change** : « Vous avez déjà » compare l'ingrédient principal, plus un mot trouvé n'importe où. Lait concentré, lait de coco, pâte feuilletée, crème de marrons, beurre de cacahuète, vinaigre de cidre et sucre glace sont des produits à part. Pluriels, accents, « lait demi-écrémé » et « oignon rouge » restent reconnus. La page précise que les quantités disponibles ne sont pas vérifiées.
+- **Pourquoi** : avec « lait » et « beurre » au frigo, la page donnait pour déjà présents le lait concentré de la citronade et la pâte feuilletée pur beurre de la tourte.
+- **À savoir** : la lecture des ingrédients est celle de la liste de courses, dont le comportement ne change pas. Un nom précis au frigo suffit pour un nom général (« vinaigre » avec du vinaigre de cidre), pas l'inverse pour le vinaigre, le sirop, la sauce, le sucre glace et les farines spéciales.
+
 ### Coût total et planning suivent le nombre de personnes (#110)
 
 - **Ce qui change** : sur la fiche, le coût total est calculé pour le nombre de personnes affiché ; les calories et le coût par personne ne bougent pas. Le nombre choisi en ajoutant une recette au planning est gardé avec le repas : il s'affiche dans le planning, à l'impression et en rouvrant la fiche, et sert à la liste de courses. Changer « À table » remplace le nombre de tous les repas prévus. Le bilan de la semaine donne aussi le coût pour toutes les personnes prévues.

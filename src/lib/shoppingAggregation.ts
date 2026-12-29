@@ -149,6 +149,9 @@ const CATEGORY_OF = new Map(
   CATEGORIES.flatMap((category) => category.terms.map((term) => [term, category] as const)),
 )
 
+/** Aliment que la liste de courses sait ranger dans un rayon. */
+export const isKnownFood = (token: string) => CATEGORY_OF.has(token) || CATEGORY_OF.has(genericFood(token))
+
 const UNIT_DEFINITIONS: UnitDefinition[] = [
   {
     variants: ['kg', 'kilo', 'kilos'],
