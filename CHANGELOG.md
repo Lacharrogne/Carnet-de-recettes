@@ -12,7 +12,7 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
-### Miam sur la liste finie, les favoris vides et le frigo sans résultat (à publier)
+### Miam sur la liste finie, les favoris vides et le frigo sans résultat (#116)
 
 - **Ce qui change** : Miam fête la liste de courses quand tout est coché (« Tout est dans le panier. »), présente les favoris tant qu'il n'y en a pas, et accompagne le frigo qui ne trouve aucune recette.
 - **Pourquoi** : suite de l'arrivée des Mipops, sur les écrans vides restants.
