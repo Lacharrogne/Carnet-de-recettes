@@ -216,6 +216,15 @@ function buildScaledResult(scaledQuantity: number, restOfIngredient: string, asF
   return `${formatScaledQuantity(scaledQuantity, asFraction)}${adjustedRest}`
 }
 
+/** Quantité écrite au début d'un ingrédient ; `null` sans nombre, ou pour « 2 à 3 ». */
+export function readQuantity(text: string): { value: number; rest: string } | null {
+  const [, whole = '', fraction = '', rest = ''] =
+    new RegExp(`^(\\d+(?:[.,]\\d+)?(?![\\d/]))?\\s*([${UNICODE_FRACTION_CLASS}]|\\d+/\\d+)?(.*)$`, 'su').exec(text.trim()) ?? []
+  if ((!whole && !fraction) || /^\s*(?:-|–|—|à|to)\s*\d/iu.test(rest)) return null
+  const part = fraction ? (UNICODE_FRACTIONS[fraction] ?? parseFraction(fraction) ?? 0) : 0
+  return { value: Number(whole.replace(',', '.') || 0) + part, rest }
+}
+
 export function scaleIngredientText(
   ingredient: string,
   originalServings: number,

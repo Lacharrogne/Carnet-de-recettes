@@ -387,6 +387,62 @@ test('la liste de courses suit le nombre de personnes et les repas prévus', asy
   await expect.poll(list).toEqual(['100 g champignons', '300 g riz (pris)'])
 })
 
+for (const isShared of [false, true]) {
+  test(`modifier puis supprimer une recette prévue corrige ses lignes, et elles seules${isShared ? ' (liste partagée)' : ''}`, async ({ page, account }) => {
+    const other = '22222222-2222-4222-8222-222222222222'
+    const owner = isShared ? other : USER_ID
+    if (isShared) {
+      account.procedures.list_shopping_shares = () => [
+        { owner_id: other, member_id: USER_ID, owner_email: 'lea@exemple.fr', member_email: 'essai@exemple.fr' },
+      ]
+    }
+    const recipe = account.rows('recipes')[0]!
+    recipe.ingredients = ['20 g de beurre', '200 g de farine', '4 pommes']
+    account.tables.recipes.push({ ...recipe, id: 8, title: 'Sablés', ingredients: ['50 g de beurre'] })
+    const slot = (day: string, id: number, people: number | null) => ({ user_id: USER_ID, day_key: day, meal_key: 'dinner', recipe_id: id, people })
+    account.tables.meal_plan_entries = [slot('wednesday', 7, 2), slot('friday', 8, null)]
+    const line = (id: number, text: string, recipe_id: number | null, checked = false, added_by = USER_ID) => ({
+      id, user_id: owner, recipe_id, text, checked, added_by, created_at: new Date(Date.now() - id * 1000).toISOString(),
+    })
+    account.tables.shopping_list_items = [
+      line(1, '10 g de beurre', 7, false, isShared ? other : USER_ID),
+      line(2, '100 g de farine', 7, true),
+      line(3, '2 pommes', 7),
+      line(4, '50 g de beurre', 8),
+      line(5, '10 g de beurre', null, false, owner),
+    ]
+    const list = () =>
+      account.rows('shopping_list_items').map((row) => `${Number(row.id) > 999 ? '+' : row.id} ${row.text}${row.checked ? ' (pris)' : ''}`).sort()
+
+    await page.goto('/planning')
+    await expect(page.locator('.screen-planning').getByText(/· 2 pers\./)).toBeVisible()
+    await page.goto('/recipes/7/edit')
+    await page.getByPlaceholder('Ingrédient 1', { exact: true }).fill('40 g de beurre')
+    await page.getByPlaceholder('Ingrédient 2', { exact: true }).fill('300 g de farine')
+    await page.getByRole('button', { name: 'Enregistrer les modifications' }).click()
+    await expect(page).toHaveURL(/\/recipes\/7$/)
+    expect(list()).toEqual([
+      '+ 50 g de farine', '1 20 g de beurre', '2 100 g de farine (pris)', '3 2 pommes', '4 50 g de beurre', '5 10 g de beurre',
+    ])
+    // La vraie base range elle-même l'article dans la liste commune (migration 0032).
+    for (const row of account.rows('shopping_list_items')) row.user_id = owner
+
+    await page.goto('/shopping-list')
+    // L'écran additionne : cette recette (20), les sablés (50) et l'article tapé à la main (10).
+    await expect(page.getByText('80 g de beurre').first()).toBeVisible()
+    await page.goto('/recipes/7')
+    await page.getByRole('button', { name: /Supprimer/ }).filter({ visible: true }).first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Cette action est définitive. Elle est prévue mercredi au dîner. Ce repas et ses ingrédients seront retirés. Les articles déjà cochés restent dans la liste.')
+    await dialog.getByRole('button', { name: 'Supprimer', exact: true }).click()
+    await expect(page).toHaveURL(/\/recipes$/)
+    expect(list()).toEqual(['2 100 g de farine (pris)', '4 50 g de beurre', '5 10 g de beurre'])
+    await expect.poll(() => account.rows('meal_plan_entries').map((row) => row.recipe_id)).toEqual([8])
+    await page.goto('/shopping-list')
+    await expect(page.getByText('60 g de beurre').first()).toBeVisible()
+  })
+}
+
 test('le nombre de personnes choisi sur la fiche suit partout', async ({ page, account }) => {
   await page.route('**/auth/v1/user', async (route) => {
     if (route.request().method() !== 'PUT') return route.fallback()

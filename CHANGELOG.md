@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### La liste de courses suit une recette modifiée ou supprimée (#113)
+
+- **Ce qui change** : modifier une recette prévue corrige ses lignes dans la liste de courses ; la supprimer les retire, avec ses repas. Les lignes d'une autre recette et les articles tapés à la main ne bougent pas. Une ligne cochée n'est jamais touchée : seul ce qui manque est ajouté (10 g pris, 15 g prévus : « 5 g »). Même règle dans une liste partagée, où chacun garde ses portions. La fenêtre de suppression dit que l'action est définitive et cite les repas concernés.
+- **Pourquoi** : seul un changement du planning recalculait la liste. Une recette passée de 20 à 40 g de beurre laissait 10 g dans la liste, et une recette supprimée y laissait ses ingrédients.
+- **À savoir** : chaque ligne porte le numéro de sa recette, que la base efface quand la recette est supprimée. Les lignes sont donc lues avant et retirées après. Celles restées de suppressions plus anciennes ressemblent à des articles tapés à la main : elles s'enlèvent à la main. Un ingrédient ajouté depuis une fiche ou le frigo suit aussi sa recette. Si quelqu'un a prévu votre recette dans sa propre liste, non partagée, elle n'est pas corrigée.
+
 ### Planning : « 1 jour », et un total de 14 expliqué (#112)
 
 - **Ce qui change** : la progression écrit « 1 sur 14 déjeuners et dîners » au lieu de « 1/14 repas ». Les cases s'accordent : « 1 jour », « 2 jours », « 1 recette prévue ». Même chose sur la feuille imprimée et après une semaine générée.

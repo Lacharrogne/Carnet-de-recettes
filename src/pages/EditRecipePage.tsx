@@ -12,6 +12,10 @@ import {
   updateRecipe,
   uploadRecipeImage,
 } from '../services/recipes'
+import { followEditedRecipe } from '../services/shoppingList'
+import { refreshShopping } from '../lib/shoppingSync'
+import { plannedServings } from '../lib/tableSize'
+import { getSavedPlanner } from '../lib/weeklyPlanner'
 import type { Recipe } from '../types/recipe'
 
 export default function EditRecipePage() {
@@ -82,6 +86,24 @@ export default function EditRecipePage() {
       })
 
       if (imageFile) await releaseRecipeImage(oldImageUrl)
+
+      try {
+        const planner = getSavedPlanner()
+        // Ce qui vient d'être coché sur ce téléphone doit d'abord partir.
+        await refreshShopping()
+        await followEditedRecipe(recipe, updatedRecipe, {
+          before: plannedServings(planner, recipe),
+          after: plannedServings(planner, updatedRecipe),
+        })
+        void refreshShopping()
+      } catch (error) {
+        console.error(error)
+        setErrorMessage(
+          `La recette est enregistrée, mais la liste de courses n’a pas pu être mise à jour. Enregistrez de nouveau pour réessayer. ${saveAdvice(error)}`,
+        )
+        setIsSubmitting(false)
+        return
+      }
 
       navigate(`/recipes/${updatedRecipe.id}`)
     } catch (error) {
