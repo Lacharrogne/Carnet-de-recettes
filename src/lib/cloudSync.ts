@@ -15,6 +15,7 @@ import {
 import {
   clearMealSlot,
   fetchMealPlan,
+  setMealPeople,
   upsertMealSlot,
 } from '../services/mealPlanService'
 import {
@@ -76,7 +77,9 @@ const plannerSync = createAccountSync({
   send: (userId, op) =>
     op.type === 'set'
       ? upsertMealSlot(userId, op.day, op.meal, op.recipeId)
-      : clearMealSlot(userId, op.day, op.meal),
+      : op.type === 'people'
+        ? setMealPeople(userId, op.day, op.meal, op.recipeId, op.people)
+        : clearMealSlot(userId, op.day, op.meal),
   diff: diffPlanner,
   apply: applyPlannerOp,
   merge: (base, local, remote) => diffPlanner(base, local).reduce(applyPlannerOp, remote),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { applyPlannerOp, diffHistory, diffPlanner, mergeHistory } from './syncDiff'
-import { createEmptyPlanner } from './weeklyPlanner'
+import { createEmptyPlanner, forgetPeople, placeRecipe } from './weeklyPlanner'
 import type { CookingHistory } from './cookingHistory'
 
 const plannerWith = (slots: Record<string, string>) => {
@@ -108,5 +108,38 @@ describe('mergeHistory', () => {
     const base = { 7: { count: 1, lastCookedAt: at(1) } }
     expect(mergeHistory(base, {}, base)).toEqual({})
     expect(mergeHistory(base, base, {})).toEqual({})
+  })
+})
+
+describe('nombre de personnes d’un repas', () => {
+  const at = (people?: number, recipeId = '17') =>
+    placeRecipe(createEmptyPlanner(), 'monday', 'dinner', recipeId, people)
+  const slot = { day: 'monday', meal: 'dinner', recipeId: '17' } as const
+
+  it('part après la recette, et seulement s’il change', () => {
+    expect(diffPlanner(createEmptyPlanner(), at(4))).toEqual([
+      { type: 'set', ...slot },
+      { type: 'people', ...slot, people: 4 },
+    ])
+    expect(diffPlanner(at(4), at(4))).toEqual([])
+    expect(diffPlanner(at(4), at(3))).toEqual([{ type: 'people', ...slot, people: 3 }])
+    expect(diffPlanner(at(4), forgetPeople(at(4)))).toEqual([{ type: 'people', ...slot, people: null }])
+  })
+
+  it('ne passe jamais à la recette suivante', () => {
+    const replaced = placeRecipe(at(4), 'monday', 'dinner', '20')
+    expect(replaced.monday.people).toBeUndefined()
+    expect(diffPlanner(at(4), replaced)).toEqual([{ type: 'set', ...slot, recipeId: '20' }])
+    // Même nombre pour la nouvelle recette : il est renvoyé, la base l'a oublié.
+    expect(diffPlanner(at(4), at(4, '20'))).toHaveLength(2)
+  })
+
+  it('rejoue les différences, sans toucher à un repas changé ailleurs', () => {
+    for (const [from, to] of [[createEmptyPlanner(), at(4)], [at(4), at()], [at(4), at(4, '20')], [at(4), createEmptyPlanner()]]) {
+      expect(diffPlanner(from, to).reduce(applyPlannerOp, from)).toEqual(to)
+    }
+    const op = { type: 'people', ...slot, people: 4 } as const
+    expect(applyPlannerOp(at(undefined, '20'), op)).toEqual(at(undefined, '20'))
+    expect(applyPlannerOp(createEmptyPlanner(), op)).toEqual(createEmptyPlanner())
   })
 })

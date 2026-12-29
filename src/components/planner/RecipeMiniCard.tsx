@@ -6,6 +6,8 @@ import type { Recipe } from '../../types/recipe'
 
 type RecipeMiniCardProps = {
   recipe: Recipe
+  /** Nombre de personnes prévu (« 4 pers. »). */
+  people: string
   getRecipeImage: (recipe: Recipe) => string
   actions?: ReactNode
 }
@@ -13,6 +15,7 @@ type RecipeMiniCardProps = {
 // Carte compacte d'une recette (planning), avec emplacement d'actions optionnel.
 export default function RecipeMiniCard({
   recipe,
+  people,
   getRecipeImage,
   actions,
 }: RecipeMiniCardProps) {
@@ -45,7 +48,7 @@ export default function RecipeMiniCard({
         </Link>
 
         <p className="mt-1 text-sm font-bold text-stone-500">
-          {formatMinutes(recipe.prepTime + recipe.cookTime)} · {recipe.servings} pers.
+          {formatMinutes(recipe.prepTime + recipe.cookTime)} · {people}
         </p>
 
         <div className="mt-2 flex flex-wrap gap-2">

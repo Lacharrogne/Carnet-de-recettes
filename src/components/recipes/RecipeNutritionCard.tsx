@@ -7,9 +7,16 @@ import type { Recipe } from '../../types/recipe'
 /**
  * Carte d'ESTIMATION nutrition + coût d'une recette (par portion). Purement
  * calculée à partir des ingrédients — aucune donnée à saisir. Ne s'affiche que
- * si au moins un ingrédient a pu être estimé.
+ * si au moins un ingrédient a pu être estimé. Le coût total suit le nombre de
+ * personnes affiché sur la fiche.
  */
-export default function RecipeNutritionCard({ recipe }: { recipe: Recipe }) {
+export default function RecipeNutritionCard({
+  recipe,
+  selectedServings,
+}: {
+  recipe: Recipe
+  selectedServings: number
+}) {
   const nutrition = useMemo(() => getRecipeNutrition(recipe), [recipe])
   const { blurNutrition } = useNutritionPreference()
   const [revealed, setRevealed] = useState(false)
@@ -20,8 +27,7 @@ export default function RecipeNutritionCard({ recipe }: { recipe: Recipe }) {
 
   const isHidden = blurNutrition && !revealed
 
-  const { perServing, costPerServing, totalCost, recognized, totalIngredients } =
-    nutrition
+  const { perServing, costPerServing, recognized, totalIngredients } = nutrition
   const lowConfidence = nutrition.coverage < 0.5
 
   const macros = [
@@ -124,8 +130,10 @@ export default function RecipeNutritionCard({ recipe }: { recipe: Recipe }) {
       </div>
 
       <p className="mt-3 text-sm font-semibold text-stone-600">
-        Coût total estimé&nbsp;:{' '}
-        <span className="font-black text-stone-900">{formatEuro(totalCost)}</span>
+        Coût total estimé pour {selectedServings} personne{selectedServings > 1 ? 's' : ''}&nbsp;:{' '}
+        <span className="font-black text-stone-900">
+          {formatEuro(costPerServing * selectedServings)}
+        </span>
       </p>
 
       <p className="mt-3 text-xs leading-5 text-stone-500">

@@ -14,6 +14,7 @@ import type { Recipe } from '../types/recipe'
  */
 export type RecipeNutrition = {
   perServing: { kcal: number; prot: number; carb: number; fat: number }
+  /** Coûts non arrondis : `formatEuro` arrondit à l'affichage. */
   totalCost: number
   costPerServing: number
   recognized: number
@@ -179,8 +180,8 @@ export function getRecipeNutrition(recipe: Recipe): RecipeNutrition {
       carb: Math.round(carb / servings),
       fat: Math.round(fat / servings),
     },
-    totalCost: Math.round(cost * 100) / 100,
-    costPerServing: Math.round((cost / servings) * 100) / 100,
+    totalCost: cost,
+    costPerServing: cost / servings,
     recognized,
     totalIngredients: ingredients.length,
     coverage: ingredients.length > 0 ? recognized / ingredients.length : 0,

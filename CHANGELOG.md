@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Coût total et planning suivent le nombre de personnes (#110)
+
+- **Ce qui change** : sur la fiche, le coût total est calculé pour le nombre de personnes affiché ; les calories et le coût par personne ne bougent pas. Le nombre choisi en ajoutant une recette au planning est gardé avec le repas : il s'affiche dans le planning, à l'impression et en rouvrant la fiche, et sert à la liste de courses. Changer « À table » remplace le nombre de tous les repas prévus. Le bilan de la semaine donne aussi le coût pour toutes les personnes prévues.
+- **Pourquoi** : à 4 personnes, le coût restait celui de 2 et le planning affichait « 2 pers. » alors que la liste de courses était bien pour 4. Ce nombre n'était enregistré nulle part : au changement suivant, la liste revenait à 2.
+- **À savoir** : les coûts ne sont plus arrondis avant l'affichage, donc 4 fois un montant affiché peut différer d'un centime du total. La migration `0037` (dépôt vitrine-carnet) garde le nombre dans le compte ; sans elle, il reste sur l'appareil et part dès qu'elle est passée. Le lien vers le budget envoie le montant du ticket tapé par la personne, jamais une estimation : aucun nombre de personnes n'y entre.
+
 ### Régimes : un groupe « À vérifier » pour les ingrédients incertains (#109)
 
 - **Ce qui change** : chaque ingrédient est compatible, incompatible ou à vérifier. Une recette avec un ingrédient à vérifier (saucisse, charcuterie, bouillon, sauce, plat préparé, aliment non reconnu) ne sort plus parmi les recettes qui conviennent : elle est dans un groupe « À vérifier » qui cite l'ingrédient. Avec « Sans gluten » ou « Sans lactose », un avertissement rappelle de lire les étiquettes. « Remplir la semaine » n'utilise jamais ces recettes et dit lesquelles ont été laissées de côté.

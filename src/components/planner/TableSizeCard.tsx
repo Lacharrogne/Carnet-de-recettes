@@ -25,7 +25,7 @@ export default function TableSizeCard({
         hint={
           value === null
             ? 'Réglez le nombre de personnes : la liste de courses suivra.'
-            : 'La liste de courses est calculée pour ce nombre, à chaque repas prévu. Un gâteau reste entier.'
+            : 'Vaut pour tous les repas déjà prévus et pour la liste de courses. Un gâteau reste entier.'
         }
       />
       {value !== null && (

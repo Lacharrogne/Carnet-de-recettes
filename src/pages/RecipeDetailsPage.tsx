@@ -41,7 +41,7 @@ import {
   type MealKey,
 } from '../lib/weeklyPlanner'
 import { servingsForPlan } from '../lib/recipeShopping'
-import { getTableSize, plannedServings } from '../lib/tableSize'
+import { getTableSize, peopleOf, plannedServings } from '../lib/tableSize'
 import { getProfile, type UserProfile } from '../services/profiles'
 import {
   deleteRecipe,
@@ -109,6 +109,8 @@ export default function RecipeDetailsPage() {
     useState<MealKey>('dinner')
 
   const [selectedServings, setSelectedServings] = useState(1)
+  /** Nombre réglé à la main sur la fiche : il vaut pour le repas ajouté au planning. */
+  const servingsTouched = useRef(false)
 
   const [guidedCookingOpen, setGuidedCookingOpen] = useState(false)
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
@@ -225,9 +227,13 @@ export default function RecipeDetailsPage() {
           // Recette laissée en cours (page rechargée, autre page ouverte) : on y revient.
           const saved = loadCookingSession()
           const cooking = saved?.recipeId === String(data.id) ? saved : null
-          // Prévue au planning : on la montre pour le nombre de personnes à table.
-          const planned = isRecipeInPlanner(getSavedPlanner(), data.id) ? getTableSize() : null
-          setSelectedServings(cooking?.servings ?? servingsForPlan(data, planned))
+          // Prévue au planning : on la montre pour le nombre de personnes prévu.
+          // Prévue pour des nombres différents : celui à table.
+          const [people, ...others] = new Set(peopleOf(getSavedPlanner(), data))
+          const planned =
+            others.length > 0 ? servingsForPlan(data, getTableSize()) : (people ?? servingsForPlan(data, null))
+          setSelectedServings(cooking?.servings ?? planned)
+          servingsTouched.current = false
           setAuthorProfile(loadedAuthorProfile)
           setSimilarRecipes(findSimilarRecipes(data, allRecipes))
           setAllRecipes(allRecipes)
@@ -527,7 +533,17 @@ export default function RecipeDetailsPage() {
       setErrorMessage('')
       hideSuccessMessage()
 
-      saveRecipeToPlanner(selectedPlanningDay, selectedPlanningMeal, recipe.id)
+      // Le nombre affiché vaut pour ce repas. Fiche ouverte sans y toucher : « À table ».
+      const usual = servingsForPlan(recipe, getTableSize())
+      const isChosen = servingsTouched.current || selectedServings !== recipe.servings
+      const forThisMeal = isChosen ? selectedServings : usual
+      saveRecipeToPlanner(
+        selectedPlanningDay,
+        selectedPlanningMeal,
+        recipe.id,
+        forThisMeal === usual ? null : forThisMeal,
+      )
+      setSelectedServings(forThisMeal)
 
       if (
         currentRecipeId &&
@@ -551,11 +567,9 @@ export default function RecipeDetailsPage() {
         }
       }
 
-      // Portions réglées à la main sur cette page : elles valent pour ce repas.
-      const usual = servingsForPlan(recipe, getTableSize())
-      const forThisMeal = selectedServings === recipe.servings ? usual : selectedServings
-      const total = plannedServings(getSavedPlanner(), recipe) - usual + forThisMeal
-      await syncPlannedRecipes([{ recipe, servings: total }])
+      await syncPlannedRecipes([
+        { recipe, servings: plannedServings(getSavedPlanner(), recipe) },
+      ])
       const people = `${forThisMeal} personne${forThisMeal > 1 ? 's' : ''}`
 
       if (currentRecipeId && currentRecipeId !== String(recipe.id)) {
@@ -578,18 +592,23 @@ export default function RecipeDetailsPage() {
     }
   }
 
+  function chooseServings(value: number) {
+    servingsTouched.current = true
+    setSelectedServings(Math.max(1, value))
+  }
+
   function decreaseServings() {
-    setSelectedServings((currentValue) => Math.max(1, currentValue - 1))
+    chooseServings(selectedServings - 1)
   }
 
   function increaseServings() {
-    setSelectedServings((currentValue) => currentValue + 1)
+    chooseServings(selectedServings + 1)
   }
 
   function resetServings() {
     if (!recipe) return
 
-    setSelectedServings(Math.max(1, recipe.servings))
+    chooseServings(recipe.servings)
   }
 
   function openGuidedCooking() {
@@ -906,7 +925,7 @@ export default function RecipeDetailsPage() {
           selectedServings={selectedServings}
           increaseServings={increaseServings}
           resetServings={resetServings}
-          setSelectedServings={setSelectedServings}
+          setSelectedServings={chooseServings}
           scaledIngredients={scaledIngredients}
           allRecipes={allRecipes}
           handleAddIngredientToShoppingList={handleAddIngredientToShoppingList}
@@ -916,7 +935,7 @@ export default function RecipeDetailsPage() {
 
         </div>
           <div>
-              <RecipeNutritionCard recipe={recipe} />
+              <RecipeNutritionCard recipe={recipe} selectedServings={selectedServings} />
 
               {user && (
                 <div className="mt-7 bg-white print:hidden sm:mt-8 rounded-3xl shadow-sm p-5 md:p-6">

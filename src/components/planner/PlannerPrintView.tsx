@@ -14,6 +14,7 @@ type PlannerPrintViewProps = {
   estimatedIngredientsCount: number
   planner: MealPlannerState
   recipesById: Map<string, Recipe>
+  peopleFor: (day: DayKey, meal: MealKey, recipe: Recipe) => number
   days: { key: DayKey; label: string; shortLabel: string; emoji: string }[]
   meals: { key: MealKey; label: string; emoji: string }[]
 }
@@ -26,6 +27,7 @@ export default function PlannerPrintView({
   estimatedIngredientsCount,
   planner,
   recipesById,
+  peopleFor,
   days,
   meals,
 }: PlannerPrintViewProps) {
@@ -207,7 +209,7 @@ export default function PlannerPrintView({
 
                             <p className="text-xs print-muted">
                               {formatMinutes(recipe.prepTime + recipe.cookTime)} ·{' '}
-                              {recipe.servings} pers.
+                              {peopleFor(day.key, meal.key, recipe)} pers.
                             </p>
                           </div>
                         ) : (

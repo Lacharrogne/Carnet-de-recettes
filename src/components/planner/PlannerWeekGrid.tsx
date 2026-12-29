@@ -8,6 +8,7 @@ type PlannerWeekGridProps = {
   meals: { key: MealKey; label: string; emoji: string }[]
   planner: MealPlannerState
   recipesById: Map<string, Recipe>
+  peopleFor: (day: DayKey, meal: MealKey, recipe: Recipe) => number
   getRecipeImage: (recipe: Recipe) => string
   onPick: (day: DayKey, meal: MealKey) => void
   onRemove: (day: DayKey, meal: MealKey) => void
@@ -25,6 +26,7 @@ export default function PlannerWeekGrid({
   meals,
   planner,
   recipesById,
+  peopleFor,
   getRecipeImage,
   onPick,
   onRemove,
@@ -109,9 +111,14 @@ export default function PlannerWeekGrid({
                             </span>
                           )}
 
-                          <p className="line-clamp-3 text-sm font-bold leading-tight text-stone-900">
-                            {recipe.title}
-                          </p>
+                          <div className="min-w-0">
+                            <p className="line-clamp-3 text-sm font-bold leading-tight text-stone-900">
+                              {recipe.title}
+                            </p>
+                            <p className="mt-1 text-xs font-bold text-stone-500">
+                              {peopleFor(day.key, meal.key, recipe)} pers.
+                            </p>
+                          </div>
                         </div>
 
                         <div className="mt-auto flex gap-1.5 pt-3">

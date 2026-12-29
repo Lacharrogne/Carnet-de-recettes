@@ -3,6 +3,7 @@ import {
   DAYS,
   MEALS,
   createEmptyPlanner,
+  placeRecipe,
   type DayKey,
   type MealKey,
   type MealPlannerState,
@@ -17,7 +18,7 @@ import {
  * s'écrasent pas.
  */
 
-type Row = { day_key: string; meal_key: string; recipe_id: number }
+type Row = { day_key: string; meal_key: string; recipe_id: number; people?: number | null }
 
 /** Lit le planning du compte. `null` = lecture impossible (à ne pas confondre
  *  avec « planning vide »). */
@@ -26,7 +27,7 @@ export async function fetchMealPlan(
 ): Promise<MealPlannerState | null> {
   const { data, error } = await supabase
     .from('meal_plan_entries')
-    .select('day_key, meal_key, recipe_id')
+    .select('*')
     .eq('user_id', userId)
 
   if (error) {
@@ -34,14 +35,20 @@ export async function fetchMealPlan(
     return null
   }
 
-  const planner = createEmptyPlanner()
+  let planner = createEmptyPlanner()
   const days = new Set<string>(DAYS.map((day) => day.key))
   const meals = new Set<string>(MEALS.map((meal) => meal.key))
 
   for (const row of (data ?? []) as Row[]) {
     // On ignore une éventuelle valeur inconnue plutôt que de casser l'écran.
     if (!days.has(row.day_key) || !meals.has(row.meal_key)) continue
-    planner[row.day_key as DayKey][row.meal_key as MealKey] = String(row.recipe_id)
+    planner = placeRecipe(
+      planner,
+      row.day_key as DayKey,
+      row.meal_key as MealKey,
+      String(row.recipe_id),
+      row.people,
+    )
   }
 
   return planner
@@ -70,6 +77,35 @@ export async function upsertMealSlot(
 
   if (error) {
     console.error('upsertMealSlot', error)
+    return false
+  }
+  return true
+}
+
+/** Colonne `people` absente : migration 0037 pas encore passée. */
+const MISSING_COLUMN = new Set(['PGRST204', '42703'])
+
+/**
+ * Nombre de personnes choisi pour un repas. Sans la migration 0037, rend
+ * `false` sans signaler d'erreur : le nombre reste sur l'appareil et repartira.
+ */
+export async function setMealPeople(
+  userId: string,
+  day: DayKey,
+  meal: MealKey,
+  recipeId: string,
+  people: number | null,
+): Promise<boolean> {
+  const { error } = await supabase
+    .from('meal_plan_entries')
+    .update({ people, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .eq('day_key', day)
+    .eq('meal_key', meal)
+    .eq('recipe_id', Number(recipeId))
+
+  if (error) {
+    if (!MISSING_COLUMN.has(error.code)) console.error('setMealPeople', error)
     return false
   }
   return true
