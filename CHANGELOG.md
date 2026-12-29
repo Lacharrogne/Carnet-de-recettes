@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Planning : « 1 jour », et un total de 14 expliqué (#112)
+
+- **Ce qui change** : la progression écrit « 1 sur 14 déjeuners et dîners » au lieu de « 1/14 repas ». Les cases s'accordent : « 1 jour », « 2 jours », « 1 recette prévue ». Même chose sur la feuille imprimée et après une semaine générée.
+- **Pourquoi** : on lisait « 1 jours », et rien ne disait d'où venait le 14. Un goûter donnait « 1/14 repas » à côté de « 2 repas ».
+- **À savoir** : le calcul était juste, un goûter ou un dessert ne comptait pas dans les 14. Il est maintenant dans `countPlanned` (`src/lib/weeklyPlanner.ts`), testé. La case « recettes prévues » compte tous les moments de la journée.
+
 ### Frigo : seul l'ingrédient principal compte (#111)
 
 - **Ce qui change** : « Vous avez déjà » compare l'ingrédient principal, plus un mot trouvé n'importe où. Lait concentré, lait de coco, pâte feuilletée, crème de marrons, beurre de cacahuète, vinaigre de cidre et sucre glace sont des produits à part. Pluriels, accents, « lait demi-écrémé » et « oignon rouge » restent reconnus. La page précise que les quantités disponibles ne sont pas vérifiées.

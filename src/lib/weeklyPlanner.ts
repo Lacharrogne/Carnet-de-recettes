@@ -185,6 +185,26 @@ export function getAllPlannedRecipeIds(planner: MealPlannerState): string[] {
   return ids
 }
 
+/** Déjeuners et dîners d'une semaine : le total de la progression. */
+export const MAIN_MEALS_PER_WEEK = DAYS.length * MAIN_MEALS.length
+
+/**
+ * Ce que contient la semaine. `mainMeals` ne compte que les déjeuners et les
+ * dîners ; `recipes` compte aussi petits déjeuners, goûters et desserts.
+ */
+export function countPlanned(planner: MealPlannerState, exists: (recipeId: string) => boolean = Boolean) {
+  const isPlanned = (day: DayKey, meal: MealKey) =>
+    Boolean(planner[day][meal]) && exists(planner[day][meal])
+  const count = (meals: { key: MealKey }[]) =>
+    DAYS.reduce((total, day) => total + meals.filter((meal) => isPlanned(day.key, meal.key)).length, 0)
+
+  return {
+    mainMeals: count(MAIN_MEALS),
+    recipes: count(MEALS),
+    days: DAYS.filter((day) => MEALS.some((meal) => isPlanned(day.key, meal.key))).length,
+  }
+}
+
 export function isRecipeInPlanner(
   planner: MealPlannerState,
   recipeId: Recipe['id'],
