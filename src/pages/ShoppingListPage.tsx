@@ -452,9 +452,8 @@ export default function ShoppingListPage() {
           </div>
         ) : visibleItems.length === 0 ? (
           <EmptyState
-            tone="sage"
-            emoji="🧺"
-            title="Votre liste est vide"
+            mipop={{ nom: 'miam', pose: 'surprise' }}
+            title="Rien à acheter pour l’instant"
             description="Ajoutez un ingrédient à la main, ou envoyez une recette depuis sa fiche ou le planning pour générer automatiquement vos courses."
             action={<Button to="/recipes">Parcourir les recettes</Button>}
           />

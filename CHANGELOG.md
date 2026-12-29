@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Chef, Miam et Bip accueillent les écrans vides (à publier)
+
+- **Ce qui change** : un Mipop remplace l'emoji quand « Mes recettes » ou la liste de courses est vide. Dans le planning, Bip explique par où commencer tant qu'aucun repas n'est prévu ; sa carte disparaît au premier repas.
+- **Pourquoi** : ces personnages jouent déjà dans les vidéos des Carnets, et un écran vide doit donner envie de commencer.
+- **À savoir** : les dessins de `public/mipops/` ne se modifient pas, et seul le trio de ce carnet y est. `offlineReady.ts` les garde d'avance pour les écrans ouverts sans réseau. Chloé reste la mascotte principale.
+
 ### Retirer un repas garde les articles déjà cochés (#114)
 
 - **Ce qui change** : quand on retire un repas du planning, qu'on le remplace ou qu'on vide la semaine, les articles cochés restent dans la liste de courses. Seuls ceux qui restaient à acheter partent.

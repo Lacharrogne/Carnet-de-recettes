@@ -1,5 +1,6 @@
 import { getFavoriteRecipeIds } from '../services/favorites'
 import { getRecipeById } from '../services/recipes'
+import { mipopFiles } from './mipops'
 import { isNetworkDown } from './networkState'
 import { readStoredUser } from './supabase'
 import { getSavedPlanner } from './weeklyPlanner'
@@ -35,6 +36,8 @@ async function keepPages() {
       .map((entry) => entry.name)
       .filter((url) => url.startsWith(window.location.origin) && KEPT_FILES.test(url)),
   )
+  // Écrans vides : leurs dessins ne sont pas encore passés à l'écran.
+  for (const file of mipopFiles()) files.add(new URL(file, window.location.origin).href)
   for (const url of files) if (!(await caches.match(url))) await fetch(url)
 }
 

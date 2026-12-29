@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import Mipop from '../components/Mipop'
 import PlannerPrintView from '../components/planner/PlannerPrintView'
 import PlannerWeekGrid from '../components/planner/PlannerWeekGrid'
 import RecipeMiniCard from '../components/planner/RecipeMiniCard'
@@ -790,6 +791,21 @@ export default function MealPlannerPage() {
             </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+              {!loading && plannedRecipeIds.length === 0 && (
+                <div className="pop-card flex items-center gap-4 sm:gap-6">
+                  <Mipop nom="bip" pose="idee" decoratif className="h-28 w-auto shrink-0 sm:h-32" />
+                  <div className="min-w-0">
+                    <h2 className="text-xl text-stone-950">
+                      Prévoyez quelques repas, la liste de courses suivra
+                    </h2>
+                    <p className="mt-2 text-sm leading-6 text-stone-600">
+                      Choisissez une recette dans un des jours plus bas, ou
+                      remplissez la semaine avec «&nbsp;Surprenez-moi&nbsp;».
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {weekNutrition.counted > 0 && (
                 <div className="pop-card">
                   <div className="flex items-center justify-between gap-3">
