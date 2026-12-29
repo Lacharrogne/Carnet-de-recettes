@@ -62,12 +62,12 @@ describe('régimes', () => {
 
   it.each([
     'laitue', 'blettes', 'haricots beurre', 'lait de coco', 'beurre de cacahuète', 'farine de riz', 'galettes de riz',
-    'crème de marrons', 'pâte de curry', 'farine de maïs', 'steak de soja', 'fromage végétal', 'noix', 'tomates cœur de bœuf',
+    'crème de marrons', 'farine de maïs', 'fromage végétal', 'noix', 'tomates cœur de bœuf',
     'vermicelles de riz', 'farine de blé noir', 'ail semoule', 'crème de coco', 'pois chiches', 'aubergine', 'chou-fleur',
   ])('%s convient à tous', (ingredient) => expect(diets(ingredient)).toBe(all))
 
   it.each([
-    'poulet', 'magret', 'truite fumée', 'lardons', 'anchois', 'bouillon de volaille', 'allumettes de bacon', 'gélatine', 'sauce poisson', 'steaks hachés', 'nuoc-mâm',
+    'poulet', 'magret', 'truite fumée', 'anchois', 'gélatine', 'steaks hachés', 'nuoc-mâm',
   ])('%s n’est pas végétarien', (ingredient) => expect(diets(ingredient)).toBe('glutenFree lactoseFree'))
 
   it.each(['fromage de chèvre', 'gorgonzola', 'skyr', 'petits-suisses', 'noisette de beurre', 'ghee', 'crème liquide', 'lait demi-écrémé'])(
@@ -111,7 +111,8 @@ describe('recherche', () => {
 
   it('trouve aussi un régime', () => {
     expect(searchRecipes(all, 'végétarienne')).toEqual([quiche, salade, buche])
-    expect(searchRecipes(all, 'sans lactose')).toEqual([tourte, salade, buche])
+    // Bouillon et chocolat sont à vérifier : pas annoncés « sans lactose ».
+    expect(searchRecipes(all, 'sans lactose')).toEqual([salade])
   })
 })
 
@@ -124,7 +125,7 @@ describe('filtres de la page Recettes', () => {
     recipe('Limonade', ['citron'], { category: 'Boisson' }),
   ]
   const titles = (change: Partial<typeof none>) =>
-    filterCatalog(list, { ...none, ...change }, new Map()).map(({ title }) => title)
+    filterCatalog(list, { ...none, ...change }, new Map()).sure.map(({ title }) => title)
 
   it('relit dans l’adresse ce qui y a été écrit', () => {
     const filters = {

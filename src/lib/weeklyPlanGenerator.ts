@@ -4,7 +4,7 @@ import {
   createEmptyPlanner,
   type MealPlannerState,
 } from './weeklyPlanner'
-import { getRecipeDiets, type DietKey } from './dietFilters'
+import { checkRecipe, type DietKey } from './dietFilters'
 import { getRecipeNutrition } from './recipeNutrition'
 import type { Recipe } from '../types/recipe'
 
@@ -15,7 +15,8 @@ import type { Recipe } from '../types/recipe'
  * existent (les repas sans candidat restent vides).
  *
  * Options « intelligentes » (toutes facultatives) :
- * - `diets` : ne garder que les recettes compatibles avec ces régimes,
+ * - `diets` : ne garder que les recettes qui respectent ces régimes sans réserve
+ *   (celles « à vérifier » sont données par `recipesToCheck`, jamais placées),
  * - `economical` : privilégier les recettes les moins chères (mode éco),
  * - `avoidRecipeIds` : éviter ces recettes (ex. celles de la semaine passée).
  */
@@ -39,14 +40,19 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 /**
- * Garde les recettes qui respectent tous les régimes demandés. S'il n'y en a
- * aucune, le repas reste vide : on ne propose jamais de viande à la place.
+ * Garde les recettes qui respectent tous les régimes demandés, sans ingrédient à
+ * vérifier. S'il n'y en a aucune, le repas reste vide : on ne propose jamais de
+ * viande à la place.
  */
 function filterByDiets(pool: Recipe[], diets: DietKey[]): Recipe[] {
-  if (diets.length === 0) return pool
-  return pool.filter((recipe) => {
-    const recipeDiets = getRecipeDiets(recipe)
-    return diets.every((diet) => recipeDiets[diet])
+  return pool.filter((recipe) => checkRecipe(recipe, diets).status === 'ok')
+}
+
+/** Recettes écartées du remplissage parce qu'un ingrédient est à vérifier, à citer à l'écran. */
+export function recipesToCheck(pool: Recipe[], diets: DietKey[]) {
+  return pool.flatMap((recipe) => {
+    const { status, toCheck } = checkRecipe(recipe, diets)
+    return status === 'check' ? [{ recipe, toCheck }] : []
   })
 }
 

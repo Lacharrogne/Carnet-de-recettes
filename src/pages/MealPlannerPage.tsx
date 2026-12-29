@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import PlannerPrintView from '../components/planner/PlannerPrintView'
 import PlannerWeekGrid from '../components/planner/PlannerWeekGrid'
@@ -41,11 +42,19 @@ import {
 import {
   generateWeeklyPlan,
   getMainRecipeIds,
+  recipesToCheck,
 } from '../lib/weeklyPlanGenerator'
 import { getRecipeNutrition, formatEuro } from '../lib/recipeNutrition'
 import { useNutritionPreference } from '../lib/nutritionPreference'
 import { matchesCategory, searchRecipes } from '../lib/recipeFilter'
-import { DIET_OPTIONS, getRecipeDiets, type DietKey } from '../lib/dietFilters'
+import {
+  ALLERGY_NOTICE,
+  describeToCheck,
+  DIET_OPTIONS,
+  getRecipeDiets,
+  needsAllergyNotice,
+  type DietKey,
+} from '../lib/dietFilters'
 import { findBatchCookingGroups } from '../lib/batchCooking'
 import type { Recipe, RecipeCategory } from '../types/recipe'
 import DayKcalChart from '../components/charts/DayKcalChart'
@@ -125,10 +134,13 @@ export default function MealPlannerPage() {
 
   // Options « intelligentes » de génération.
   const [genDiets, setGenDiets] = useState<DietKey[]>([])
+  // Recettes laissées de côté au dernier remplissage : un ingrédient est à vérifier.
+  const [leftAside, setLeftAside] = useState<ReturnType<typeof recipesToCheck>>([])
   const [genEconomical, setGenEconomical] = useState(false)
   const [genAvoidRepeats, setGenAvoidRepeats] = useState(true)
 
   function toggleGenDiet(diet: DietKey) {
+    setLeftAside([])
     setGenDiets((current) =>
       current.includes(diet)
         ? current.filter((value) => value !== diet)
@@ -527,6 +539,9 @@ export default function MealPlannerPage() {
         }
       }
 
+      const aside = recipesToCheck(pool, genDiets)
+      setLeftAside(aside)
+
       const nextPlanner = generateWeeklyPlan(pool, {
         diets: genDiets,
         economical: genEconomical,
@@ -535,7 +550,9 @@ export default function MealPlannerPage() {
       const plannedIds = getAllPlannedRecipeIds(nextPlanner)
       if (plannedIds.length === 0) {
         setErrorMessage(
-          'Aucune recette de cette source ne respecte les régimes choisis. Le planning n’a pas été changé.',
+          aside.length > 0
+            ? 'Aucune recette de cette source ne respecte les régimes choisis sans réserve. Le planning n’a pas été changé.'
+            : 'Aucune recette de cette source ne respecte les régimes choisis. Le planning n’a pas été changé.',
         )
         return
       }
@@ -921,7 +938,10 @@ export default function MealPlannerPage() {
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <Select
                     value={planSource}
-                    onChange={(event) => setPlanSource(event.target.value)}
+                    onChange={(event) => {
+                      setPlanSource(event.target.value)
+                      setLeftAside([])
+                    }}
                     aria-label="Source des recettes"
                     wrapperClassName="min-w-0 flex-1"
                   >
@@ -969,6 +989,40 @@ export default function MealPlannerPage() {
                         )
                       })}
                     </div>
+
+                    {needsAllergyNotice(genDiets) && (
+                      <Alert tone="warning" className="mt-3">
+                        {ALLERGY_NOTICE}
+                      </Alert>
+                    )}
+
+                    {leftAside.length > 0 && (
+                      <div className="mt-3 rounded-2xl border border-bark bg-white p-4 text-sm leading-6">
+                        <p className="font-bold text-stone-950">
+                          {leftAside.length > 1
+                            ? `${leftAside.length} recettes à vérifier n’ont pas été ajoutées`
+                            : 'Une recette à vérifier n’a pas été ajoutée'}
+                        </p>
+                        <ul className="mt-2 space-y-2">
+                          {leftAside.slice(0, 5).map(({ recipe, toCheck }) => (
+                            <li key={recipe.id}>
+                              <Link to={`/recipes/${recipe.id}`} className="font-bold text-orange-700 underline">
+                                {recipe.title}
+                              </Link>
+                              <span className="block text-stone-700">{describeToCheck(toCheck)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {leftAside.length > 5 && (
+                          <Link
+                            to={`/recipes?regimes=${genDiets.join(',')}`}
+                            className="mt-2 inline-block font-bold text-orange-700 underline"
+                          >
+                            Voir toutes les recettes à vérifier
+                          </Link>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap gap-2">
