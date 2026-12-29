@@ -51,6 +51,9 @@ export function hasPhrase(phrase: string, wanted: Iterable<string>): boolean {
 export const phrases = (list: string) =>
   list.split(',').map((item) => foodPhrase(item).trim()).filter(Boolean)
 
+/** « cuillère à soupe », « c. à café » : une mesure, pas un aliment. */
+export const SPOON = / (?:cuilleree?|cuill|c) (?:cafe|the|soupe|dessert)(?= )/
+
 /** Quantités, contenants, coupes et adjectifs : pas l'aliment lui-même. */
 const DETAIL_WORDS = new Set(
   foodWords(`
@@ -68,6 +71,8 @@ const DETAIL_WORDS = new Set(
 )
 // « frais » + e : la fraise est bien un aliment.
 DETAIL_WORDS.delete('fraise')
+
+export const isDetailWord = (word: string) => DETAIL_WORDS.has(word)
 
 /** Aliments en plusieurs mots, et ceux qui avalent la suite (« vinaigre de riz »). */
 const COMPOUNDS: [phrase: string, token: string][] = (
@@ -176,7 +181,7 @@ export function foodTokens(ingredient: string): string[] {
     // « au naturel », « à l'huile » : façon dont l'aliment est conservé.
     .replace(/ (thon|sardine|maquereau|anchoi|tomate sechee) huile (olive )?/, ' $1 ')
     // « cuillère à café de… » : ce n'est pas du café.
-    .replace(/ (?:cuilleree?|cuill|c) (?:cafe|the|soupe|dessert)(?= )/, '')
+    .replace(SPOON, '')
     .replace(/ (?:noix|noisette) (?=beurre )/, ' ')
   for (const [compound, token] of COMPOUNDS) phrase = phrase.replaceAll(` ${compound} `, ` ${token} `)
 

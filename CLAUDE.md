@@ -81,6 +81,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Logique pure et testée** : `src/lib/*` (courses, portions, nutrition,
   minuteurs d'étapes, import de texte, tri protéines, frigo…), tests à côté.
 - **Lire un ingrédient** : `src/lib/foodWords.ts` (testé) : mots entiers, pluriels, accents, aliments composés (« pommes de terre », « lait de coco »). Régimes (`dietFilters.ts`), frigo, courses, nutrition, étapes et recettes proches passent par lui ; ne jamais chercher un aliment avec `includes`.
+- **Régimes** : `src/lib/dietFilters.ts` (testé), trois états par ingrédient (`checkIngredient`) et par recette (`checkRecipe`). Une recette `check` ne se présente jamais comme compatible : la montrer à part, avec `describeToCheck`. `getRecipeDiets` ne dit vrai que sans réserve. Aliments bruts connus dans `src/data/knownFoods.ts` ; dans le doute, ne pas ajouter. Gluten ou lactose : afficher `ALLERGY_NOTICE`.
 - **Recherche et tri des recettes** : `src/lib/recipeFilter.ts` (testé), commun à Recettes, Mes recettes, Mes favoris, le planning et les recettes liées. Filtres de la page Recettes gardés dans l'adresse : `src/lib/catalogFilters.ts` (testé).
 - **Webhook de paiement** : uniquement dans le dépôt vitrine-carnet. Ne pas en remettre une copie ici.
 - **Graphiques** : composants SVG/HTML maison dans `src/components/charts/` (couleurs et catégories dans `chartColors.ts`, bulle `ChartTooltip`), données calculées dans `src/lib/chartData.ts` (testé). N'ajouter un graphique que s'il aide à décider.

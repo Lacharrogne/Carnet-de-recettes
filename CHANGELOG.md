@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-29
+
+### Régimes : un groupe « À vérifier » pour les ingrédients incertains (#109)
+
+- **Ce qui change** : chaque ingrédient est compatible, incompatible ou à vérifier. Une recette avec un ingrédient à vérifier (saucisse, charcuterie, bouillon, sauce, plat préparé, aliment non reconnu) ne sort plus parmi les recettes qui conviennent : elle est dans un groupe « À vérifier » qui cite l'ingrédient. Avec « Sans gluten » ou « Sans lactose », un avertissement rappelle de lire les étiquettes. « Remplir la semaine » n'utilise jamais ces recettes et dit lesquelles ont été laissées de côté.
+- **Pourquoi** : « Lentilles saucisses » était donnée sans gluten et sans lactose malgré ses saucisses de Toulouse et son cube de bouillon.
+- **À savoir** : la règle vaut aussi pour « Végétarien », « Vegan », la famille « Vegan & Végétarien » et la recherche « sans gluten ». Un aliment brut oublié se range « à vérifier » : l'ajouter à `src/data/knownFoods.ts`. Moutarde et levure chimique sont à vérifier pour le gluten, chocolat et pâtes à tarte du commerce pour le lactose.
+
 ## 2026-12-28
 
 ### Notifications et rappel d'essai : une seule version des textes (#108)

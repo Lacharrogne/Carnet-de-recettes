@@ -1,6 +1,6 @@
 import { RECIPE_CATEGORIES, RECIPE_DIFFICULTIES } from '../data/recipeOptions'
 import type { Difficulty, Recipe, RecipeCategory } from '../types/recipe'
-import { DIET_OPTIONS, getRecipeDiets, type DietKey } from './dietFilters'
+import { checkRecipe, DIET_OPTIONS, type DietCheck, type DietKey } from './dietFilters'
 import { sortByProtein } from './proteinSort'
 import {
   byDifficulty,
@@ -79,17 +79,15 @@ export const showsResults = (filters: CatalogFilters) =>
 /** Notes données par d'autres que l'auteur (`ratingsFromOthers`). */
 type Ratings = Map<number, { average: number; count: number }>
 
-export function filterCatalog(recipes: Recipe[], filters: CatalogFilters, ratings: Ratings): Recipe[] {
-  const { category, difficulty, maxTime, tags, diets, sort } = filters
+/** Tout ce que demandent les filtres, sauf les régimes. */
+function filterAndSort(recipes: Recipe[], filters: CatalogFilters, ratings: Ratings): Recipe[] {
+  const { category, difficulty, maxTime, tags, sort } = filters
 
   const result = searchRecipes(recipes, filters.search).filter((recipe) => {
     if (category && !matchesCategory(recipe, category)) return false
     if (difficulty && recipe.difficulty !== difficulty) return false
     if (maxTime && !isWithinTime(recipe, maxTime)) return false
-    if (!tags.every((tag) => recipe.tags.includes(tag))) return false
-    if (diets.length === 0) return true
-    const known = getRecipeDiets(recipe)
-    return diets.every((diet) => known[diet])
+    return tags.every((tag) => recipe.tags.includes(tag))
   })
 
   if (sort === 'protein') return sortByProtein(result)
@@ -103,4 +101,25 @@ export function filterCatalog(recipes: Recipe[], filters: CatalogFilters, rating
     )
   }
   return result.sort(byName)
+}
+
+export type RecipeToCheck = { recipe: Recipe; toCheck: DietCheck['toCheck'] }
+
+/**
+ * `sure` : recettes qui conviennent. `toCheck` : celles dont un ingrédient est à
+ * vérifier pour les régimes choisis, jamais mêlées aux premières.
+ */
+export function filterCatalog(
+  recipes: Recipe[],
+  filters: CatalogFilters,
+  ratings: Ratings,
+): { sure: Recipe[]; toCheck: RecipeToCheck[] } {
+  const sure: Recipe[] = []
+  const toCheck: RecipeToCheck[] = []
+  for (const recipe of filterAndSort(recipes, filters, ratings)) {
+    const check = checkRecipe(recipe, filters.diets)
+    if (check.status === 'ok') sure.push(recipe)
+    if (check.status === 'check') toCheck.push({ recipe, toCheck: check.toCheck })
+  }
+  return { sure, toCheck }
 }

@@ -1,19 +1,22 @@
-import { foodPhrase, hasPhrase, phrases } from './foodWords'
+import { PLAIN_FOODS, PLAIN_WORDS } from '../data/knownFoods'
+import { foodPhrase, hasPhrase, isDetailWord, isLinkWord, phrases, SPOON } from './foodWords'
 import type { Recipe } from '../types/recipe'
 
 /**
  * Déduit les « régimes » d'une recette à partir de ses ingrédients. C'est une
- * ESTIMATION, pratique pour filtrer, à ne pas prendre pour une garantie
- * (surtout en cas d'allergie). Dans le doute, on écarte.
+ * ESTIMATION, pratique pour filtrer, jamais une garantie en cas d'allergie.
  *
- * - vegetarian  : ni viande, ni poisson, ni gélatine.
- * - vegan       : aucun produit animal (viande, œuf, laitage, miel…).
- * - glutenFree  : aucun ingrédient à gluten connu (blé, pâtes, pain…).
- * - lactoseFree : aucun produit laitier.
+ * Chaque ingrédient a trois états par régime :
+ * - `no`    : incompatible (de la farine pour « sans gluten ») ;
+ * - `check` : à vérifier. Produit transformé dont la composition dépend de la
+ *   marque (saucisse, bouillon cube, sauce…), ou aliment non reconnu ;
+ * - `ok`    : aliment brut connu, sans rien de contraire.
  */
 export type DietKey = 'vegetarian' | 'vegan' | 'glutenFree' | 'lactoseFree'
 
 export type RecipeDiets = Record<DietKey, boolean>
+
+export type DietStatus = 'ok' | 'check' | 'no'
 
 const PLANTS = '(?:vegetal|vegetale|vegan|coco|amande|soja|avoine|riz|noisette|cajou|cacahuete|arachide|chanvre|epeautre|sesame)'
 
@@ -55,7 +58,7 @@ const GELATINE = phrases('gelatine, marshmallow, chamallow, guimauve, bonbon')
 
 const GLUTEN = phrases(`gluten, farine, ble, froment, pain, baguette, mie, toast, ciabatta, focaccia, bagel, bun, burger, pita, naan, wrap, tortilla, fajita, semoule, chapelure, panure, panko,
   biscuit, biscotte, cracotte, cookie, speculoo, boudoir, madeleine, genoise, petit beurre, cracker, bretzel, gressin, gateau, orge, seigle, epeautre, kamut, petit epeautre, avoine, muesli, granola,
-  boulgour, couscous, crouton, brioche, croissant, gaufre, crepe, pancake, pizza, ravioli, raviole, gnocchi, vermicelle, nouille, udon, ramen, spaghetti, tagliatelle, penne, macaroni,
+  pane, panee, fond tarte, boulgour, couscous, crouton, brioche, croissant, gaufre, crepe, pancake, pizza, ravioli, raviole, gnocchi, vermicelle, nouille, udon, ramen, spaghetti, tagliatelle, penne, macaroni,
   coquillette, fusilli, farfalle, linguine, lasagne, cannelloni, rigatoni, conchiglie, conchiglioni, tortellini, orecchiette, orzo, pate, feuille brick, brick, filo, crumble, seitan, malt, biere, sauce soja, bechamel, levain, roux, nugget, cordon bleu`)
 
 /** Sans gluten malgré leur nom : effacés avant de chercher du gluten. */
@@ -69,49 +72,153 @@ const GLUTEN_FREE_NAMES = [
 const clean = (phrase: string, patterns: RegExp[]) =>
   patterns.reduce((text, pattern) => text.replace(pattern, ' '), phrase)
 
-const NOTHING_KNOWN: RecipeDiets = {
-  vegetarian: false,
-  vegan: false,
-  glutenFree: false,
-  lactoseFree: false,
+type Doubt = 'gluten' | 'lactose' | 'meat'
+
+/** Produits transformés : ce qu'ils contiennent dépend de la marque. */
+const PROCESSED: { names: string[]; doubts: Doubt[] }[] = [
+  {
+    // Charcuterie et viandes préparées : farine, lactose ou protéines de lait y sont courants.
+    names: phrases(`charcuterie, jambon, jambonneau, lardon, bacon, poitrine fumee, allumette fumee, pancetta, guanciale, coppa, speck, prosciutto, bresaola,
+      mortadelle, salami, pepperoni, saucisse, saucisson, chipolata, merguez, chorizo, nduja, andouille, andouillette, boudin, cervelas, knack, francfort,
+      rosette, rillette, terrine, pate campagne, pate croute, pate foie, mousse foie, mousse canard, viande grison, corned beef, kebab, boulette, farce, paupiette,
+      nugget, cordon bleu, blanc dinde, tranche blanc poulet, tranche poulet, tranche dinde, surimi, tarama`),
+    doubts: ['gluten', 'lactose', 'meat'],
+  },
+  { names: phrases('bouillon, court bouillon, fond veau, fond volaille, fond brun, fumet, kub, viandox'), doubts: ['gluten', 'lactose', 'meat'] },
+  {
+    names: phrases('sauce, vinaigrette, aioli, rouille, bearnaise, hollandaise, barbecue, bolognaise, carbonara, tartinade'),
+    doubts: ['gluten', 'lactose', 'meat'],
+  },
+  { names: phrases('mayonnaise, guacamole, houmous, caviar aubergine, pate tartiner, praline, pralin'), doubts: ['gluten', 'lactose'] },
+  { names: phrases('ketchup, moutarde, harissa, sriracha, miso, gochujang, teriyaki, worcestershire, pesto'), doubts: ['gluten'] },
+  { names: phrases('pate curry, tapenade'), doubts: ['gluten', 'meat'] },
+  {
+    names: phrases(`plat prepare, preparation, melange, soupe, potage, veloute, puree mousseline, puree instantanee, quiche, tarte, gratin, hachis, nem, samoussa,
+      rouleau printemps, accra, beignet, falafel, ravioli, raviole, tortellini, cannelloni, pizza, chip`),
+    doubts: ['gluten', 'lactose', 'meat'],
+  },
+  {
+    names: phrases(`steak vegetal, steak soja, saucisse vegetale, saucisse soja, viande vegetale, hache vegetal, escalope vegetale, escalope soja, jambon vegetal,
+      lardon vegetal, galette vegetale, galette soja, galette tofu`),
+    doubts: ['gluten', 'lactose'],
+  },
+  {
+    // Le beurre ou le lait y sont fréquents, pas systématiques.
+    names: phrases(`pate brisee, pate sablee, pate feuilletee, pate pizza, pain mie, bun, burger, bagel, biscuit, cookie, speculoo, cracker, gateau, madeleine, genoise, boudoir,
+      crumble, crouton, gnocchi, gaufre, crepe, pancake, muesli, granola, cereale, margarine, chocolat, caramel, sorbet, glace`),
+    doubts: ['lactose'],
+  },
+  // Amidon de blé possible.
+  { names: phrases('levure, poudre lever, cereale, bonbon, glace, chocolat, caramel, sucre vanille'), doubts: ['gluten'] },
+]
+
+/** Effacés avant de chercher un produit transformé. */
+const NOT_PROCESSED = [
+  / sucre glace(?= )/g,
+  / levure (?:fraiche )?(?:boulanger|boulangere|fraiche)(?= )/g,
+  // Trois listes la disent déjà : gluten certain, ni lait ni viande.
+  / sauce soja(?= )/g,
+]
+/** Transformés, mais sans viande ni poisson. */
+const MEATLESS = [/ (?:cube )?bouillon (?:cube )?legume(?= )/g, / sauce (?:tomate|pimentee|piquante)(?= )/g]
+
+const KNOWN_WORDS = new Set([
+  ...PLAIN_FOODS,
+  ...[MEAT, FISH, DAIRY, OTHER_ANIMAL, GELATINE, GLUTEN, ...PROCESSED.map(({ names }) => names)]
+    .flat()
+    .flatMap((name) => name.split(' ')),
+])
+
+/** Un aliment connu, et aucun mot dont on ne sait rien. */
+function isRecognized(ingredient: string): boolean {
+  // « 1 œuf pour la dorure » : la fin dit à quoi il sert.
+  const words = foodPhrase(ingredient.replace(/(\S)\s+pour\s.*$/i, '$1'))
+    .replace(SPOON, '')
+    .trim()
+    .split(' ')
+    .filter((word) => word.length > 2 && !/^\d/.test(word) && !isLinkWord(word))
+  return (
+    words.some((word) => KNOWN_WORDS.has(word)) &&
+    words.every((word) => KNOWN_WORDS.has(word) || PLAIN_WORDS.has(word) || isDetailWord(word))
+  )
 }
 
-export function getRecipeDiets(recipe: Recipe): RecipeDiets {
-  const ingredients = recipe.ingredients.filter((ingredient) => ingredient.trim())
-  // Sans ingrédients, on ne sait rien : la recette n'entre dans aucun régime.
-  if (ingredients.length === 0) return NOTHING_KNOWN
+const state = (isBad: boolean, isUncertain: boolean): DietStatus => (isBad ? 'no' : isUncertain ? 'check' : 'ok')
 
-  let flesh = false
-  let animal = false
-  let dairy = false
-  let gluten = false
+export function checkIngredient(ingredient: string): Record<DietKey, DietStatus> {
+  // « sans » est un mot de liaison : on lit ces mentions sur le texte d'origine.
+  const isLactoseFree = /sans lactose/i.test(ingredient)
+  const isGlutenFree = /sans gluten/i.test(ingredient)
+  const written = ingredient.replace(/sans (?:lactose|gluten|sucre|sel)/gi, ' ')
+  const text = foodPhrase(written).replace(SPOON, '')
+  const isPlantBased = / (?:vegan|vegetalien|vegetalienne) /.test(text)
+  const animalText = clean(text, PLANT_NAMES)
 
-  for (const ingredient of ingredients) {
-    // « sans » est un mot de liaison : on lit ces mentions sur le texte d'origine.
-    const isLactoseFree = /sans lactose/i.test(ingredient)
-    const isGlutenFree = /sans gluten/i.test(ingredient)
-    const text = foodPhrase(ingredient.replace(/sans (?:lactose|gluten|sucre|sel)/gi, ' '))
-    const isPlantBased = / (?:vegan|vegetalien|vegetalienne) /.test(text)
-    const animalText = clean(text, PLANT_NAMES)
+  const flesh = !isPlantBased && [MEAT, FISH, GELATINE].some((names) => hasPhrase(animalText, names))
+  const dairy = !isPlantBased && hasPhrase(animalText, DAIRY)
+  const animal = dairy || (!isPlantBased && hasPhrase(animalText, OTHER_ANIMAL))
+  const gluten = hasPhrase(clean(text, GLUTEN_FREE_NAMES), GLUTEN)
 
-    if (!isPlantBased) {
-      if (hasPhrase(animalText, MEAT) || hasPhrase(animalText, FISH) || hasPhrase(animalText, GELATINE)) flesh = true
-      if (hasPhrase(animalText, OTHER_ANIMAL)) animal = true
-      if (hasPhrase(animalText, DAIRY)) {
-        animal = true
-        if (!isLactoseFree) dairy = true
-      }
-    }
-    if (!isGlutenFree && hasPhrase(clean(text, GLUTEN_FREE_NAMES), GLUTEN)) gluten = true
-  }
+  const isUnknown = !isRecognized(written)
+  const processed = clean(text, NOT_PROCESSED)
+  const meatText = clean(processed, [...PLANT_NAMES, ...MEATLESS])
+  const isDoubtful = (doubt: Doubt) =>
+    isUnknown ||
+    PROCESSED.some(({ names, doubts }) => doubts.includes(doubt) && hasPhrase(doubt === 'meat' ? meatText : processed, names))
+  const milkDoubt = !isPlantBased && isDoubtful('lactose')
+  const meatDoubt = !isPlantBased && isDoubtful('meat')
 
   return {
-    vegetarian: !flesh,
-    vegan: !flesh && !animal,
-    glutenFree: !gluten,
-    lactoseFree: !dairy,
+    vegetarian: state(flesh, meatDoubt),
+    vegan: state(flesh || animal, meatDoubt || milkDoubt),
+    glutenFree: isGlutenFree ? 'ok' : state(gluten, isDoubtful('gluten')),
+    lactoseFree: isLactoseFree ? 'ok' : state(dairy, milkDoubt),
   }
 }
+
+export type DietCheck = {
+  status: DietStatus
+  /** Ingrédients à vérifier, tels qu'écrits. Vide si rien n'est noté dans la recette. */
+  toCheck: string[]
+}
+
+/** La recette face à tous ces régimes à la fois. */
+export function checkRecipe(recipe: Recipe, diets: DietKey[]): DietCheck {
+  if (diets.length === 0) return { status: 'ok', toCheck: [] }
+  const ingredients = recipe.ingredients.map((ingredient) => ingredient.trim()).filter(Boolean)
+  // Sans ingrédients, on ne sait rien.
+  if (ingredients.length === 0) return { status: 'check', toCheck: [] }
+
+  const states = ingredients.map((ingredient) => {
+    const known = checkIngredient(ingredient)
+    return diets.map((diet) => known[diet])
+  })
+  if (states.some((state) => state.includes('no'))) return { status: 'no', toCheck: [] }
+  const toCheck = [...new Set(ingredients.filter((_, index) => states[index].includes('check')))]
+  return { status: toCheck.length > 0 ? 'check' : 'ok', toCheck }
+}
+
+/** Régimes que la recette respecte sans réserve : « à vérifier » n'en fait pas partie. */
+export function getRecipeDiets(recipe: Recipe): RecipeDiets {
+  const fits = (diet: DietKey) => checkRecipe(recipe, [diet]).status === 'ok'
+  return {
+    vegetarian: fits('vegetarian'),
+    vegan: fits('vegan'),
+    glutenFree: fits('glutenFree'),
+    lactoseFree: fits('lactoseFree'),
+  }
+}
+
+/** « À vérifier : 4 saucisses de Toulouse, 1 cube de bouillon ». */
+export const describeToCheck = (toCheck: string[]) =>
+  toCheck.length > 0 ? `À vérifier\u00a0: ${toCheck.join(', ')}` : 'À vérifier\u00a0: aucun ingrédient noté'
+
+export const ALLERGY_NOTICE =
+  'Estimation d’après les ingrédients saisis. En cas d’allergie ou d’intolérance, vérifiez toujours les étiquettes.'
+
+/** Gluten et lactose touchent à la santé : l'avertissement s'affiche avec eux. */
+export const needsAllergyNotice = (diets: DietKey[]) =>
+  diets.includes('glutenFree') || diets.includes('lactoseFree')
 
 export const DIET_OPTIONS: { key: DietKey; label: string; emoji: string }[] = [
   { key: 'vegetarian', label: 'Végétarien', emoji: '🥕' },

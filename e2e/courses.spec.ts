@@ -548,3 +548,37 @@ test('une adresse inconnue le dit, sans renvoyer à l’accueil', async ({ page 
   await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
+
+test('une recette à vérifier n’est jamais donnée pour sans gluten, ni placée au planning', async ({ page, account }) => {
+  const base = account.rows('recipes')[0]
+  account.rows('recipes').push({
+    ...base,
+    id: 13,
+    title: 'Lentilles saucisses',
+    ingredients: ['4 saucisses de Toulouse', '250 g de lentilles', '1 cube de bouillon volaille'],
+  })
+  const notice = page.getByText('En cas d’allergie ou d’intolérance, vérifiez toujours les étiquettes.')
+  const reason = 'À vérifier\u00a0: 4 saucisses de Toulouse, 1 cube de bouillon volaille'
+
+  await page.goto('/recipes?vue=toutes')
+  await expect(page.getByRole('heading', { name: 'Lentilles saucisses' })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+  await page.getByRole('button', { name: 'Sans gluten' }).click()
+  await expect(notice).toBeVisible()
+  const group = page.getByRole('region', { name: 'À vérifier' })
+  await expect(group.getByText(reason)).toBeVisible()
+  await expect(group.getByRole('heading', { name: 'Lentilles saucisses' })).toBeVisible()
+  await expect(group.getByRole('heading', { name: 'Risotto aux champignons' })).toHaveCount(0)
+  await expect(page.getByText('1 recette trouvée, 1 à vérifier')).toBeVisible()
+
+  await page.goto('/planning')
+  await page.getByRole('button', { name: 'Sans gluten' }).click()
+  await expect(notice).toBeVisible()
+  await page.getByRole('button', { name: /Remplir la semaine/ }).click()
+  await expect(page.getByText('Une recette à vérifier n’a pas été ajoutée')).toBeVisible()
+  await expect(page.getByText(reason)).toBeVisible()
+  const planned = await page.evaluate(() => localStorage.getItem('carnet-recettes-weekly-planner') ?? '')
+  // Trois risottos au plus, et les autres repas vides plutôt qu'une recette incertaine.
+  expect(planned).toContain('"7"')
+  expect(planned).not.toContain('"13"')
+})

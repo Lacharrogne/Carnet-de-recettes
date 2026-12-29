@@ -29,7 +29,7 @@ import {
   type CatalogFilters,
   type CatalogSort,
 } from '../lib/catalogFilters'
-import { DIET_OPTIONS, type DietKey } from '../lib/dietFilters'
+import { ALLERGY_NOTICE, describeToCheck, DIET_OPTIONS, needsAllergyNotice, type DietKey } from '../lib/dietFilters'
 import { matchesCategory } from '../lib/recipeFilter'
 import { formatMinutes } from '../lib/kitchenDuration'
 import { useDebounce } from '../lib/useDebounce'
@@ -274,7 +274,7 @@ export default function RecipesPage() {
     return Array.from(tagSet).sort((a, b) => a.localeCompare(b, 'fr'))
   }, [shownRecipes, selectedTags])
 
-  const filteredRecipes = useMemo(
+  const { sure: filteredRecipes, toCheck: recipesToCheck } = useMemo(
     () => filterCatalog(shownRecipes, { ...filters, search: debouncedSearch }, othersRatings),
     [shownRecipes, filters, debouncedSearch, othersRatings],
   )
@@ -338,10 +338,12 @@ export default function RecipesPage() {
 
   const [paginationKey, setPaginationKey] = useState(filtersKey)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [visibleToCheck, setVisibleToCheck] = useState(PAGE_SIZE)
 
   if (paginationKey !== filtersKey) {
     setPaginationKey(filtersKey)
     setVisibleCount(PAGE_SIZE)
+    setVisibleToCheck(PAGE_SIZE)
   }
 
   const visibleRecipes = filteredRecipes.slice(0, visibleCount)
@@ -462,6 +464,12 @@ export default function RecipesPage() {
                   )
                 })}
               </div>
+
+              {(needsAllergyNotice(selectedDiets) || /gluten|lactose/i.test(debouncedSearch)) && (
+                <Alert tone="warning" className="mt-3">
+                  {ALLERGY_NOTICE}
+                </Alert>
+              )}
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
@@ -593,9 +601,13 @@ export default function RecipesPage() {
                 }
                 className="pop-btn pop-btn-primary mt-4 w-full lg:hidden"
               >
-                {filteredRecipes.length === 0
-                  ? 'Aucune recette trouvée'
-                  : `Voir ${filteredRecipes.length > 1 ? `les ${filteredRecipes.length} recettes` : 'la recette'} ↓`}
+                {filteredRecipes.length > 0
+                  ? `Voir ${filteredRecipes.length > 1 ? `les ${filteredRecipes.length} recettes` : 'la recette'}${
+                      recipesToCheck.length > 0 ? ` et ${recipesToCheck.length} à vérifier` : ''
+                    } ↓`
+                  : recipesToCheck.length > 0
+                    ? `Voir ${recipesToCheck.length > 1 ? `les ${recipesToCheck.length} recettes` : 'la recette'} à vérifier ↓`
+                    : 'Aucune recette trouvée'}
               </button>
             )}
           </div>
@@ -828,7 +840,9 @@ export default function RecipesPage() {
               }
               subtitle={`${filteredRecipes.length} recette${
                 filteredRecipes.length > 1 ? 's' : ''
-              } trouvée${filteredRecipes.length > 1 ? 's' : ''}`}
+              } trouvée${filteredRecipes.length > 1 ? 's' : ''}${
+                recipesToCheck.length > 0 ? `, ${recipesToCheck.length} à vérifier` : ''
+              }`}
               action={
                 <button
                   type="button"
@@ -844,7 +858,11 @@ export default function RecipesPage() {
               }
             />
 
-            {filteredRecipes.length === 0 ? (
+            {filteredRecipes.length === 0 && recipesToCheck.length > 0 ? (
+              <p className="font-semibold text-stone-700">
+                Aucune recette ne convient sans réserve.
+              </p>
+            ) : filteredRecipes.length === 0 ? (
               <EmptyState
                 tone="honey"
                 emoji="🔍"
@@ -889,6 +907,44 @@ export default function RecipesPage() {
                   </div>
                 )}
               </>
+            )}
+
+            {recipesToCheck.length > 0 && (
+              <section aria-labelledby="a-verifier" className="mt-10">
+                <h3 id="a-verifier" className="text-2xl text-stone-950">
+                  À vérifier
+                </h3>
+                <p className="mt-1 max-w-2xl leading-7 text-stone-700">
+                  Au moins un ingrédient est un produit transformé, ou n’est pas reconnu. Lisez les étiquettes avant de
+                  cuisiner.
+                </p>
+
+                <div className="mt-5 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {recipesToCheck.slice(0, visibleToCheck).map(({ recipe, toCheck }) => (
+                    <div key={recipe.id} className="flex min-w-0 flex-col gap-3">
+                      <Alert tone="warning">{describeToCheck(toCheck)}</Alert>
+                      <RecipeCard
+                        recipe={recipe}
+                        rating={ratings.get(recipe.id)}
+                        author={recipe.userId ? authors.get(recipe.userId) : undefined}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {recipesToCheck.length > visibleToCheck && (
+                  <div className="mt-8 flex justify-center">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="lg"
+                      onClick={() => setVisibleToCheck((current) => current + PAGE_SIZE)}
+                    >
+                      Voir plus de recettes à vérifier ({recipesToCheck.length - visibleToCheck})
+                    </Button>
+                  </div>
+                )}
+              </section>
             )}
           </div>
         </div>
