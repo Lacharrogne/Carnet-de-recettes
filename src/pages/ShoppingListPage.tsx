@@ -6,6 +6,7 @@ import BudgetHandoffCard from '../components/shopping/BudgetHandoffCard'
 import UsualItems from '../components/shopping/UsualItems'
 import ShareListCard from '../components/shopping/ShareListCard'
 import { useDialogs } from '../context/dialogContext'
+import Mipop from '../components/Mipop'
 import EmptyState from '../components/ui/EmptyState'
 import { Skeleton } from '../components/ui/Skeleton'
 import { LOGO_SRC } from '../data/brand'
@@ -477,13 +478,17 @@ export default function ShoppingListPage() {
               </div>
 
               {activeSections.length === 0 ? (
-                <div className="rounded-2xl bg-green-50 p-6 text-green-800">
-                  <p className="font-black">Tout est coché.</p>
+                <div className="flex flex-col items-center gap-4 rounded-2xl bg-green-50 p-6 text-center text-green-800 sm:flex-row sm:gap-6 sm:text-left">
+                  <Mipop nom="miam" pose="joie" decoratif immediat className="h-28 w-auto shrink-0 sm:h-32" />
 
-                  <p className="mt-1 text-sm">
-                    Vous pouvez supprimer les ingrédients cochés ou garder
-                    l’historique pour le moment.
-                  </p>
+                  <div>
+                    <p className="font-black">Tout est dans le panier.</p>
+
+                    <p className="mt-1 text-sm">
+                      Vous pouvez supprimer les ingrédients cochés ou garder
+                      l’historique pour le moment.
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
