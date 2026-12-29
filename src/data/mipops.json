@@ -1,0 +1,53 @@
+{
+  "personnages": [
+    {
+      "id": "chef",
+      "nom": "Chef",
+      "carnet": "recettes",
+      "teinte": "#FFF0BD",
+      "couleur": "#FFCC33",
+      "alt": "Chef, petit cuisinier jaune avec une toque",
+      "poses": {
+        "surprise": {
+          "fichier": "recettes/chef-surprise.svg",
+          "viewBox": "-211 -584 422 597",
+          "largeur": 422,
+          "hauteur": 597
+        }
+      }
+    },
+    {
+      "id": "miam",
+      "nom": "Miam",
+      "carnet": "recettes",
+      "teinte": "#E3F1C2",
+      "couleur": "#A5CF45",
+      "alt": "Miam, petit personnage vert et gourmand",
+      "poses": {
+        "surprise": {
+          "fichier": "recettes/miam-surprise.svg",
+          "viewBox": "-221 -437 452 450",
+          "largeur": 452,
+          "hauteur": 450
+        }
+      }
+    },
+    {
+      "id": "bip",
+      "nom": "Bip",
+      "carnet": "recettes",
+      "teinte": "#DCE8FF",
+      "couleur": "#5E9DF5",
+      "alt": "Bip, personnage bleu avec un téléphone",
+      "poses": {
+        "idee": {
+          "fichier": "recettes/bip-idee.svg",
+          "viewBox": "-158 -617 362 630",
+          "largeur": 362,
+          "hauteur": 630
+        }
+      }
+    }
+  ],
+  "scenes": {}
+}

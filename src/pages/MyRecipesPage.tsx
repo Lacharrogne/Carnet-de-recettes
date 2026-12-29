@@ -230,8 +230,8 @@ export default function MyRecipesPage() {
 
       {recipes.length === 0 ? (
           <EmptyState
-            emoji="📖"
-            title="Aucune recette pour le moment"
+            mipop={{ nom: 'chef', pose: 'surprise' }}
+            title="Votre carnet attend sa première recette"
             description="Ajoutez votre première recette pour commencer votre carnet."
             action={
               <Button to="/add-recipe">Ajouter ma première recette</Button>

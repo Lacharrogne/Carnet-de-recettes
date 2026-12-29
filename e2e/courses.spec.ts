@@ -81,6 +81,30 @@ test('les ingrédients d’une recette vont dans la liste de courses', async ({ 
   await expect(tick(page, /^Cocher .*riz/i)).toBeVisible()
 })
 
+test('chaque écran vide montre son Mipop, même sans réseau', async ({ page, account }) => {
+  account.tables.recipes = []
+  const mipop = (file: string) => page.locator(`img[src="/mipops/recettes/${file}.svg"]`)
+  const isDrawn = (file: string) => mipop(file).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)
+
+  await page.goto('/my-recipes')
+  await expect(page.getByRole('heading', { name: 'Votre carnet attend sa première recette' })).toBeVisible()
+  await expect(mipop('chef-surprise')).toBeVisible()
+  await page.goto('/shopping-list')
+  await expect(page.getByRole('heading', { name: 'Rien à acheter pour l’instant' })).toBeVisible()
+  await expect(page.locator('.mipop')).toHaveCount(1)
+
+  // Le planning n'a pas encore été ouvert : son dessin a été gardé d'avance.
+  await waitForOfflineCopy(page, 'ShoppingListPage')
+  await expect
+    .poll(() => page.evaluate(async () => Boolean(await caches.match('/mipops/recettes/bip-idee.svg'))), { timeout: 20_000 })
+    .toBe(true)
+  await setOffline(page, account, true)
+  await page.goto('/planning')
+  await mipop('bip-idee').scrollIntoViewIfNeeded()
+  await expect.poll(() => isDrawn('bip-idee')).toBe(true)
+  await setOffline(page, account, false)
+})
+
 test('un onglet resté ouvert après une mise en ligne récupère la page', async ({ page, account }) => {
   let missing = 0
   // Sur le contexte : le service worker charge aussi des fichiers.
