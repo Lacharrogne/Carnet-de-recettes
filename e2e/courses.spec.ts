@@ -385,6 +385,13 @@ test('la liste de courses suit le nombre de personnes et les repas prévus', asy
   account.rows('shopping_list_items').find((row) => row.text === '300 g riz')!.checked = true
   await page.getByRole('button', { name: /^Retirer/ }).first().click()
   await expect.poll(list).toEqual(['100 g champignons', '300 g riz (pris)'])
+
+  // Plus prévue du tout : ce qui est pris reste, le reste part.
+  await page.getByRole('button', { name: /^Retirer/ }).first().click()
+  await expect.poll(list).toEqual(['300 g riz (pris)'])
+  // Prévue de nouveau plus tard : tout est à acheter, rien n'est oublié.
+  await plan()
+  await expect.poll(list).toEqual(['100 g champignons', '150 g riz', '300 g riz (pris)'])
 })
 
 for (const isShared of [false, true]) {

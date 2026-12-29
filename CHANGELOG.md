@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Retirer un repas garde les articles déjà cochés (#114)
+
+- **Ce qui change** : quand on retire un repas du planning, qu'on le remplace ou qu'on vide la semaine, les articles cochés restent dans la liste de courses. Seuls ceux qui restaient à acheter partent.
+- **Pourquoi** : demande, pour suivre la même règle que la recette modifiée ou supprimée : une ligne cochée est un achat déjà fait.
+- **À savoir** : la ligne cochée perd le numéro de la recette et devient un article ordinaire. Sinon, reprévoir la recette la semaine suivante la compterait comme déjà achetée. En contrepartie, retirer un repas puis le remettre aussitôt redemande tous ses ingrédients, comme avant.
+
 ### La liste de courses suit une recette modifiée ou supprimée (#113)
 
 - **Ce qui change** : modifier une recette prévue corrige ses lignes dans la liste de courses ; la supprimer les retire, avec ses repas. Les lignes d'une autre recette et les articles tapés à la main ne bougent pas. Une ligne cochée n'est jamais touchée : seul ce qui manque est ajouté (10 g pris, 15 g prévus : « 5 g »). Même règle dans une liste partagée, où chacun garde ses portions. La fenêtre de suppression dit que l'action est définitive et cite les repas concernés.

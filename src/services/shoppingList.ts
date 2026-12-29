@@ -355,21 +355,28 @@ async function writePlannedRecipes(planned: { recipe: Recipe; servings: number }
   }
 }
 
-/** Enlève de la liste les ingrédients d'une recette retirée du planning. */
-export async function deleteRecipeIngredientsFromShoppingList(recipeId: number) {
-  const userId = await getCurrentUserId()
+/**
+ * Enlève de la liste les ingrédients d'une recette retirée du planning. Ce qui
+ * est coché reste, comme un article ordinaire : lié à la recette, il passerait
+ * pour déjà acheté le jour où elle serait prévue de nouveau.
+ */
+export function deleteRecipeIngredientsFromShoppingList(recipeId: number): Promise<void> {
+  return inPlanningQueue(async () => {
+    const userId = await getCurrentUserId()
+    const ownerId = currentListOwner(userId)
+    const isShared = getSharing().shares.length > 0
+    // Liste partagée : l'autre personne a pu prévoir la même recette.
+    const own = (await readRecipeRows(ownerId, recipeId)).filter((row) => !isShared || row.added_by === userId)
+    const checkedIds = own.filter((row) => row.checked).map((row) => row.id)
 
-  const ownItems = supabase
-    .from('shopping_list_items')
-    .delete()
-    .eq('user_id', currentListOwner(userId))
-    .eq('recipe_id', recipeId)
-
-  // Liste partagée : l'autre personne a pu prévoir la même recette.
-  const isShared = getSharing().shares.length > 0
-  const { error } = await (isShared ? ownItems.eq('added_by', userId) : ownItems)
-
-  if (error) {
-    throw error
-  }
+    if (checkedIds.length > 0) {
+      const { error } = await supabase
+        .from('shopping_list_items')
+        .update({ recipe_id: null })
+        .eq('user_id', ownerId)
+        .in('id', checkedIds)
+      if (error) throw error
+    }
+    await removeUncheckedRows(ownerId, own.filter((row) => !row.checked).map((row) => row.id))
+  })
 }

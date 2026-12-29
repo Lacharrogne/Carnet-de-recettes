@@ -574,6 +574,7 @@ export default function RecipeDetailsPage() {
         currentRecipeId !== String(recipe.id) &&
         !isRecipeInPlanner(getSavedPlanner(), Number(currentRecipeId))
       ) {
+        if (shoppingList.status().waiting > 0) await refreshShopping()
         await deleteRecipeIngredientsFromShoppingList(Number(currentRecipeId))
       }
 
