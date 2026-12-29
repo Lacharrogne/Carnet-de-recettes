@@ -105,6 +105,27 @@ test('chaque écran vide montre son Mipop, même sans réseau', async ({ page, a
   await setOffline(page, account, false)
 })
 
+test('Miam accompagne la liste finie, les favoris vides et le frigo sans résultat', async ({ page }) => {
+  const mipop = (pose: string) => page.locator(`img[src="/mipops/recettes/miam-${pose}.svg"]`)
+  await page.goto('/shopping-list')
+  await addItem(page, 'lait')
+  await expect(tick(page, /^Cocher .*lait/i)).toBeVisible()
+  await expect(page.locator('.mipop')).toHaveCount(0)
+  await tick(page, /^Cocher .*lait/i).click()
+  await expect(page.getByText('Tout est dans le panier.')).toBeVisible()
+  await expect(mipop('joie')).toBeVisible()
+
+  await page.goto('/favorites')
+  await expect(page.getByRole('heading', { name: 'Gardez ici les recettes qui vous font envie' })).toBeVisible()
+  await expect(mipop('base')).toBeVisible()
+
+  await page.goto('/frigo')
+  await page.getByLabel('Ingrédients présents dans votre frigo').fill('ananas')
+  await expect(page.getByRole('heading', { name: 'Aucune recette avec ces ingrédients' })).toBeVisible()
+  await expect(mipop('oups')).toBeVisible()
+  await expect(page.locator('.mipop')).toHaveCount(1)
+})
+
 test('un onglet resté ouvert après une mise en ligne récupère la page', async ({ page, account }) => {
   let missing = 0
   // Sur le contexte : le service worker charge aussi des fichiers.

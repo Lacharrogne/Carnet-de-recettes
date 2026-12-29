@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Miam sur la liste finie, les favoris vides et le frigo sans résultat (à publier)
+
+- **Ce qui change** : Miam fête la liste de courses quand tout est coché (« Tout est dans le panier. »), présente les favoris tant qu'il n'y en a pas, et accompagne le frigo qui ne trouve aucune recette.
+- **Pourquoi** : suite de l'arrivée des Mipops, sur les écrans vides restants.
+- **À savoir** : la recherche sans résultat dans les favoris garde sa loupe, et le conseil du frigo n'a pas changé : une seule correspondance suffit, retirer un ingrédient n'aiderait donc pas.
+
 ### Chef, Miam et Bip accueillent les écrans vides (#115)
 
 - **Ce qui change** : un Mipop remplace l'emoji quand « Mes recettes » ou la liste de courses est vide. Dans le planning, Bip explique par où commencer tant qu'aucun repas n'est prévu ; sa carte disparaît au premier repas.

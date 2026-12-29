@@ -29,6 +29,24 @@
           "viewBox": "-221 -437 452 450",
           "largeur": 452,
           "hauteur": 450
+        },
+        "base": {
+          "fichier": "recettes/miam-base.svg",
+          "viewBox": "-221 -437 452 450",
+          "largeur": 452,
+          "hauteur": 450
+        },
+        "joie": {
+          "fichier": "recettes/miam-joie.svg",
+          "viewBox": "-222 -437 453 450",
+          "largeur": 453,
+          "hauteur": 450
+        },
+        "oups": {
+          "fichier": "recettes/miam-oups.svg",
+          "viewBox": "-221 -437 452 450",
+          "largeur": 452,
+          "hauteur": 450
         }
       }
     },

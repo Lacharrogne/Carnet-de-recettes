@@ -555,8 +555,7 @@ export default function FridgePage() {
         />
       ) : analyzedRecipes.length === 0 ? (
         <EmptyState
-          tone="honey"
-          emoji="🔍"
+          mipop={{ nom: 'miam', pose: 'oups' }}
           title="Aucune recette avec ces ingrédients"
           description="Essayez avec des ingrédients plus courants comme œufs, pâtes, riz, tomates ou fromage."
         />

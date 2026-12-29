@@ -226,10 +226,9 @@ export default function FavoritesPage() {
 
       {recipes.length === 0 ? (
         <EmptyState
-          emoji="❤️"
-          tone="plum"
-          title="Aucune recette favorite pour le moment"
-          description="Ajoutez des recettes en favori avec le bouton cœur pour les retrouver ici facilement."
+          mipop={{ nom: 'miam', pose: 'base' }}
+          title="Gardez ici les recettes qui vous font envie"
+          description="Touchez le cœur d’une recette pour la retrouver sur cette page."
           action={<Button to="/recipes">Explorer les recettes</Button>}
         />
       ) : filteredRecipes.length === 0 ? (
