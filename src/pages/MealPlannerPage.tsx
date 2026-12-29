@@ -6,6 +6,7 @@ import PlannerWeekGrid from '../components/planner/PlannerWeekGrid'
 import RecipeMiniCard from '../components/planner/RecipeMiniCard'
 import RecipePickerModal from '../components/planner/RecipePickerModal'
 import TableSizeCard from '../components/planner/TableSizeCard'
+import { refreshShopping, shoppingList } from '../lib/shoppingSync'
 import {
   getTableSize,
   mealPeople,
@@ -396,6 +397,8 @@ export default function MealPlannerPage() {
         return true
       }
 
+      // Ce qui vient d'être coché sur ce téléphone doit d'abord partir.
+      if (shoppingList.status().waiting > 0) await refreshShopping()
       await deleteRecipeIngredientsFromShoppingList(recipeId)
 
       return true
