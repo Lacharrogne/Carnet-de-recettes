@@ -36,10 +36,14 @@ import {
   getMealLabel,
   getSavedPlanner,
   isRecipeInPlanner,
+  persistPlanner,
   saveRecipeToPlanner,
   type DayKey,
   type MealKey,
 } from '../lib/weeklyPlanner'
+import { deletionMessage, forgetRecipe } from '../lib/recipeDeletion'
+import { refreshShopping, shoppingList } from '../lib/shoppingSync'
+import { useToast } from '../context/useToast'
 import { servingsForPlan } from '../lib/recipeShopping'
 import { getTableSize, peopleOf, plannedServings } from '../lib/tableSize'
 import { getProfile, type UserProfile } from '../services/profiles'
@@ -53,6 +57,7 @@ import {
 import {
   addRecipeIngredientsToShoppingList,
   deleteRecipeIngredientsFromShoppingList,
+  prepareRecipeRemoval,
   syncPlannedRecipes,
 } from '../services/shoppingList'
 import { getRecipeNote, saveRecipeNote } from '../services/recipeNotes'
@@ -67,6 +72,7 @@ import { RecipeHero } from '../components/recipes/RecipeHero'
 
 export default function RecipeDetailsPage() {
   const { choose, confirm } = useDialogs()
+  const { showToast } = useToast()
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -315,7 +321,11 @@ export default function RecipeDetailsPage() {
 
     const confirmDelete = await confirm({
       title: 'Supprimer la recette',
-      message: `Voulez-vous vraiment supprimer la recette « ${recipe.title} » ?`,
+      message: deletionMessage(
+        recipe,
+        getSavedPlanner(),
+        shoppingList.get().filter((item) => item.recipeId === recipe.id),
+      ),
       confirmLabel: 'Supprimer',
       tone: 'danger',
     })
@@ -324,7 +334,21 @@ export default function RecipeDetailsPage() {
 
     try {
       setIsDeleting(true)
+      // Ce qui vient d'être coché sur ce téléphone doit d'abord partir.
+      await refreshShopping()
+      const removeLines = await prepareRecipeRemoval(recipe.id)
       await deleteRecipe(recipe.id)
+      persistPlanner(forgetRecipe(getSavedPlanner(), recipe.id))
+      try {
+        await removeLines().catch(removeLines)
+        void refreshShopping()
+      } catch (error) {
+        console.error(error)
+        showToast({
+          message: 'La recette est supprimée, mais ses ingrédients sont restés dans la liste de courses.',
+          tone: 'error',
+        })
+      }
       navigate('/recipes')
     } catch (error) {
       console.error(error)

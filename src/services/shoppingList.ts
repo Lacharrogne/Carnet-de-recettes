@@ -1,6 +1,6 @@
 import { getCurrentUserId } from './currentUser'
 import { isTapWater } from '../lib/foodWords'
-import { reconcileRecipeLines } from '../lib/recipeShopping'
+import { followRecipeEdit, reconcileRecipeLines } from '../lib/recipeShopping'
 import type { Recipe } from '../types/recipe'
 import { currentListOwner, getSharing, refreshSharing } from '../lib/shoppingShares'
 import { supabase } from '../lib/supabase'
@@ -216,9 +216,99 @@ let planningQueue: Promise<unknown> = Promise.resolve()
  * croisés ajouteraient les mêmes ingrédients deux fois.
  */
 export function syncPlannedRecipes(planned: { recipe: Recipe; servings: number }[]): Promise<void> {
-  const run = planningQueue.then(() => writePlannedRecipes(planned))
+  return inPlanningQueue(() => writePlannedRecipes(planned))
+}
+
+function inPlanningQueue<Value>(task: () => Promise<Value>): Promise<Value> {
+  const run = planningQueue.then(task)
   planningQueue = run.catch(() => undefined)
   return run
+}
+
+/** Lignes de la liste venant de cette recette, quelle que soit la personne qui les a ajoutées. */
+async function readRecipeRows(ownerId: string, recipeId: number) {
+  const { data, error } = await supabase
+    .from('shopping_list_items')
+    .select('*')
+    .eq('user_id', ownerId)
+    .eq('recipe_id', recipeId)
+  if (error) throw error
+  return (data ?? []) as ShoppingListItemRow[]
+}
+
+/** Une ligne cochée entre-temps sur un autre téléphone est achetée : elle reste. */
+async function removeUncheckedRows(ownerId: string, ids: number[]) {
+  if (ids.length === 0) return
+  const { error } = await supabase
+    .from('shopping_list_items')
+    .delete()
+    .eq('user_id', ownerId)
+    .eq('checked', false)
+    .in('id', ids)
+  if (error) throw error
+}
+
+/**
+ * La recette vient d'être modifiée : corrige ses lignes dans la liste (partagée
+ * ou non). `servings` : portions prévues dans mon planning, avant et après.
+ */
+export function followEditedRecipe(
+  before: Recipe,
+  after: Recipe,
+  servings: { before: number; after: number },
+): Promise<void> {
+  return inPlanningQueue(async () => {
+    const userId = await getCurrentUserId()
+    await refreshSharing(userId)
+    const ownerId = currentListOwner(userId)
+    const isShared = getSharing().shares.length > 0
+    const rows = await readRecipeRows(ownerId, after.id)
+    const { add, update, remove } = followRecipeEdit(
+      before,
+      after,
+      rows.map((row) => ({ ...row, author: (isShared && row.added_by) || userId })),
+      { author: userId, ...servings },
+    )
+
+    if (add.length > 0) {
+      const { error } = await supabase.from('shopping_list_items').insert(
+        add.map(({ text, author }) => ({
+          user_id: userId,
+          recipe_id: after.id,
+          text,
+          checked: false,
+          // Au nom de l'autre personne : retirer le repas de son planning l'enlèvera.
+          ...(isShared ? { added_by: author } : {}),
+        })),
+      )
+      if (error) throw error
+    }
+    for (const { id, text } of update) {
+      const { error } = await supabase
+        .from('shopping_list_items')
+        .update({ text })
+        .eq('user_id', ownerId)
+        .eq('checked', false)
+        .eq('id', id)
+      if (error) throw error
+    }
+    await removeUncheckedRows(ownerId, remove)
+  })
+}
+
+/**
+ * À appeler **avant** de supprimer une recette : la base efface alors son numéro
+ * sur les lignes, qui ressembleraient à des articles ajoutés à la main. Rend la
+ * fonction qui enlève ses lignes pas encore cochées, à lancer après.
+ */
+export function prepareRecipeRemoval(recipeId: number): Promise<() => Promise<void>> {
+  return inPlanningQueue(async () => {
+    const userId = await getCurrentUserId()
+    await refreshSharing(userId)
+    const ownerId = currentListOwner(userId)
+    const ids = (await readRecipeRows(ownerId, recipeId)).filter((row) => !row.checked).map((row) => row.id)
+    return () => inPlanningQueue(() => removeUncheckedRows(ownerId, ids))
+  })
 }
 
 async function writePlannedRecipes(planned: { recipe: Recipe; servings: number }[]) {
