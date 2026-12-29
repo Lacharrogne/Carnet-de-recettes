@@ -4,6 +4,8 @@ import {
   DAYS,
   MEALS,
   PLANNER_STORAGE_KEY,
+  MAIN_MEALS_PER_WEEK,
+  countPlanned,
   createEmptyPlanner,
   getDayLabel,
   getMealLabel,
@@ -47,5 +49,28 @@ describe('weeklyPlanner', () => {
 
   it('renvoie un planning vide hors environnement navigateur', () => {
     expect(getSavedPlanner()).toEqual(createEmptyPlanner())
+  })
+})
+
+describe('countPlanned', () => {
+  it('un petit déjeuner, un goûter ou un dessert ne compte pas dans les 14 déjeuners et dîners', () => {
+    const planner = createEmptyPlanner()
+    planner.monday = { breakfast: '1', lunch: '2', snack: '3', dinner: '', dessert: '4' }
+    planner.friday.dessert = '5'
+    expect(MAIN_MEALS_PER_WEEK).toBe(14)
+    expect(countPlanned(planner)).toEqual({ mainMeals: 1, recipes: 5, days: 2 })
+  })
+
+  it('une semaine pleine ne dépasse pas 14, même avec tous les desserts', () => {
+    const planner = createEmptyPlanner()
+    for (const { key } of DAYS) planner[key] = { breakfast: '1', lunch: '1', snack: '1', dinner: '1', dessert: '1' }
+    expect(countPlanned(planner)).toEqual({ mainMeals: 14, recipes: 35, days: 7 })
+  })
+
+  it('une recette supprimée ne compte plus', () => {
+    const planner = createEmptyPlanner()
+    planner.monday.lunch = '1'
+    planner.tuesday.dinner = '2'
+    expect(countPlanned(planner, (id) => id === '1')).toEqual({ mainMeals: 1, recipes: 1, days: 1 })
   })
 })

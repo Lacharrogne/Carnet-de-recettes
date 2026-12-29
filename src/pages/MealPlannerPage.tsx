@@ -27,7 +27,8 @@ import {
   placeRecipe,
   forgetPeople,
   MEALS,
-  MAIN_MEALS,
+  MAIN_MEALS_PER_WEEK,
+  countPlanned,
   createEmptyPlanner,
   getSavedPlanner,
   getAllPlannedRecipeIds,
@@ -221,21 +222,8 @@ export default function MealPlannerPage() {
       .filter((recipe): recipe is Recipe => Boolean(recipe))
   }, [plannedRecipeIds, recipesById])
 
-  const mainPlannedMealsCount = useMemo(() => {
-    return DAYS.reduce((total, day) => {
-      const dayCount = MAIN_MEALS.filter(
-        (meal) => plannedRecipeIds.includes(planner[day.key][meal.key]),
-      ).length
-
-      return total + dayCount
-    }, 0)
-  }, [planner, plannedRecipeIds])
-
-  const plannedMealsCount = plannedRecipeIds.length
-
-  const plannedDaysCount = DAYS.filter((day) =>
-    MEALS.some((meal) => planner[day.key][meal.key]),
-  ).length
+  const { mainMeals: mainPlannedMealsCount, recipes: plannedMealsCount, days: plannedDaysCount } =
+    countPlanned(planner, (id) => recipes.length === 0 || recipesById.has(id))
 
   const estimatedIngredientsCount = uniquePlannedRecipes.reduce(
     (total, recipe) => total + recipe.ingredients.length,
@@ -250,7 +238,7 @@ export default function MealPlannerPage() {
     return total + recipe.prepTime + recipe.cookTime
   }, 0)
 
-  const weekCompletion = Math.round((mainPlannedMealsCount / 14) * 100)
+  const weekCompletion = Math.round((mainPlannedMealsCount / MAIN_MEALS_PER_WEEK) * 100)
 
   const [tableSize, setTableSize] = useState(getTableSize)
   const peopleFor = (day: DayKey, meal: MealKey, recipe: Recipe) =>
@@ -565,13 +553,12 @@ export default function MealPlannerPage() {
         return
       }
 
-      const mainMealsCount = DAYS.reduce(
-        (total, day) => total + MAIN_MEALS.filter((meal) => nextPlanner[day.key][meal.key]).length,
-        0,
-      )
+      const emptyMealsCount = MAIN_MEALS_PER_WEEK - countPlanned(nextPlanner).mainMeals
       const emptyMealsNote =
-        mainMealsCount < 14
-          ? `${14 - mainMealsCount} déjeuners et dîners sont restés vides, faute de recettes qui conviennent.`
+        emptyMealsCount > 0
+          ? emptyMealsCount === 1
+            ? '1 déjeuner ou dîner est resté vide, faute de recette qui convienne.'
+            : `${emptyMealsCount} déjeuners et dîners sont restés vides, faute de recettes qui conviennent.`
           : 'Ajustez ce que vous voulez.'
 
       const replacedIds = new Set(getAllPlannedRecipeIds(planner))
@@ -707,7 +694,7 @@ export default function MealPlannerPage() {
                   </div>
 
                   <span className="rounded-full bg-orange-100 px-4 py-2 text-sm font-black text-orange-700">
-                    {mainPlannedMealsCount}/14 repas
+                    {mainPlannedMealsCount} sur {MAIN_MEALS_PER_WEEK} déjeuners et dîners
                   </span>
                 </div>
 
@@ -726,7 +713,7 @@ export default function MealPlannerPage() {
                       {plannedMealsCount}
                     </p>
                     <p className="mt-1 text-sm font-bold text-stone-700">
-                      repas
+                      {plannedMealsCount > 1 ? 'recettes prévues' : 'recette prévue'}
                     </p>
                   </div>
 
@@ -735,7 +722,7 @@ export default function MealPlannerPage() {
                       {plannedDaysCount}
                     </p>
                     <p className="mt-1 text-sm font-bold text-stone-700">
-                      jours
+                      {plannedDaysCount > 1 ? 'jours' : 'jour'}
                     </p>
                   </div>
 

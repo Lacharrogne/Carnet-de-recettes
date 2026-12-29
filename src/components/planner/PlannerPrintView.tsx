@@ -145,21 +145,25 @@ export default function PlannerPrintView({
             <p className="text-2xl font-black text-orange-600">
               {weekCompletion}&nbsp;%
             </p>
-            <p className="text-xs font-bold">semaine remplie</p>
+            <p className="text-xs font-bold">des déjeuners et dîners</p>
           </div>
 
           <div className="print-card">
             <p className="text-2xl font-black text-orange-600">
               {plannedMealsCount}
             </p>
-            <p className="text-xs font-bold">repas prévus</p>
+            <p className="text-xs font-bold">
+              {plannedMealsCount > 1 ? 'recettes prévues' : 'recette prévue'}
+            </p>
           </div>
 
           <div className="print-card">
             <p className="text-2xl font-black text-green-700">
               {plannedDaysCount}
             </p>
-            <p className="text-xs font-bold">jours organisés</p>
+            <p className="text-xs font-bold">
+              {plannedDaysCount > 1 ? 'jours organisés' : 'jour organisé'}
+            </p>
           </div>
 
           <div className="print-card">
