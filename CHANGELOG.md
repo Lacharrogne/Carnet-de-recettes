@@ -12,7 +12,7 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
-### Chef, Miam et Bip accueillent les écrans vides (à publier)
+### Chef, Miam et Bip accueillent les écrans vides (#115)
 
 - **Ce qui change** : un Mipop remplace l'emoji quand « Mes recettes » ou la liste de courses est vide. Dans le planning, Bip explique par où commencer tant qu'aucun repas n'est prévu ; sa carte disparaît au premier repas.
 - **Pourquoi** : ces personnages jouent déjà dans les vidéos des Carnets, et un écran vide doit donner envie de commencer.
