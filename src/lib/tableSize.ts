@@ -1,6 +1,6 @@
 import type { Recipe } from '../types/recipe'
 import { readStoredUser, supabase } from './supabase'
-import { getAllPlannedRecipeIds, type MealPlannerState } from './weeklyPlanner'
+import { DAYS, MEALS, type DayKey, type MealKey, type MealPlannerState } from './weeklyPlanner'
 import { servingsForPlan } from './recipeShopping'
 
 /**
@@ -19,12 +19,44 @@ export async function saveTableSize(size: number | null) {
   if (error) throw error
 }
 
+type Planned = Pick<Recipe, 'id' | 'servings' | 'category'>
+
+/**
+ * **Le** nombre de personnes d'un repas prévu : celui choisi en l'ajoutant,
+ * sinon « À table », sinon celui de la recette. Le planning, son bilan, la
+ * fiche et la liste de courses passent tous par ici.
+ */
+export function mealPeople(
+  planner: MealPlannerState,
+  day: DayKey,
+  meal: MealKey,
+  recipe: Planned,
+  table = getTableSize(),
+) {
+  return planner[day].people?.[meal] ?? servingsForPlan(recipe, table)
+}
+
+/** Nombre de personnes de chaque repas où la recette est prévue. */
+export function peopleOf(planner: MealPlannerState, recipe: Planned, table = getTableSize()) {
+  return DAYS.flatMap(({ key: day }) =>
+    MEALS.filter(({ key: meal }) => planner[day][meal] === String(recipe.id)).map(({ key: meal }) =>
+      mealPeople(planner, day, meal, recipe, table),
+    ),
+  )
+}
+
+/** « 4 pers. », ou « 2 et 4 pers. » si la recette est prévue pour des nombres différents. */
+export function peopleLabel(people: number[]) {
+  const numbers = [...new Set(people)].sort((a, b) => a - b)
+  const last = numbers.pop()
+  return `${numbers.length > 0 ? `${numbers.join(', ')} et ` : ''}${last} pers.`
+}
+
 /** Portions à acheter pour toutes les fois où la recette est prévue. */
 export function plannedServings(
   planner: MealPlannerState,
-  recipe: Pick<Recipe, 'id' | 'servings' | 'category'>,
+  recipe: Planned,
   table = getTableSize(),
 ) {
-  const times = getAllPlannedRecipeIds(planner).filter((id) => id === String(recipe.id)).length
-  return times * servingsForPlan(recipe, table)
+  return peopleOf(planner, recipe, table).reduce((total, people) => total + people, 0)
 }

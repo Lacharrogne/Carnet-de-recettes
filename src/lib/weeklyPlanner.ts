@@ -17,7 +17,12 @@ export type DayKey =
 
 export type MealKey = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'dessert'
 
-export type MealPlannerState = Record<DayKey, Record<MealKey, string>>
+/** Les recettes d'un jour et, pour certains repas, un nombre de personnes choisi. */
+export type PlannedDay = Record<MealKey, string> & {
+  people?: Partial<Record<MealKey, number>>
+}
+
+export type MealPlannerState = Record<DayKey, PlannedDay>
 
 export const PLANNER_STORAGE_KEY = 'carnet-recettes-weekly-planner'
 
@@ -76,7 +81,7 @@ export const MAIN_MEALS = MEALS.filter(
   (meal) => meal.key === 'lunch' || meal.key === 'dinner',
 )
 
-function createEmptyDay(): Record<MealKey, string> {
+function createEmptyDay(): PlannedDay {
   return { breakfast: '', lunch: '', snack: '', dinner: '', dessert: '' }
 }
 
@@ -110,7 +115,7 @@ export function getSavedPlanner(): MealPlannerState {
     // (déjeuner/dîner seulement) sont conservés, les nouveaux repas passent à ''.
     const parsed = JSON.parse(savedPlanner) as Record<
       string,
-      Partial<Record<MealKey, string>> | undefined
+      Partial<PlannedDay> | undefined
     >
 
     const result = createEmptyPlanner()
@@ -123,22 +128,49 @@ export function getSavedPlanner(): MealPlannerState {
   }
 }
 
+/**
+ * Pose une recette sur un repas (`''` le vide). `people` : nombre choisi pour ce
+ * repas ; sans lui, le repas suit « À table ». L'ancien nombre ne reste jamais.
+ */
+export function placeRecipe(
+  planner: MealPlannerState,
+  day: DayKey,
+  meal: MealKey,
+  recipeId: string,
+  people?: number | null,
+): MealPlannerState {
+  const { people: chosen = {}, ...meals } = planner[day]
+  const others = { ...chosen }
+  delete others[meal]
+  if (recipeId && people) others[meal] = people
+
+  return {
+    ...planner,
+    [day]: {
+      ...meals,
+      [meal]: recipeId,
+      ...(Object.keys(others).length > 0 ? { people: others } : {}),
+    },
+  }
+}
+
+/** « À table » vient de changer : il vaut pour tous les repas prévus. */
+export function forgetPeople(planner: MealPlannerState): MealPlannerState {
+  const next = { ...planner }
+  for (const { key } of DAYS) {
+    next[key] = { ...planner[key] }
+    delete next[key].people
+  }
+  return next
+}
+
 export function saveRecipeToPlanner(
   day: DayKey,
   meal: MealKey,
   recipeId: Recipe['id'],
+  people?: number | null,
 ) {
-  const currentPlanner = getSavedPlanner()
-
-  const nextPlanner: MealPlannerState = {
-    ...currentPlanner,
-    [day]: {
-      ...currentPlanner[day],
-      [meal]: String(recipeId),
-    },
-  }
-
-  persistPlanner(nextPlanner)
+  persistPlanner(placeRecipe(getSavedPlanner(), day, meal, String(recipeId), people))
 }
 
 /** Tous les IDs de recettes planifiées (tous jours, tous repas). */

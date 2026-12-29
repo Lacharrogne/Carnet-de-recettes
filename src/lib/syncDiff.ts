@@ -1,4 +1,11 @@
-import { DAYS, MEALS, type DayKey, type MealKey, type MealPlannerState } from './weeklyPlanner'
+import {
+  DAYS,
+  MEALS,
+  placeRecipe,
+  type DayKey,
+  type MealKey,
+  type MealPlannerState,
+} from './weeklyPlanner'
 import type { CookingHistory } from './cookingHistory'
 
 /**
@@ -12,6 +19,8 @@ import type { CookingHistory } from './cookingHistory'
 export type PlannerOp =
   | { type: 'set'; day: DayKey; meal: MealKey; recipeId: string }
   | { type: 'clear'; day: DayKey; meal: MealKey }
+  /** Nombre de personnes de ce repas ; `null` : il suit « À table ». */
+  | { type: 'people'; day: DayKey; meal: MealKey; recipeId: string; people: number | null }
 
 export type HistoryOp =
   | { type: 'set'; recipeId: string; count: number; lastCookedAt: string }
@@ -37,10 +46,19 @@ export function diffPlanner(
     for (const meal of MEALS) {
       const before = previous?.[day.key][meal.key] ?? ''
       const after = next[day.key][meal.key]
-      if (before === after) continue
 
-      if (after) {
-        ops.push({ type: 'set', day: day.key, meal: meal.key, recipeId: after })
+      // Une nouvelle recette repart sans nombre choisi (la base fait de même).
+      const known = before === after ? previous?.[day.key].people?.[meal.key] : undefined
+      const people = next[day.key].people?.[meal.key]
+      const peopleOps: PlannerOp[] =
+        after && known !== people
+          ? [{ type: 'people', day: day.key, meal: meal.key, recipeId: after, people: people ?? null }]
+          : []
+
+      if (before === after) {
+        ops.push(...peopleOps)
+      } else if (after) {
+        ops.push({ type: 'set', day: day.key, meal: meal.key, recipeId: after }, ...peopleOps)
       } else if (previous !== null) {
         // On ne vide un créneau que si on savait qu'il était rempli : sans état
         // de référence, on n'envoie aucune suppression.
@@ -85,10 +103,12 @@ export function diffHistory(
 }
 
 export function applyPlannerOp(planner: MealPlannerState, op: PlannerOp): MealPlannerState {
-  return {
-    ...planner,
-    [op.day]: { ...planner[op.day], [op.meal]: op.type === 'set' ? op.recipeId : '' },
+  if (op.type === 'people') {
+    // Le repas a changé ailleurs entre-temps : ce nombre ne le concerne plus.
+    if (planner[op.day][op.meal] !== op.recipeId) return planner
+    return placeRecipe(planner, op.day, op.meal, op.recipeId, op.people)
   }
+  return placeRecipe(planner, op.day, op.meal, op.type === 'set' ? op.recipeId : '')
 }
 
 export function applyHistoryOp(history: CookingHistory, op: HistoryOp): CookingHistory {

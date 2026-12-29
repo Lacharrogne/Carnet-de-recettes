@@ -387,6 +387,60 @@ test('la liste de courses suit le nombre de personnes et les repas prévus', asy
   await expect.poll(list).toEqual(['100 g champignons', '300 g riz (pris)'])
 })
 
+test('le nombre de personnes choisi sur la fiche suit partout', async ({ page, account }) => {
+  await page.route('**/auth/v1/user', async (route) => {
+    if (route.request().method() !== 'PUT') return route.fallback()
+    const { data } = route.request().postDataJSON() as { data: Record<string, unknown> }
+    const user = { ...account.session.user, user_metadata: data }
+    await route.fulfill({ json: user, headers: { 'access-control-allow-origin': '*' } })
+  })
+  account.rows('recipes')[0].servings = 2
+  const total = page.getByText(/Coût total estimé pour/)
+  const cost = async () => Number((await total.innerText()).match(/([\d,]+) €/)![1].replace(',', '.'))
+  const list = () => account.rows('shopping_list_items').map((row) => row.text).sort()
+
+  await page.goto('/recipes/7')
+  await expect(total).toContainText('pour 2 personnes')
+  const two = await cost()
+  const perPerson = await page.getByText('/ pers.', { exact: true }).locator('..').innerText()
+  const step = (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await step('−')
+  await expect(total).toContainText('pour 1 personne')
+  expect(Math.abs((await cost()) - two / 2)).toBeLessThanOrEqual(0.011)
+  await step('+')
+  await step('+')
+  await expect(total).toContainText('pour 3 personnes')
+  expect(Math.abs((await cost()) - two * 1.5)).toBeLessThanOrEqual(0.011)
+  await step('+')
+  await expect(total).toContainText('pour 4 personnes')
+  expect(Math.abs((await cost()) - two * 2)).toBeLessThanOrEqual(0.011)
+  await expect(page.getByText('/ pers.', { exact: true }).locator('..')).toHaveText(perPerson, { useInnerText: true })
+
+  await page.getByRole('button', { name: /Ajouter au planning/ }).click()
+  await expect.poll(list).toEqual(['400 g champignons', '600 g riz'])
+  await expect.poll(() => account.rows('meal_plan_entries')[0]?.people).toBe(4)
+
+  // Autre appareil : le nombre vient du compte.
+  await page.evaluate(() => {
+    localStorage.removeItem('carnet-recettes-weekly-planner')
+    localStorage.removeItem('cr-planner-synced')
+  })
+  await page.goto('/planning')
+  const screen = page.locator('.screen-planning')
+  await expect(screen.getByText(/· 4 pers\./)).toBeVisible()
+  await expect(screen.getByText('4 pers.', { exact: true })).toBeVisible()
+
+  // « À table » vaut pour tous les repas prévus.
+  await page.getByRole('slider', { name: 'À table' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(screen.getByText(/· 3 pers\./)).toBeVisible()
+  await expect.poll(list).toEqual(['300 g champignons', '450 g riz'])
+  await expect.poll(() => account.rows('meal_plan_entries')[0]?.people).toBe(null)
+
+  await screen.getByRole('link', { name: 'Risotto aux champignons', exact: true }).first().click()
+  await expect(total).toContainText('pour 3 personnes')
+})
+
 test('les articles habituels se remettent dans la liste en les touchant', async ({ page, account }) => {
   // « lait » était déjà dans la liste avant que la page ne retienne les habituels.
   account.tables.shopping_list_items = [

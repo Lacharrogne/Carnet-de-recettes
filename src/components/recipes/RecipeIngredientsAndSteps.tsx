@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { findLinkedRecipe } from '../../lib/recipeLinks'
 import type { Recipe } from '../../types/recipe'
 import { RecipeStepsSection } from './RecipeStepsSection'
-import type { Dispatch, SetStateAction } from 'react'
 
 type RecipeIngredientsAndStepsProps = {
   recipe: Recipe
@@ -11,7 +10,7 @@ type RecipeIngredientsAndStepsProps = {
   selectedServings: number
   increaseServings: () => void
   resetServings: () => void
-  setSelectedServings: Dispatch<SetStateAction<number>>
+  setSelectedServings: (value: number) => void
   scaledIngredients: string[]
   allRecipes: Recipe[]
   handleAddIngredientToShoppingList: (ingredient: string, index: number) => Promise<void>

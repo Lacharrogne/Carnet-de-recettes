@@ -6,7 +6,14 @@ import PlannerWeekGrid from '../components/planner/PlannerWeekGrid'
 import RecipeMiniCard from '../components/planner/RecipeMiniCard'
 import RecipePickerModal from '../components/planner/RecipePickerModal'
 import TableSizeCard from '../components/planner/TableSizeCard'
-import { getTableSize, plannedServings, saveTableSize } from '../lib/tableSize'
+import {
+  getTableSize,
+  mealPeople,
+  peopleLabel,
+  peopleOf,
+  plannedServings,
+  saveTableSize,
+} from '../lib/tableSize'
 import { saveAdvice } from '../lib/saveAdvice'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
@@ -17,6 +24,8 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import {
   PLANNER_CHANGE_EVENT,
   persistPlanner,
+  placeRecipe,
+  forgetPeople,
   MEALS,
   MAIN_MEALS,
   createEmptyPlanner,
@@ -243,6 +252,10 @@ export default function MealPlannerPage() {
 
   const weekCompletion = Math.round((mainPlannedMealsCount / 14) * 100)
 
+  const [tableSize, setTableSize] = useState(getTableSize)
+  const peopleFor = (day: DayKey, meal: MealKey, recipe: Recipe) =>
+    mealPeople(planner, day, meal, recipe, tableSize)
+
   // Bilan nutrition + coût de la semaine (estimation, par personne).
   const { blurNutrition } = useNutritionPreference()
   const weekNutrition = useMemo(() => {
@@ -252,6 +265,8 @@ export default function MealPlannerPage() {
     let fat = 0
     let cost = 0
     let counted = 0
+    // Coût des courses : chaque repas pour le nombre de personnes prévu.
+    let groceries = 0
 
     for (const recipeId of plannedRecipeIds) {
       const recipe = recipesById.get(recipeId)
@@ -268,8 +283,13 @@ export default function MealPlannerPage() {
       counted += 1
     }
 
-    return { kcal, prot, carb, fat, cost, counted }
-  }, [plannedRecipeIds, recipesById])
+    for (const recipe of uniquePlannedRecipes) {
+      groceries +=
+        getRecipeNutrition(recipe).costPerServing * plannedServings(planner, recipe, tableSize)
+    }
+
+    return { kcal, prot, carb, fat, cost, counted, groceries }
+  }, [plannedRecipeIds, recipesById, uniquePlannedRecipes, planner, tableSize])
 
   const nutritionDaysDivisor = Math.max(1, plannedDaysCount)
 
@@ -317,7 +337,6 @@ export default function MealPlannerPage() {
     setSuccessMessage('')
   }
 
-  const [tableSize, setTableSize] = useState(getTableSize)
   const tableTimer = useRef<number | undefined>(undefined)
 
   /** Curseur : on attend que le geste soit fini avant d'écrire. */
@@ -331,7 +350,8 @@ export default function MealPlannerPage() {
     clearMessages()
     try {
       await saveTableSize(size)
-      const current = getSavedPlanner()
+      const current = forgetPeople(getSavedPlanner())
+      savePlanner(current)
       await syncPlannedRecipes(
         uniquePlannedRecipes
           .filter((recipe) => isRecipeInPlanner(current, recipe.id))
@@ -423,13 +443,7 @@ export default function MealPlannerPage() {
     const { day, meal } = openPickerSlot
     const oldRecipeId = planner[day][meal]
 
-    const nextPlanner: MealPlannerState = {
-      ...planner,
-      [day]: {
-        ...planner[day],
-        [meal]: String(recipe.id),
-      },
-    }
+    const nextPlanner: MealPlannerState = placeRecipe(planner, day, meal, String(recipe.id))
 
     savePlanner(nextPlanner)
     closeRecipePicker()
@@ -462,13 +476,7 @@ export default function MealPlannerPage() {
       return
     }
 
-    const nextPlanner: MealPlannerState = {
-      ...planner,
-      [day]: {
-        ...planner[day],
-        [meal]: '',
-      },
-    }
+    const nextPlanner: MealPlannerState = placeRecipe(planner, day, meal, '')
 
     savePlanner(nextPlanner)
 
@@ -667,6 +675,7 @@ export default function MealPlannerPage() {
         estimatedIngredientsCount={estimatedIngredientsCount}
         planner={planner}
         recipesById={recipesById}
+        peopleFor={peopleFor}
         days={DAYS}
         meals={MEALS}
       />
@@ -848,6 +857,14 @@ export default function MealPlannerPage() {
                       </p>
                     </div>
                   </div>
+
+                  <p className="mt-3 text-sm font-semibold text-stone-600">
+                    Pour toutes les personnes prévues&nbsp;:{' '}
+                    <span className="font-black text-stone-900">
+                      {formatEuro(weekNutrition.groceries)}
+                    </span>{' '}
+                    sur la semaine
+                  </p>
 
                   {!blurNutrition && (
                     <>
@@ -1092,6 +1109,7 @@ export default function MealPlannerPage() {
                 <RecipeMiniCard
                   key={recipe.id}
                   recipe={recipe}
+                  people={peopleLabel(peopleOf(planner, recipe, tableSize))}
                   getRecipeImage={getRecipeImage}
                 />
               ))}
@@ -1105,6 +1123,7 @@ export default function MealPlannerPage() {
           meals={MEALS}
           planner={planner}
           recipesById={recipesById}
+          peopleFor={peopleFor}
           getRecipeImage={getRecipeImage}
           onPick={(day, meal) => openRecipePicker({ day, meal })}
           onRemove={handleRemoveMainRecipe}
