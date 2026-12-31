@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { askAccount } from '../../lib/accountReasons'
 
 import { useAuth } from '../../context/useAuth'
 import { useEntitlement } from '../../lib/useEntitlement'
@@ -34,6 +35,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
   const { user } = useAuth()
   const { hasAccess } = useEntitlement()
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
 
   const [open, setOpen] = useState(false)
   const [place, setPlace] = useState({ width: PANEL_WIDTH, left: 0 })
@@ -69,7 +71,7 @@ export default function AddToCollectionMenu({ recipeId }: { recipeId: number }) 
     }
 
     if (!user) {
-      navigate('/auth')
+      navigate(askAccount('/collections', pathname + search))
       return
     }
 

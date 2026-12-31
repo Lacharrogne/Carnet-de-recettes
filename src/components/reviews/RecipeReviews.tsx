@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import Alert from '../ui/Alert'
 import Button from '../ui/Button'
 import { useDialogs } from '../../context/dialogContext'
 import { RowsSkeleton } from '../ui/Skeleton'
 import Textarea from '../ui/Textarea'
+import { askAccount } from '../../lib/accountReasons'
 import { useAuth } from '../../context/useAuth'
 import { getProfile, type UserProfile } from '../../services/profiles'
 import { releaseRecipeImage, uploadRecipeImage } from '../../services/recipes'
@@ -66,6 +68,7 @@ async function loadProfilesForReviews(reviews: RecipeReview[]) {
 }
 
 export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
+  const { pathname, search } = useLocation()
   const { confirm } = useDialogs()
   const { user } = useAuth()
   const userId = user?.id
@@ -637,8 +640,8 @@ export default function RecipeReviews({ recipeId }: RecipeReviewsProps) {
             autres utilisateurs.
           </p>
 
-          <Button to="/auth" className="mt-4">
-            Se connecter
+          <Button to={askAccount('/avis-recette', pathname + search)} className="mt-4">
+            Donner mon avis
           </Button>
         </div>
       )}

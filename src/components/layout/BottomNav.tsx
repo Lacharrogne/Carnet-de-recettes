@@ -1,6 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
 
-import { useAuth } from '../../context/useAuth'
 import { PlusIcon } from '../ui/NavDrawer'
 import { useEntitlement } from '../../lib/useEntitlement'
 
@@ -30,7 +29,6 @@ function tabClass({ isActive }: { isActive: boolean }) {
 
 // Barre d'onglets fixe, mobile uniquement : l'accès rapide "vraie app".
 export default function BottomNav() {
-  const { user } = useAuth()
   const { hasAccess } = useEntitlement()
   const locked = !hasAccess
 
@@ -41,7 +39,7 @@ export default function BottomNav() {
 
   const rightTabs: Tab[] = [
     { to: '/shopping-list', emoji: '🛒', label: 'Courses', premium: true },
-    { to: user ? '/profile' : '/auth', emoji: '👤', label: 'Profil' },
+    { to: '/profile', emoji: '👤', label: 'Profil' },
   ]
 
   return (

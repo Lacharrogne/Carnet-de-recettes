@@ -210,7 +210,7 @@ test('le profil s’enregistre même sans bio', async ({ page, account }) => {
   account.tables.profiles = [{ user_id: USER_ID, username: 'Alex', bio: null, avatar_url: null, role: 'user' }]
   await page.goto('/profile')
   await page.getByRole('button', { name: 'Modifier le profil' }).click()
-  await page.getByPlaceholder(/^Exemple : Julie/).fill('Sam')
+  await page.getByPlaceholder(/^Ex : Julie/).fill('Sam')
   await page.getByRole('button', { name: 'Enregistrer le profil' }).click()
   await expect.poll(() => account.rows('profiles')[0]?.username).toBe('Sam')
 })
@@ -753,4 +753,93 @@ test('le frigo ne prend pas le lait concentré pour du lait', async ({ page, acc
   await expect(column('Vous avez déjà')).toHaveText(['50 g d’oignon rouge', '2 œufs'])
   await expect(column('Il manque')).toHaveText(['250 g de lait concentré sucré', '2 pâte feuilletée pur beurre'])
   await expect(page.getByText(/quantités disponibles ne sont pas vérifiées/)).toBeVisible()
+})
+
+/** Répond à l'inscription et à la connexion, et garde ce qui a été envoyé. */
+async function answerAuth(page: Page, account: { session: unknown }) {
+  const sent: Record<string, unknown>[] = []
+  await page.route(/\/auth\/v1\/(signup|token)/, async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown> | null
+    const isSignUp = route.request().url().includes('/signup')
+    if (isSignUp && body) sent.push(body)
+    await route.fulfill({
+      status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+      // Inscription : l'adresse reste à confirmer, comme sur la vraie base.
+      body: JSON.stringify(isSignUp ? { id: USER_ID, aud: 'authenticated', email: 'julie@exemple.fr', identities: [{ id: '1' }] } : account.session),
+    })
+  })
+  return sent
+}
+
+test('aucun compte ne se crée sans accepter les conditions', async ({ page, account }) => {
+  await page.addInitScript(() => window.localStorage.clear())
+  const sent = await answerAuth(page, account)
+  await page.goto('/auth?inscription')
+  const terms = page.getByRole('checkbox', { name: /J’accepte les conditions d’utilisation et la politique de confidentialité/ })
+  const create = page.locator('form button[type=submit]')
+  for (const [name, href] of [['conditions d’utilisation', 'https://lescarnets.app/#cgu'], ['politique de confidentialité', 'https://lescarnets.app/#confidentialite']]) {
+    const link = page.locator('form').getByRole('link', { name })
+    await expect(link).toHaveAttribute('href', href)
+    await expect(link).toHaveAttribute('target', '_blank')
+  }
+  await page.locator('input[autocomplete="nickname"]').fill('Julie')
+  await page.locator('input[type=email]').fill('julie@exemple.fr')
+  const password = page.getByPlaceholder('Minimum 6 caractères')
+  await password.fill('secret1')
+
+  await expect(terms).not.toBeChecked()
+  await expect(create).toBeDisabled()
+  await password.press('Enter')
+  // Même en forçant l'envoi du formulaire, rien ne part.
+  await page.locator('form').evaluate((form) => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+  await expect(page.getByText(/^Acceptez les conditions d’utilisation/)).toBeVisible()
+  expect(sent).toEqual([])
+
+  await terms.check()
+  await create.click()
+  await expect(page.getByText(/^Compte créé/)).toBeVisible()
+  expect(sent).toHaveLength(1)
+  expect(sent[0].data).toMatchObject({ terms_version: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })
+})
+
+for (const width of [375, 1440]) {
+  test(`une page réservée dit pourquoi, puis on y revient après connexion (${width} px)`, async ({ page, account }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.addInitScript(() => window.localStorage.clear())
+    await answerAuth(page, account)
+    await page.goto('/planning')
+    await expect(page.getByRole('heading', { name: 'Créez votre carnet pour préparer vos repas de la semaine' })).toBeVisible()
+    const signUp = page.locator('main').getByRole('link', { name: 'Créer mon carnet' })
+    const signIn = page.locator('main').getByRole('link', { name: 'J’ai déjà un compte' })
+    await expect(signUp).toBeInViewport({ ratio: 1 })
+    await expect(signIn).toBeInViewport({ ratio: 1 })
+    const [a, b] = [await signUp.boundingBox(), await signIn.boundingBox()]
+    expect([a?.width, a?.height]).toEqual([b?.width, b?.height])
+    expect(await signUp.getAttribute('class')).toBe(await signIn.getAttribute('class'))
+
+    await signUp.click()
+    await expect(page.locator('input[autocomplete="new-password"]')).toBeVisible()
+    await page.goto('/planning')
+    await signIn.click()
+    await page.locator('input[type=email]').fill('julie@exemple.fr')
+    await page.locator('input[autocomplete="current-password"]').fill('secret1')
+    await page.locator('form button[type=submit]').click()
+    await expect(page).toHaveURL(/\/planning$/)
+    await expect(page.getByRole('heading', { name: 'Créez votre carnet pour préparer vos repas de la semaine' })).toHaveCount(0)
+    await expect(page.locator('main h1:visible').first()).toBeVisible()
+  })
+}
+
+test('ajouter un favori sans compte dit pourquoi, puis ramène à la recette', async ({ page, account }) => {
+  await page.addInitScript(() => window.localStorage.clear())
+  await answerAuth(page, account)
+  const { id } = account.rows('recipes')[0]
+  await page.goto(`/recipes/${id}`)
+  await page.getByRole('button', { name: /favori/i }).first().click()
+  await expect(page.getByRole('heading', { name: 'Créez votre carnet pour garder vos recettes favorites' })).toBeVisible()
+  await page.getByRole('link', { name: 'J’ai déjà un compte' }).click()
+  await page.locator('input[type=email]').fill('julie@exemple.fr')
+  await page.locator('input[autocomplete="current-password"]').fill('secret1')
+  await page.locator('form button[type=submit]').click()
+  await expect(page).toHaveURL(new RegExp(`/recipes/${id}$`))
 })
