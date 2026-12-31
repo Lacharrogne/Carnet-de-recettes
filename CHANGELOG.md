@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-31
 
+### « Communauté » ne montre plus que les recettes partagées, compteurs compris (#119)
+
+- **Ce qui change** : dans Recettes, « Communauté » ne contient que les recettes partagées avec tous. « Mes recettes » contient toutes celles de la personne. Les compteurs des familles, « Voir toutes les recettes » et les familles de l'accueil suivent l'onglet choisi. Dans « Communauté », si une de ses recettes non partagées correspond à la recherche, une ligne le dit et mène à « Mes recettes ».
+- **Pourquoi** : l'onglet affichait tout ce que la personne avait le droit de lire, donc ses recettes privées et celles réservées par ses amis. On pouvait croire sa recette privée visible par tous. Elle ne l'était pas : seule la personne la voyait.
+- **À savoir** : une recette réservée aux amis se trouve dans « Amis ». La règle est dans `useShownRecipes`. L'accès lui-même est décidé par la base et testé dans vitrine-carnet (#79).
+
 ### Nouvelle version des conditions envoyée à l'inscription (#118)
 
 - **Ce qui change** : l'inscription envoie la version `2026-12-31` au lieu de `2026-12-29`.

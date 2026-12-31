@@ -701,6 +701,8 @@ test('une recette pour les amis reste privée pour les autres', async ({ page, a
     { ...risotto, id: 21, user_id: STRANGER, title: 'Soupe de Paul' },
   ]
   await page.goto('/recipes?vue=toutes')
+  await expect(page.getByText('0 recette trouvée')).toBeVisible()
+  await page.getByRole('radio', { name: 'Amis' }).click()
   await expect(page.locator('article h3')).toHaveText(['Quiche de Léa'])
 })
 
@@ -842,4 +844,44 @@ test('ajouter un favori sans compte dit pourquoi, puis ramène à la recette', a
   await page.locator('input[autocomplete="current-password"]').fill('secret1')
   await page.locator('form button[type=submit]').click()
   await expect(page).toHaveURL(new RegExp(`/recipes/${id}$`))
+})
+
+test('« Communauté » et ses compteurs ne comptent que les recettes partagées', async ({ page, account }) => {
+  const [risotto] = account.rows('recipes')
+  const OTHER = '33333333-3333-4333-8333-333333333333'
+  const dessert = { ...risotto, category: 'Sucré' }
+  account.tables.recipes = [
+    { ...dessert, id: 1, title: 'Tarte privée', status: 'draft' },
+    { ...dessert, id: 2, title: 'Tarte pour mes amis', status: 'draft', shared_with_friends: true },
+    { ...dessert, id: 3, title: 'Tarte partagée', status: 'published' },
+    { ...dessert, id: 4, title: 'Tarte de Paul', status: 'published', user_id: OTHER },
+  ]
+  const family = page.locator('main').locator('a, button').filter({ has: page.getByRole('heading', { name: /^Desserts?/ }) })
+  const titles = page.locator('main article h3')
+
+  // Accueil : le compteur annonce ce que le lien montre.
+  await page.goto('/')
+  await expect(family).toContainText('2 recettes')
+  await family.click()
+  await expect(titles).toHaveText(['Tarte de Paul', 'Tarte partagée'])
+  await expect(page.getByText('2 recettes trouvées')).toBeVisible()
+
+  await page.goto('/recipes')
+  await expect(family).toContainText('2 recettes')
+  await expect(page.getByRole('button', { name: 'Voir toutes les recettes (2)' })).toBeVisible()
+  await expect(page.getByText('Tarte privée')).toHaveCount(0)
+
+  // Une recherche dans « Communauté » dit où sont les siennes.
+  await page.getByLabel('Rechercher une recette').fill('privée')
+  await expect(page.getByText('Une de vos recettes non partagées correspond aussi.')).toBeVisible()
+  await expect(titles).toHaveCount(0)
+  await page.getByRole('button', { name: 'Voir dans Mes recettes' }).click()
+  await expect(titles).toHaveText(['Tarte privée'])
+
+  await page.getByLabel('Effacer la recherche').click()
+  await expect(titles).toHaveText(['Tarte partagée', 'Tarte pour mes amis', 'Tarte privée'])
+  await expect(page.getByText('3 recettes trouvées')).toBeVisible()
+  // L'accueil suit l'onglet choisi.
+  await page.goto('/')
+  await expect(family).toContainText('3 recettes')
 })

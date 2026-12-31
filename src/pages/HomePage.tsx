@@ -20,6 +20,7 @@ import { useAuth } from '../context/useAuth'
 import { getCategoryBurst, getHomeCardStyle } from '../data/categoryStyles'
 import { RECIPE_CATEGORIES } from '../data/recipeOptions'
 import { getProfile } from '../services/profiles'
+import { useShownRecipes } from '../lib/useShownRecipes'
 import { getMyRecipes, getRecipesWithMine } from '../services/recipes'
 import { getRecipeRatings } from '../services/reviews'
 import type { RecipeRating } from '../lib/recipeRatings'
@@ -106,6 +107,8 @@ export default function HomePage() {
   const entitlement = useEntitlement()
 
   const [recipes, setRecipes] = useState<Recipe[]>([])
+  // Même onglet que la page Recettes, où mènent les familles.
+  const { shownRecipes } = useShownRecipes(recipes)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -248,7 +251,7 @@ export default function HomePage() {
 
   const categoriesWithCount = useMemo(() => {
     return RECIPE_CATEGORIES.map((category) => {
-      const count = recipes.filter(
+      const count = shownRecipes.filter(
         (recipe) => matchesCategory(recipe, category.value),
       ).length
 
@@ -257,7 +260,7 @@ export default function HomePage() {
         count,
       }
     })
-  }, [recipes])
+  }, [shownRecipes])
 
   function launchRandomRecipe() {
     if (recipes.length === 0 || randomizing) return

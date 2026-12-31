@@ -3,8 +3,8 @@ import type { Recipe } from '../types/recipe'
 /**
  * Visibilité des recettes affichées dans « Toutes les recettes ».
  *
- * - community : toute la communauté (par défaut).
- * - mine      : uniquement mes recettes.
+ * - community : les recettes partagées avec tous, les miennes comprises (par défaut).
+ * - mine      : toutes mes recettes, privées comprises.
  * - friends   : mes recettes + celles de tous mes amis.
  * - friend    : mes recettes + celles d'un ami précis (`friendId`).
  *
@@ -99,6 +99,6 @@ export function recipeMatchesVisibility(
       return isMine || (author !== null && friendIds.has(author))
     case 'community':
     default:
-      return true
+      return recipe.status === 'published'
   }
 }

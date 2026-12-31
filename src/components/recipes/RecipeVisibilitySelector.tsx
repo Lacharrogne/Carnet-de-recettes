@@ -132,8 +132,8 @@ export default function RecipeVisibilitySelector({
             Recettes affichées
           </h2>
           <p className="mt-2 text-stone-600">
-            Choisissez ce que vous voyez dans «&nbsp;Toutes les recettes&nbsp;» : toute la
-            communauté, seulement les vôtres, ou celles de vos amis.
+            Choisissez ce que vous voyez dans «&nbsp;Toutes les recettes&nbsp;» : les
+            recettes partagées avec tous, toutes les vôtres, ou celles de vos amis.
           </p>
         </div>
 

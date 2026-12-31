@@ -19,7 +19,7 @@ import { RECIPE_CATEGORIES, RECIPE_DIFFICULTIES } from '../data/recipeOptions'
 import RecipeVisibilitySelector from '../components/recipes/RecipeVisibilitySelector'
 import { useAuth } from '../context/useAuth'
 import { useRecipeVisibility } from '../context/useRecipeVisibility'
-import { recipeMatchesVisibility } from '../lib/recipeVisibility'
+import { useShownRecipes } from '../lib/useShownRecipes'
 import {
   filterCatalog,
   MAX_TIME_OPTIONS,
@@ -39,7 +39,6 @@ import { buildTasteProfile, recommendRecipes } from '../lib/recommendations'
 import { useFavorites } from '../context/useFavorites'
 import { getRecipesWithMine } from '../services/recipes'
 import {
-  getFriends,
   getProfilesByUserIds,
   type SocialProfile,
 } from '../services/social'
@@ -76,47 +75,9 @@ export default function RecipesPage() {
   const [showTags, setShowTags] = useState(selectedTags.length > 0)
 
   const { user } = useAuth()
-  const { visibility, setVisibility } = useRecipeVisibility()
-  const [fetchedFriends, setFetchedFriends] = useState<SocialProfile[]>([])
-  // Un visiteur déconnecté n'a pas d'amis : on le déduit, plutôt que de vider
-  // l'état depuis un effet.
-  const friends = useMemo(
-    () => (user ? fetchedFriends : []),
-    [user, fetchedFriends],
-  )
-
-  // Vue par défaut réinterprétée « communauté » pour un visiteur non connecté
-  // (les modes « mes recettes » / « amis » n'ont alors pas de sens).
-  const effectiveVisibility = useMemo(
-    () =>
-      user ? visibility : ({ mode: 'community', friendId: null } as const),
-    [user, visibility],
-  )
-
-  const friendIds = useMemo(
-    () => new Set(friends.map((friend) => friend.user_id)),
-    [friends],
-  )
-
-  useEffect(() => {
-    if (!user) return
-
-    let ignore = false
-
-    getFriends(user.id)
-      .then((data) => {
-        if (!ignore) {
-          setFetchedFriends(data)
-        }
-      })
-      .catch((error) => {
-        console.error(error)
-      })
-
-    return () => {
-      ignore = true
-    }
-  }, [user])
+  const { setVisibility } = useRecipeVisibility()
+  // L'onglet « Communauté / Mes recettes / Amis » s'applique à toute la page.
+  const { shownRecipes, visibility, friends } = useShownRecipes(recipes)
 
   const selectedCategory =
     RECIPE_CATEGORIES.find((category) => category.value === filters.category) ??
@@ -237,19 +198,6 @@ export default function RecipesPage() {
     return hasAuthor ? fetchedAuthors : new Map<string, SocialProfile>()
   }, [recipes, fetchedAuthors])
 
-  // Le choix « Communauté / Mes recettes / Amis » s'applique à toute la page.
-  const shownRecipes = useMemo(() => {
-    if (effectiveVisibility.mode === 'community') return recipes
-    return recipes.filter((recipe) =>
-      recipeMatchesVisibility(
-        recipe,
-        effectiveVisibility,
-        user?.id ?? null,
-        friendIds,
-      ),
-    )
-  }, [recipes, effectiveVisibility, user, friendIds])
-
   const categoriesWithCount = useMemo(
     () =>
       RECIPE_CATEGORIES.map((category) => ({
@@ -279,9 +227,17 @@ export default function RecipesPage() {
     [shownRecipes, filters, debouncedSearch, othersRatings],
   )
 
+  // Une recette privée n'est pas dans « Communauté » : on dit où la trouver.
+  const unsharedCount = useMemo(() => {
+    if (visibility.mode !== 'community') return 0
+    const mine = recipes.filter((recipe) => recipe.userId === user?.id && recipe.status !== 'published')
+    const { sure, toCheck } = filterCatalog(mine, { ...filters, search: debouncedSearch }, othersRatings)
+    return sure.length + toCheck.length
+  }, [recipes, visibility, user, filters, debouncedSearch, othersRatings])
+
   const showResults =
     showsResults({ ...filters, search: debouncedSearch }) ||
-    effectiveVisibility.mode !== 'community'
+    visibility.mode !== 'community'
 
   const featured = useMemo(() => pickFeatured(shownRecipes, othersRatings), [shownRecipes, othersRatings])
 
@@ -305,12 +261,12 @@ export default function RecipesPage() {
       [...favoriteRecipes, ...cookedRecipes].map((recipe) => recipe.id),
     )
 
-    return recommendRecipes(recipes, profile, excludeIds, 6)
-  }, [recipes, cookingHistory, isFavorite])
+    return recommendRecipes(shownRecipes, profile, excludeIds, 6)
+  }, [recipes, shownRecipes, cookingHistory, isFavorite])
 
   // « Tes recettes fétiches » : les plus cuisinées (historique local).
   const favoriteCookedRecipes = useMemo(() => {
-    return recipes
+    return shownRecipes
       .filter((recipe) => (cookingHistory[String(recipe.id)]?.count ?? 0) > 0)
       .sort(
         (a, b) =>
@@ -318,7 +274,7 @@ export default function RecipesPage() {
           (cookingHistory[String(a.id)]?.count ?? 0),
       )
       .slice(0, 3)
-  }, [recipes, cookingHistory])
+  }, [shownRecipes, cookingHistory])
 
   function toggleDiet(diet: DietKey) {
     changeFilters({
@@ -332,8 +288,8 @@ export default function RecipesPage() {
   // (ajustement d'état pendant le rendu, sans effet).
   const filtersKey = [
     JSON.stringify(writeCatalogFilters({ ...filters, search: debouncedSearch })),
-    effectiveVisibility.mode,
-    effectiveVisibility.friendId,
+    visibility.mode,
+    visibility.friendId,
   ].join('|')
 
   const [paginationKey, setPaginationKey] = useState(filtersKey)
@@ -857,6 +813,23 @@ export default function RecipesPage() {
                 </button>
               }
             />
+
+            {unsharedCount > 0 && (
+              <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-4">
+                <p className="font-semibold text-stone-700">
+                  {unsharedCount > 1
+                    ? `${unsharedCount} de vos recettes non partagées correspondent aussi.`
+                    : 'Une de vos recettes non partagées correspond aussi.'}
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setVisibility({ mode: 'mine', friendId: null })}
+                >
+                  Voir dans Mes recettes
+                </Button>
+              </div>
+            )}
 
             {filteredRecipes.length === 0 && recipesToCheck.length > 0 ? (
               <p className="font-semibold text-stone-700">
