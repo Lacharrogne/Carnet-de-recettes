@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-31
 
+### Nouvelle version des conditions envoyée à l'inscription (#118)
+
+- **Ce qui change** : l'inscription envoie la version `2026-12-31` au lieu de `2026-12-29`.
+- **Pourquoi** : la politique de confidentialité de lescarnets.app a changé ce jour-là (vitrine-carnet #78) : elle cite la date et la version des conditions acceptées.
+
 ### Conditions à accepter à l'inscription, et une page réservée dit pourquoi (#117)
 
 - **Ce qui change** : créer un compte demande de cocher « J'accepte les conditions d'utilisation et la politique de confidentialité » ; la version acceptée part avec l'inscription. Le champ du mot de passe indique « Minimum 6 caractères ». Un visiteur qui ouvre une page réservée (planning, courses, frigo, favoris, collections, profil…) ou fait un geste réservé (favori, note, avis, copie) voit pourquoi il faut un compte, avec deux boutons identiques : « Créer mon carnet » et « J'ai déjà un compte ». Après connexion, il revient où il était. Exemple de pseudo : « Ex : Julie, Cuisine du dimanche... ».
