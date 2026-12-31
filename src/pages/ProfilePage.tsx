@@ -381,7 +381,7 @@ export default function ProfilePage() {
                 <input
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  placeholder="Exemple : Julie, Cuisine du dimanche..."
+                  placeholder="Ex : Julie, Cuisine du dimanche..."
                   className="pop-field"
                 />
               </div>

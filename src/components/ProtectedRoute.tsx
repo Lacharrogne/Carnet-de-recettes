@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
+import { accountReason } from '../lib/accountReasons'
+import { AccountNeeded } from './AccountNeeded'
 
 export default function ProtectedRoute({
   children,
@@ -9,6 +11,7 @@ export default function ProtectedRoute({
   children: ReactNode
 }) {
   const { user, loading } = useAuth()
+  const { pathname, search } = useLocation()
 
   if (loading) {
     return (
@@ -19,7 +22,7 @@ export default function ProtectedRoute({
   }
 
   if (!user) {
-    return <Navigate to="/auth" replace />
+    return <AccountNeeded reason={accountReason(pathname)} from={pathname + search} />
   }
 
   return <>{children}</>

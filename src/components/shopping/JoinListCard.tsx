@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../../context/useAuth'
+import { authLinks } from '../../lib/returnPath'
 import { shareRefusal } from '../../lib/listSharing'
 import { saveAdvice } from '../../lib/saveAdvice'
 import { forgetInvite } from '../../lib/shoppingShares'
@@ -10,6 +11,8 @@ import { useListSharing } from '../../lib/useListSharing'
 import { acceptListInvite } from '../../services/shoppingShares'
 import Alert from '../ui/Alert'
 import Button from '../ui/Button'
+
+const { signUp, signIn } = authLinks('/shopping-list')
 
 /** Invitation ouverte par un lien : visible sur toutes les pages jusqu'à la réponse. */
 export default function JoinListCard() {
@@ -61,7 +64,10 @@ export default function JoinListCard() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           {!user ? (
-            <Button to="/auth">Se connecter</Button>
+            <>
+              <Button to={signUp}>Créer mon carnet</Button>
+              <Button to={signIn}>J’ai déjà un compte</Button>
+            </>
           ) : (
             !isOver && (
               <Button type="button" disabled={isJoining} onClick={() => void join(invite)}>

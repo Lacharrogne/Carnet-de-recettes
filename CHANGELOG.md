@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-31
+
+### Conditions à accepter à l'inscription, et une page réservée dit pourquoi (#117)
+
+- **Ce qui change** : créer un compte demande de cocher « J'accepte les conditions d'utilisation et la politique de confidentialité » ; la version acceptée part avec l'inscription. Le champ du mot de passe indique « Minimum 6 caractères ». Un visiteur qui ouvre une page réservée (planning, courses, frigo, favoris, collections, profil…) ou fait un geste réservé (favori, note, avis, copie) voit pourquoi il faut un compte, avec deux boutons identiques : « Créer mon carnet » et « J'ai déjà un compte ». Après connexion, il revient où il était. Exemple de pseudo : « Ex : Julie, Cuisine du dimanche... ».
+- **Pourquoi** : le formulaire ne mentionnait pas les conditions, contrairement à celui de lescarnets.app, et un visiteur arrivait sur « Heureux de vous revoir ! » sans explication.
+- **À savoir** : la version vit dans `src/lib/terms.ts`, identique dans les 4 dépôts. La base note la date et refuse un compte sans acceptation une fois la migration `0039` (vitrine-carnet) passée. Les comptes créés avant n'ont pas d'acceptation enregistrée. Si l'e-mail de confirmation est ouvert sur un autre appareil, la connexion se fait sans retour à la page demandée.
+
 ## 2026-12-29
 
 ### Miam sur la liste finie, les favoris vides et le frigo sans résultat (#116)

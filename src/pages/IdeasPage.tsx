@@ -7,6 +7,7 @@ import EmptyState from '../components/ui/EmptyState'
 import Select from '../components/ui/Select'
 import { RowsSkeleton } from '../components/ui/Skeleton'
 import { useAuth } from '../context/useAuth'
+import { authLinks } from '../lib/returnPath'
 import { getProfile, type UserProfile } from '../services/profiles'
 import {
   createSiteIdea,
@@ -14,6 +15,8 @@ import {
   getSiteIdeas,
   type SiteIdea,
 } from '../services/siteIdeas'
+
+const { signUp, signIn } = authLinks('/ideas')
 
 const IDEA_CATEGORIES = [
   {
@@ -320,7 +323,7 @@ export default function IdeasPage() {
             ) : (
               <div className="mt-5 p-5 rounded-2xl border border-stone-200 bg-white">
                 <p className="font-bold text-stone-900">
-                  Connectez-vous pour proposer une idée.
+                  Il faut un compte pour proposer une idée.
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-stone-600">
@@ -328,9 +331,10 @@ export default function IdeasPage() {
                   utilisateurs voient qui les propose.
                 </p>
 
-                <Button to="/auth" className="mt-4">
-                  Se connecter
-                </Button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button to={signUp}>Créer mon carnet</Button>
+                  <Button to={signIn}>J’ai déjà un compte</Button>
+                </div>
               </div>
             )}
           </div>

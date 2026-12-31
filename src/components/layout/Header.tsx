@@ -7,6 +7,7 @@ import { useEntitlement } from '../../lib/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../../config/subscription'
 import { VITRINE_URL } from '../../config/site'
 import { RECIPE_CATEGORIES } from '../../data/recipeOptions'
+import { authLinks, readReturnPath } from '../../lib/returnPath'
 import { leaveAccount } from '../../lib/leaveAccount'
 import { useToast } from '../../context/useToast'
 import { getProfile, type UserProfile } from '../../services/profiles'
@@ -123,6 +124,10 @@ function MenuRow({
 export default function Header() {
   const navigate = useNavigate()
   const location = useLocation()
+  // Après connexion, retour à la page où l'on était.
+  const { signIn } = authLinks(
+    location.pathname === '/auth' ? readReturnPath(location.search) : location.pathname + location.search,
+  )
   const { user } = useAuth()
   const { hasAccess } = useEntitlement()
   const locked = !hasAccess
@@ -358,7 +363,7 @@ export default function Header() {
               </PopDropdown>
             </div>
           ) : (
-            <Link to="/auth" className="pop-btn pop-btn-secondary hidden lg:inline-flex">
+            <Link to={signIn} className="pop-btn pop-btn-secondary hidden lg:inline-flex">
               Se connecter
             </Link>
           )}
@@ -425,7 +430,7 @@ export default function Header() {
                 {accountActions}
               </>
             ) : (
-              <Link to="/auth" onClick={closeMenu} className="pop-menu-item">
+              <Link to={signIn} onClick={closeMenu} className="pop-menu-item">
                 <span className="pop-menu-icon">👤</span>
                 Se connecter
               </Link>

@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 
 import { useAuth } from '../context/useAuth'
+import { accountReason } from '../lib/accountReasons'
 import { useEntitlement } from '../lib/useEntitlement'
+import { AccountNeeded } from './AccountNeeded'
 import PremiumLockScreen from './PremiumLockScreen'
 
 /**
@@ -16,6 +18,7 @@ import PremiumLockScreen from './PremiumLockScreen'
 export default function PremiumRoute({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth()
   const { hasAccess, loading: entitlementLoading } = useEntitlement()
+  const { pathname, search } = useLocation()
 
   if (authLoading || entitlementLoading) {
     return (
@@ -26,7 +29,7 @@ export default function PremiumRoute({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    return <Navigate to="/auth" replace />
+    return <AccountNeeded reason={accountReason(pathname)} from={pathname + search} />
   }
 
   if (!hasAccess) {

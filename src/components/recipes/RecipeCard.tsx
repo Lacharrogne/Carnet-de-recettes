@@ -1,6 +1,7 @@
 import { STATUS_BADGES } from '../../lib/recipeStatus'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { askAccount } from '../../lib/accountReasons'
 
 import { useAuth } from '../../context/useAuth'
 import { useEntitlement } from '../../lib/useEntitlement'
@@ -35,6 +36,7 @@ export default function RecipeCard({
   onFavoriteChange,
 }: RecipeCardProps) {
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
   const { user } = useAuth()
   const { hasAccess } = useEntitlement()
   const { isFavorite, toggleFavorite } = useFavorites()
@@ -85,7 +87,7 @@ export default function RecipeCard({
 
   async function handleFavoriteClick() {
     if (!user) {
-      navigate('/auth')
+      navigate(askAccount('/favorites', pathname + search))
       return
     }
 

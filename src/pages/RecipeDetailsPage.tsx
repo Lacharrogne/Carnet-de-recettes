@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { askAccount } from '../lib/accountReasons'
 
 import PrintableRecipeSheet from '../components/recipes/PrintableRecipeSheet'
 import RecipeCard from '../components/recipes/RecipeCard'
@@ -75,6 +76,7 @@ export default function RecipeDetailsPage() {
   const { showToast } = useToast()
   const { id } = useParams()
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
   const { user } = useAuth()
   const { hasAccess } = useEntitlement()
   const { history: cookingHistory, recordCooked, undoCooked } =
@@ -360,7 +362,7 @@ export default function RecipeDetailsPage() {
 
   async function handleToggleFavorite() {
     if (!user) {
-      navigate('/auth')
+      navigate(askAccount('/favorites', pathname + search))
       return
     }
 
@@ -422,7 +424,7 @@ export default function RecipeDetailsPage() {
 
   async function handleSaveNote() {
     if (!user) {
-      navigate('/auth')
+      navigate(askAccount('/note', pathname + search))
       return
     }
 
@@ -453,7 +455,7 @@ export default function RecipeDetailsPage() {
 
   async function handleDuplicate() {
     if (!user) {
-      navigate('/auth')
+      navigate(askAccount('/copie', pathname + search))
       return
     }
 
@@ -484,7 +486,7 @@ export default function RecipeDetailsPage() {
     index: number,
   ) {
     if (!user) {
-      navigate('/auth')
+      navigate(askAccount('/shopping-list', pathname + search))
       return
     }
 
@@ -523,7 +525,7 @@ export default function RecipeDetailsPage() {
 
   async function handleAddRecipeToPlanning() {
     if (!user) {
-      navigate('/auth')
+      navigate(askAccount('/planning', pathname + search))
       return
     }
 

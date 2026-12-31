@@ -1,10 +1,16 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { AccountNeeded } from '../components/AccountNeeded'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
+import { TermsCheckbox } from '../components/ui/TermsCheckbox'
 import { VITRINE_URL } from '../config/site'
+import { useAuth } from '../context/useAuth'
 import { APP_NAME, LOGO_SRC } from '../data/brand'
+import { accountReason } from '../lib/accountReasons'
 import { authErrorMessage } from '../lib/authErrors'
+import { readReturnPath } from '../lib/returnPath'
+import { acceptedTerms, TERMS_NEEDED } from '../lib/terms'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { supabase } from '../lib/supabase'
 
@@ -24,8 +30,18 @@ function wantsSignUp() {
   return new URLSearchParams(window.location.search).has('inscription')
 }
 
+/** `/auth?pour=…` : un geste demande un compte (favori, note…), on dit d'abord pourquoi. */
 export default function AuthPage() {
+  const { search } = window.location
+  const wanted = new URLSearchParams(search).get('pour')
+  if (wanted) return <AccountNeeded reason={accountReason(wanted)} from={readReturnPath(search)} />
+  return <AuthForm />
+}
+
+function AuthForm() {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const [returnPath] = useState(() => readReturnPath(window.location.search))
 
   const [mode, setMode] = useState<'login' | 'signup'>(() => (wantsSignUp() ? 'signup' : 'login'))
   useDocumentTitle(mode === 'login' ? 'Connexion' : 'Créer un compte')
@@ -33,6 +49,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [username, setUsername] = useState('')
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false)
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState('')
   const [message, setMessage] = useState('')
@@ -114,12 +131,19 @@ export default function AuthPage() {
           return
         }
 
+        if (!hasAcceptedTerms) {
+          setErrorMessage(TERMS_NEEDED)
+          setLoading(false)
+          return
+        }
+
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: {
               username: cleanUsername,
+              ...acceptedTerms(),
             },
           },
         })
@@ -139,7 +163,7 @@ export default function AuthPage() {
 
           if (profileError) throw profileError
 
-          navigate('/')
+          navigate(returnPath, { replace: true })
           return
         }
 
@@ -154,7 +178,7 @@ export default function AuthPage() {
 
         if (error) throw error
 
-        navigate('/')
+        navigate(returnPath, { replace: true })
       }
     } catch (error: unknown) {
       console.error(error)
@@ -167,6 +191,9 @@ export default function AuthPage() {
       setLoading(false)
     }
   }
+
+  // Déjà connecté : ici, ou dans un autre onglet après l'e-mail de confirmation.
+  if (user && !loading) return <Navigate to={returnPath} replace />
 
   return (
     <section className="mx-auto max-w-md rounded-3xl shadow-sm bg-white p-5 md:p-6">
@@ -202,7 +229,7 @@ export default function AuthPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Exemple : Toudou"
+                placeholder="Ex : Julie, Cuisine du dimanche..."
                 className="pop-field"
                 required
               />
@@ -270,6 +297,8 @@ export default function AuthPage() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder={mode === 'signup' ? 'Minimum 6 caractères' : undefined}
+              minLength={mode === 'signup' ? 6 : undefined}
               className="pop-field pr-14"
               required
             />
@@ -298,11 +327,15 @@ export default function AuthPage() {
           </a>
         )}
 
+        {mode === 'signup' && (
+          <TermsCheckbox checked={hasAcceptedTerms} onChange={setHasAcceptedTerms} />
+        )}
+
         {message && <Alert tone="success">{message}</Alert>}
 
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
-        <Button type="submit" disabled={loading} size="lg" fullWidth>
+        <Button type="submit" disabled={loading || (mode === 'signup' && !hasAcceptedTerms)} size="lg" fullWidth>
           {loading
             ? 'Chargement...'
             : mode === 'login'
@@ -327,12 +360,13 @@ export default function AuthPage() {
           setAvatarFile(null)
           setAvatarPreview('')
           setShowPassword(false)
+          setHasAcceptedTerms(false)
         }}
-        className="mt-5 text-sm font-bold text-orange-600 hover:text-orange-700"
+        className="pop-btn pop-btn-secondary mt-4 w-full"
       >
         {mode === 'login'
-          ? "Je n'ai pas de compte"
-          : "J'ai déjà un compte"}
+          ? 'Créer mon carnet'
+          : 'J’ai déjà un compte'}
       </button>
     </section>
   )
