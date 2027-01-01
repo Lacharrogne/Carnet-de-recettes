@@ -87,22 +87,21 @@ describe('missingUnits', () => {
 })
 
 describe('tagWarnings', () => {
-  const pasta = { tags: ['Healthy', 'Rapide'], minutes: 30, servings: 1, ingredients: ['200 g de pâtes crues', '180 g de thon'] }
+  const pasta = { tags: ['Healthy', 'Rapide'], minutes: 30, servings: 2, ingredients: ['200 g de pâtes crues', '180 g de thon'] }
 
   it('« Rapide » tient jusqu’à 30 minutes comprises', () => {
-    expect(tagWarnings(pasta, null)).toEqual([])
-    expect(tagWarnings({ ...pasta, minutes: 31 }, null)).toHaveLength(1)
-    expect(tagWarnings({ ...pasta, minutes: 55 }, null)[0]).toContain('55 min')
-    expect(tagWarnings({ ...pasta, tags: [], minutes: 55 }, null)).toEqual([])
+    expect(tagWarnings(pasta)).toEqual([])
+    expect(tagWarnings({ ...pasta, minutes: 31 })).toHaveLength(1)
+    expect(tagWarnings({ ...pasta, minutes: 55 })[0]).toContain('55 min')
+    expect(tagWarnings({ ...pasta, tags: [], minutes: 55 })).toEqual([])
   })
 
   it('« Healthy » se juge par personne, au-delà du seuil seulement', () => {
-    expect(tagWarnings(pasta, 700)[0]).toMatch(/environ \d+ kcal par personne/)
-    expect(tagWarnings({ ...pasta, servings: 2 }, 700)).toEqual([])
-    expect(tagWarnings({ ...pasta, tags: [] }, 700)).toEqual([])
-  })
-
-  it('ne dit rien de « Healthy » tant que le seuil n’est pas choisi', () => {
-    expect(tagWarnings(pasta, null)).toEqual([])
+    const sugar = (grams: number) => tagWarnings({ ...pasta, servings: 1, ingredients: [`${grams} g de sucre`] })
+    expect(sugar(175)).toEqual([]) // 700 kcal tout juste
+    expect(sugar(176)[0]).toMatch(/environ 704 kcal par personne/)
+    expect(tagWarnings(pasta)).toEqual([])
+    expect(tagWarnings({ ...pasta, servings: 1 })).toHaveLength(1)
+    expect(tagWarnings({ ...pasta, servings: 1, tags: [] })).toEqual([])
   })
 })

@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Avant de partager : étiquette « Healthy » au-delà de 700 kcal par personne (#121)
+
+- **Ce qui change** : au moment de partager une recette étiquetée « Healthy », le carnet prévient si elle compte plus de 700 kcal par personne. On peut toujours enregistrer.
+- **Pourquoi** : une recette partagée portait « Healthy » pour environ 1 108 kcal par personne. Le seuil, validé le jour même, vaut environ un tiers des 2 000 kcal d'une journée.
+- **À savoir** : les calories sont une estimation, et un aliment non reconnu compte pour zéro. Le seuil (`HEALTHY_MAX_KCAL`) est pensé pour un repas, donc large pour un goûter.
+
 ### Avant de partager : unité oubliée et étiquette « Rapide » trop longue (#120)
 
 - **Ce qui change** : au moment de partager, le carnet signale une quantité sans unité (« 80 de beurre : voulez-vous dire 80 g ? ») et une recette étiquetée « Rapide » qui demande plus de 30 minutes, préparation et cuisson comprises. On peut toujours enregistrer.
