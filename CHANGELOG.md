@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### « 1 ligne », « 1 rayon » : le singulier est accordé (#128)
+
+- **Ce qui change** : les trois compteurs de la liste de courses, à l'écran et à l'impression, s'accordent avec leur nombre.
+- **Pourquoi** : avec un seul article, la page écrivait « 1 lignes » et « 1 rayons ».
+
 ### La liste de courses écrit « 1/2 oignon » (#128)
 
 - **Ce qui change** : « 0,5 oignon » s'affiche « 1/2 oignon », « 1,5 citron » s'affiche « 1 1/2 citron ». Les poids et les volumes restent en décimales (« 1,5 kg »).

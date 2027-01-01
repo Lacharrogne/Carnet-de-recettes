@@ -321,7 +321,7 @@ export default function ShoppingListPage() {
                       {activeLines.length}
                     </p>
 
-                    <p className="mt-1 text-sm font-bold text-stone-700">lignes</p>
+                    <p className="mt-1 text-sm font-bold text-stone-700">{activeLines.length > 1 ? 'lignes' : 'ligne'}</p>
                   </div>
 
                   <div className="p-3 md:p-4 rounded-2xl border border-stone-200 bg-white">
@@ -330,7 +330,7 @@ export default function ShoppingListPage() {
                     </p>
 
                     <p className="mt-1 text-sm font-bold text-stone-700">
-                      cochées
+                      {checkedLines.length > 1 ? 'cochées' : 'cochée'}
                     </p>
                   </div>
 
@@ -339,7 +339,7 @@ export default function ShoppingListPage() {
                       {activeCategoryCount}
                     </p>
 
-                    <p className="mt-1 text-sm font-bold text-stone-700">rayons</p>
+                    <p className="mt-1 text-sm font-bold text-stone-700">{activeCategoryCount > 1 ? 'rayons' : 'rayon'}</p>
                   </div>
                 </div>
 
@@ -722,7 +722,7 @@ export default function ShoppingListPage() {
             </p>
 
             <p style={{ margin: '4px 0 0', fontSize: 12, fontWeight: 700 }}>
-              lignes à acheter
+              {activeLines.length > 1 ? 'lignes' : 'ligne'} à acheter
             </p>
           </div>
 
@@ -745,7 +745,7 @@ export default function ShoppingListPage() {
             </p>
 
             <p style={{ margin: '4px 0 0', fontSize: 12, fontWeight: 700 }}>
-              lignes cochées
+              {checkedLines.length > 1 ? 'lignes cochées' : 'ligne cochée'}
             </p>
           </div>
 
@@ -768,7 +768,7 @@ export default function ShoppingListPage() {
             </p>
 
             <p style={{ margin: '4px 0 0', fontSize: 12, fontWeight: 700 }}>
-              rayons
+              {activeCategoryCount > 1 ? 'rayons' : 'rayon'}
             </p>
           </div>
         </div>
