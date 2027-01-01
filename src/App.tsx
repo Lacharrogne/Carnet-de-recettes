@@ -11,6 +11,7 @@ import InstallPrompt from './components/InstallPrompt'
 import OfflineNotice from './components/OfflineNotice'
 import ProtectedRoute from './components/ProtectedRoute'
 import PremiumRoute from './components/PremiumRoute'
+import { usePageTitle } from './lib/pageTitle'
 import ScrollToTop from './components/ScrollToTop'
 import ErrorBoundary from './components/ErrorBoundary'
 import PageSkeleton from './components/ui/PageSkeleton'
@@ -87,6 +88,7 @@ const PAPER_GRAIN =
 
 export default function App() {
   const location = useLocation()
+  usePageTitle(location.pathname)
   const pageBackgroundClass = getPageBackgroundClass(location.pathname)
 
   return (

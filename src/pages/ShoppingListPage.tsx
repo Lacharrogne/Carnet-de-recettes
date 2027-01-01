@@ -21,7 +21,6 @@ import {
 import { learnHabits, loadHabits, saveHabits, suggestHabits, type ShoppingHabit } from '../lib/shoppingHabits'
 import { useAuth } from '../context/useAuth'
 import { saveAdvice } from '../lib/saveAdvice'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { getListPeople, joinNames } from '../lib/listSharing'
 import { useListSharing } from '../lib/useListSharing'
 import { followSharedList, newShoppingItem, refreshShopping, shoppingList } from '../lib/shoppingSync'
@@ -29,7 +28,6 @@ import type { ShoppingListItem } from '../services/shoppingList'
 
 export default function ShoppingListPage() {
   const { confirm } = useDialogs()
-  useDocumentTitle('Liste de courses')
   const { user } = useAuth()
   const userId = user?.id ?? null
   const { shares } = useListSharing()

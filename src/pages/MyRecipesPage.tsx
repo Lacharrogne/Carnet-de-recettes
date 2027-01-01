@@ -8,7 +8,6 @@ import EmptyState from '../components/ui/EmptyState'
 import Select from '../components/ui/Select'
 import { RecipeCardGridSkeleton } from '../components/ui/Skeleton'
 import { RECIPE_CATEGORIES } from '../data/recipeOptions'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { getMyRecipes } from '../services/recipes'
 import type { Recipe, RecipeCategory, RecipeStatus } from '../types/recipe'
 
@@ -17,7 +16,6 @@ import type { Recipe, RecipeCategory, RecipeStatus } from '../types/recipe'
 const PAGE_SIZE = 12
 
 export default function MyRecipesPage() {
-  useDocumentTitle('Mes recettes')
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')

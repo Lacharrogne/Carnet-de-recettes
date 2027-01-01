@@ -12,6 +12,18 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Une recette enregistrée ne revient plus dans le formulaire suivant (#126)
+
+- **Ce qui change** : la sauvegarde automatique de la saisie s'arrête pendant l'enregistrement.
+- **Pourquoi** : si la sauvegarde automatique tombait juste entre l'effacement de la saisie et la fermeture du formulaire, la saisie était réécrite (rare, vu une fois dans les essais). « Ajouter une recette » s'ouvrait alors avec la recette d'avant, et le choix « Partagée » encore coché.
+- **À savoir** : après un enregistrement raté, la saisie est de nouveau gardée.
+
+### Chaque page a son titre d'onglet (#126)
+
+- **Ce qui change** : l'onglet dit « Nom de la page · Carnet de recettes » partout, avec le nom de la recette ou de la collection quand il y en a une (« Modifier « Risotto » » pour la modification).
+- **Pourquoi** : sept pages gardaient « Carnet de recettes », et une fiche quittée remettait le titre d'avant.
+- **À savoir** : Les titres sont dans `src/lib/pageTitles.ts`, écrits par `src/lib/pageTitle.ts` (identique dans les 3 carnets). Un nom qui contient un montant, une adresse e-mail ou un téléphone est remplacé par le titre général. `e2e/titres.spec.ts` parcourt toutes les pages, retour arrière compris, et échoue si une page de `App.tsx` y manque. Le profil d'une autre personne dit « Profil public », jamais son pseudo.
+
 ### Nouvelle version des conditions envoyée à l'inscription (#125)
 
 - **Ce qui change** : un nouveau compte accepte la version du 1er janvier 2027 (`TERMS_VERSION`).

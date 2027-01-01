@@ -22,7 +22,6 @@ import Button from '../components/ui/Button'
 import { useDialogs } from '../context/dialogContext'
 import Select from '../components/ui/Select'
 import { useAuth } from '../context/useAuth'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 import {
   PLANNER_CHANGE_EVENT,
   persistPlanner,
@@ -110,7 +109,6 @@ function getRecipeImage(recipe: Recipe) {
 }
 
 export default function MealPlannerPage() {
-  useDocumentTitle('Planning des repas')
   const { user } = useAuth()
   const { confirm } = useDialogs()
 

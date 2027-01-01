@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 /**
  * L'abonnement (souscription et gestion) est centralisé sur la vitrine
@@ -9,8 +8,6 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
  * l'utilisateur y arrive déjà connecté.
  */
 export default function SubscriptionPage() {
-  useDocumentTitle('Abonnement')
-
   useEffect(() => {
     window.location.replace(SUBSCRIPTION_HUB_URL)
   }, [])

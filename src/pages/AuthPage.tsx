@@ -11,7 +11,7 @@ import { accountReason } from '../lib/accountReasons'
 import { authErrorMessage } from '../lib/authErrors'
 import { readReturnPath } from '../lib/returnPath'
 import { acceptedTerms, TERMS_NEEDED } from '../lib/terms'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { useTitleName } from '../lib/pageTitle'
 import { supabase } from '../lib/supabase'
 
 type SupabaseLikeError = {
@@ -44,7 +44,7 @@ function AuthForm() {
   const [returnPath] = useState(() => readReturnPath(window.location.search))
 
   const [mode, setMode] = useState<'login' | 'signup'>(() => (wantsSignUp() ? 'signup' : 'login'))
-  useDocumentTitle(mode === 'login' ? 'Connexion' : 'Créer un compte')
+  useTitleName(mode === 'login' ? null : 'Créer un compte')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)

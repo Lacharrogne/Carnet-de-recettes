@@ -113,13 +113,10 @@ export default function RecipeSeo({
   const tagsKey = recipe.tags.join(',')
 
   useEffect(() => {
-    const previousTitle = document.title
-
     const description =
       recipe.description?.trim() ||
       `Découvrez la recette « ${recipe.title} » sur ${SITE_NAME}.`
 
-    document.title = `${recipe.title} · ${SITE_NAME}`
     upsertMeta('name', 'description', description)
     upsertMeta('property', 'og:type', 'article')
     upsertMeta('property', 'og:title', recipe.title)
@@ -165,7 +162,6 @@ export default function RecipeSeo({
 
     return () => {
       cancelled = true
-      document.title = previousTitle
       document.getElementById(JSON_LD_ID)?.remove()
     }
     // `recipe` change d'identité à chaque chargement de fiche : suffisant.

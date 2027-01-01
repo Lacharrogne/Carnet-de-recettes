@@ -10,7 +10,6 @@ import { RecipeCardGridSkeleton } from '../components/ui/Skeleton'
 import { useAuth } from '../context/useAuth'
 import { discover } from '../lib/discover'
 import type { RecipeRating } from '../lib/recipeRatings'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { getMyRecipes, getRecipes } from '../services/recipes'
 import { getRecipeRatings } from '../services/reviews'
 import { getFollowers, getFollowing, getFriends, getProfilesByUserIds, type Relations, type SocialProfile } from '../services/social'
@@ -55,7 +54,6 @@ async function loadMine(userId: string): Promise<Mine> {
 }
 
 export default function DiscoverPage() {
-  useDocumentTitle('Découvrir')
   const { user } = useAuth()
   const userId = user?.id ?? null
   const { hash, key } = useLocation()
