@@ -72,6 +72,20 @@ export function newShoppingItem(text: string, userId: string): ShoppingListItem 
   }
 }
 
+/**
+ * Article retiré puis remis : la base ne connaît plus l'ancien, c'est une
+ * nouvelle ligne. L'heure change de quelques millisecondes, sinon l'envoi la
+ * prendrait pour celle qui est en train d'être effacée.
+ */
+export function restoreShoppingItem(item: ShoppingListItem, index: number): ShoppingListItem {
+  return {
+    ...newShoppingItem(item.text, item.userId),
+    recipeId: item.recipeId,
+    checked: item.checked,
+    createdAt: new Date(Date.parse(item.createdAt) + 1 + index).toISOString(),
+  }
+}
+
 if (typeof window !== 'undefined') {
   openFor(readStoredUser()?.id ?? null)
   supabase.auth.onAuthStateChange((event, session) => {

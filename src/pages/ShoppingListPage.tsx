@@ -6,6 +6,7 @@ import BudgetHandoffCard from '../components/shopping/BudgetHandoffCard'
 import UsualItems from '../components/shopping/UsualItems'
 import ShareListCard from '../components/shopping/ShareListCard'
 import { useDialogs } from '../context/dialogContext'
+import { useToast } from '../context/useToast'
 import Mipop from '../components/Mipop'
 import EmptyState from '../components/ui/EmptyState'
 import { Skeleton } from '../components/ui/Skeleton'
@@ -23,10 +24,14 @@ import { useAuth } from '../context/useAuth'
 import { saveAdvice } from '../lib/saveAdvice'
 import { getListPeople, joinNames } from '../lib/listSharing'
 import { useListSharing } from '../lib/useListSharing'
-import { followSharedList, newShoppingItem, refreshShopping, shoppingList } from '../lib/shoppingSync'
+import { followSharedList, newShoppingItem, refreshShopping, restoreShoppingItem, shoppingList } from '../lib/shoppingSync'
 import type { ShoppingListItem } from '../services/shoppingList'
 
+/** Le temps de lire le message et de changer d'avis. */
+const UNDO_MS = 8_000
+
 export default function ShoppingListPage() {
+  const { showToast } = useToast()
   const { confirm } = useDialogs()
   const { user } = useAuth()
   const userId = user?.id ?? null
@@ -171,20 +176,20 @@ export default function ShoppingListPage() {
     setChecked(section.lines.flatMap((line) => line.items), checked)
   }
 
-  async function handleDeleteLine(line: ShoppingLine) {
-    const confirmDelete = await confirm({
-      title: 'Supprimer l’ingrédient',
-      message: `Retirer « ${line.displayText} » de la liste de courses ?`,
-      confirmLabel: 'Supprimer',
-      tone: 'danger',
-    })
-
-    if (!confirmDelete) {
-      return
-    }
-
+  function handleDeleteLine(line: ShoppingLine) {
     const deletedIds = new Set(line.items.map((item) => item.id))
+    const removed = shoppingList.get().filter((item) => deletedIds.has(item.id))
     changeItems((current) => current.filter((item) => !deletedIds.has(item.id)))
+
+    showToast({
+      message: 'Article retiré',
+      tone: 'info',
+      duration: UNDO_MS,
+      action: {
+        label: 'Annuler',
+        onClick: () => changeItems((current) => [...removed.map(restoreShoppingItem), ...current]),
+      },
+    })
   }
 
   async function handleDeleteCheckedItems() {
@@ -542,7 +547,7 @@ export default function ShoppingListPage() {
                               type="button"
                               onClick={() => handleDeleteLine(line)}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-black text-red-500 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                              aria-label={`Supprimer ${line.displayText}`}
+                              aria-label={`Retirer ${line.displayText}`}
                             >
                               ×
                             </button>
@@ -629,7 +634,7 @@ export default function ShoppingListPage() {
                               type="button"
                               onClick={() => handleDeleteLine(line)}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-black text-red-500 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                              aria-label={`Supprimer ${line.displayText}`}
+                              aria-label={`Retirer ${line.displayText}`}
                             >
                               ×
                             </button>

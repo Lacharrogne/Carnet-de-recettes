@@ -41,12 +41,43 @@ test('un article ajouté puis coché le reste après rechargement', async ({ pag
   // Pas encore pris : un rond vide, sans coche.
   await expect(tick(page, /^Cocher .*lait/i)).toHaveText('')
   await expect(page.getByText('ligne', { exact: true })).toBeVisible()
-  await expect(page.getByText('rayon', { exact: true })).toBeVisible()
+  await expect(page.getByText('rayon', { exact: true }).first()).toBeVisible()
   await tick(page, /^Cocher .*lait/i).click()
   await expect.poll(() => account.rows('shopping_list_items')[0]?.checked).toBe(true)
   await page.reload()
   await expect(page.getByText(/^lait$/i).first()).toBeVisible()
   await expect(tick(page, /^Cocher .*lait/i)).toHaveCount(0)
+})
+
+test('un article se retire sans question, et « Annuler » le remet comme avant', async ({ page, account }) => {
+  const row = (id: number, text: string, more = {}) => ({
+    id, user_id: USER_ID, recipe_id: null, text, checked: false, created_at: '2026-12-20T10:00:00.000Z', ...more,
+  })
+  // Une recette ajoute ses lignes à la même heure : les deux œufs doivent revenir tous les deux.
+  account.tables.shopping_list_items = [row(1, '1 œuf', { recipe_id: 7 }), row(2, '1 œuf', { recipe_id: 7 }), row(3, 'pain', { checked: true })]
+  const list = () => account.rows('shopping_list_items').map((item) => `${item.text} ${item.recipe_id} ${item.checked}`).sort()
+  const before = ['1 œuf 7 false', '1 œuf 7 false', 'pain null true']
+
+  await page.goto('/shopping-list')
+  await tick(page, /^Retirer 2 œufs/).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByText('Article retiré')).toBeVisible()
+  await expect.poll(list).toEqual(['pain null true'])
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(tick(page, /^Cocher 2 œufs/)).toBeVisible()
+  await expect.poll(list).toEqual(before)
+
+  // Annulé avant que le retrait soit parti, puis changement de page.
+  await tick(page, /^Retirer pain/i).click()
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect.poll(list).toEqual(before)
+  await page.reload()
+  await expect(tick(page, /^Remettre pain$/i)).toBeVisible()
+
+  // Vider toute la liste demande toujours.
+  await page.getByRole('button', { name: 'Vider la liste' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click()
+  expect(list()).toEqual(before)
 })
 
 test('au magasin sans réseau : ajouter et cocher, envoyé au retour', async ({

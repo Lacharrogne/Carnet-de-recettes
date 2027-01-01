@@ -6,6 +6,8 @@ export type ToastInput = {
   message: string
   tone?: ToastTone
   duration?: number
+  /** Un geste proposé dans le message, « Annuler » par exemple. */
+  action?: { label: string; onClick: () => void }
 }
 
 export type ToastContextValue = {
