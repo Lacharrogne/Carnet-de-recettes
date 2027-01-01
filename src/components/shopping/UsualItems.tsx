@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { displayFractions } from '../../lib/displayUnits'
 import { capitalize } from '../../lib/shoppingAggregation'
 import { MAX_SHOWN, type ShoppingHabit } from '../../lib/shoppingHabits'
 
@@ -13,7 +14,7 @@ type UsualItemsProps = {
 export default function UsualItems({ habits, onAdd, onForget }: UsualItemsProps) {
   const [isEditing, setIsEditing] = useState(false)
   if (habits.length === 0) return null
-  const shown = isEditing ? habits : habits.slice(0, MAX_SHOWN)
+  const shown = (isEditing ? habits : habits.slice(0, MAX_SHOWN)).map(({ text }) => ({ text, label: displayFractions(text) }))
 
   return (
     <section aria-label="Vos habituels" className="mt-5">
@@ -33,12 +34,12 @@ export default function UsualItems({ habits, onAdd, onForget }: UsualItemsProps)
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {shown.map(({ text }) => (
+        {shown.map(({ text, label }) => (
           <button
             key={text}
             type="button"
             onClick={() => (isEditing ? onForget(text) : onAdd(text))}
-            aria-label={isEditing ? `Ne plus proposer ${text}` : `Remettre ${text} dans la liste`}
+            aria-label={isEditing ? `Ne plus proposer ${label}` : `Remettre ${label} dans la liste`}
             className={`max-w-full truncate rounded-full border px-3.5 py-2 text-sm font-black transition ${
               isEditing
                 ? 'border-red-300 bg-red-50 text-red-700'
@@ -46,7 +47,7 @@ export default function UsualItems({ habits, onAdd, onForget }: UsualItemsProps)
             }`}
           >
             <span aria-hidden="true">{isEditing ? '× ' : '+ '}</span>
-            {capitalize(text)}
+            {capitalize(label)}
           </button>
         ))}
       </div>
