@@ -38,6 +38,8 @@ const tick = (page: Page, name: RegExp) => page.getByRole('button', { name })
 test('un article ajouté puis coché le reste après rechargement', async ({ page, account }) => {
   await page.goto('/shopping-list')
   await addItem(page, 'lait')
+  await expect(page.getByText('ligne', { exact: true })).toBeVisible()
+  await expect(page.getByText('rayon', { exact: true })).toBeVisible()
   await tick(page, /^Cocher .*lait/i).click()
   await expect.poll(() => account.rows('shopping_list_items')[0]?.checked).toBe(true)
   await page.reload()
