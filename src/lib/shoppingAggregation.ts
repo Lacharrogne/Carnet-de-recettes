@@ -1,5 +1,5 @@
 import type { ShoppingListItem } from '../services/shoppingList'
-import { displayUnits } from './displayUnits'
+import { displayFractions, displayUnits } from './displayUnits'
 import { foodPhrase, foodTokens, foodWords, genericFood, singularWord } from './foodWords'
 import { adjustIngredientAgreement } from './ingredientScaling'
 
@@ -548,7 +548,7 @@ function formatQuantityLabel(totalBaseValue: number, quantityInfo: QuantityInfo)
 
   if (quantityInfo.unitKind === 'container') {
     const unit =
-      totalBaseValue > 1 ? quantityInfo.pluralUnit : quantityInfo.singularUnit
+      totalBaseValue >= 2 ? quantityInfo.pluralUnit : quantityInfo.singularUnit
 
     return `${formatNumber(totalBaseValue)} ${unit}`
   }
@@ -572,7 +572,8 @@ function getLineDisplayText(items: ParsedShoppingItem[]) {
     // Accorde le nom (« 1 oignon » + « 2 oignons » = « 3 oignons »).
     const plural = items.find((item) => (item.quantityInfo?.writtenValue ?? 0) > 1)?.quantityInfo
     const name = plural?.writtenName ?? writtenName
-    return `${label}${adjustIngredientAgreement(total, ` ${name}`)}`
+    // Le pluriel commence à deux : « 1 1/2 oignon ».
+    return `${label}${adjustIngredientAgreement(total < 2 ? 1 : total, ` ${name}`)}`
   }
 
   const link = /^d(?:e |u |es |['’])/i.test(writtenName) ? '' : /^[aeiouyhéèêœ]/i.test(writtenName) ? 'd’' : 'de '
@@ -609,7 +610,7 @@ export function buildShoppingLines(items: ShoppingListItem[]) {
           key,
           category: firstItem.category,
           categoryEmoji: firstItem.categoryEmoji,
-          displayText: getLineDisplayText(parsedItems),
+          displayText: displayFractions(getLineDisplayText(parsedItems)),
           checked: firstItem.checked,
           items: parsedItems,
         },

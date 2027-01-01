@@ -93,7 +93,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Graphiques** : composants SVG/HTML maison dans `src/components/charts/` (couleurs et catégories dans `chartColors.ts`, bulle `ChartTooltip`), données calculées dans `src/lib/chartData.ts` (testé). N'ajouter un graphique que s'il aide à décider.
 - **Recettes mises en avant** : `src/lib/recipeRatings.ts` (testé) : `pickFeatured` et `ratingsFromOthers` (sans la note de l'auteur, 3 avis au moins).
 - **Avant de partager** : `src/lib/publishChecks.ts` (testé), remarques jamais bloquantes : ingrédient absent, unité oubliée (`missingUnits`), étiquette contredite (`tagWarnings`, seuils `QUICK_MAX_MINUTES` et `HEALTHY_MAX_KCAL`). N'ajouter aux listes qu'un aliment sans double sens.
-- **Unités à l'écran** : `displayUnits` (`src/lib/displayUnits.ts`, testé) au moment d'afficher seulement, jamais avant un enregistrement ou une comparaison.
+- **Unités à l'écran** : `displayUnits` (`src/lib/displayUnits.ts`, testé) au moment d'afficher seulement, jamais avant un enregistrement ou une comparaison. Demies, tiers et quarts de la liste de courses : `displayFractions`, même règle.
 - **Pages lourdes** : `RecipeDetailsPage` (blocs dans `src/components/recipes/` : `RecipeHero`, `RecipeQuickActions`, `RecipeIngredientsAndSteps`, `GuidedCookingMode`),
   `MealPlannerPage`, `ShoppingListPage`, `RecipesPage`.
 - **Curseurs** : `src/components/ui/PopSlider.tsx` (valeur exacte au clavier, crans au doigt), calculs dans `src/lib/sliderValues.ts` (testé). Même composant dans le budget, aux couleurs près.

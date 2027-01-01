@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### La liste de courses écrit « 1/2 oignon » (#128)
+
+- **Ce qui change** : « 0,5 oignon » s'affiche « 1/2 oignon », « 1,5 citron » s'affiche « 1 1/2 citron ». Les poids et les volumes restent en décimales (« 1,5 kg »).
+- **Pourquoi** : personne n'écrit « 0,5 oignon » sur une liste de courses.
+- **À savoir** : pour l'affichage seulement : le texte enregistré ne change pas, il sert à reconnaître les articles d'une recette. Aucune quantité n'est arrondie.
+
 ### Le planning commence aujourd'hui, et un plat n'y revient qu'une fois (#127)
 
 - **Ce qui change** : sur une fiche recette, le jour proposé est le jour même. Dans le planning, le jour même est entouré et porte « Aujourd'hui ». « Remplir la semaine » commence aujourd'hui et demande avant de remplir aussi les jours passés. Avec « Éviter les répétitions », une recette n'apparaît qu'une fois dans la semaine ; s'il en manque, les cases restent vides et « Compléter en répétant des plats » les remplit.

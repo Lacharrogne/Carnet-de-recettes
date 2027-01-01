@@ -35,3 +35,16 @@ export function displayUnits(text: string): string {
       return `${quantity}${SPACE}cuillère${isMany ? 's' : ''} à ${/^s/i.test(kind) ? 'soupe' : 'café'}`
     })
 }
+
+const FRACTIONS: [number, string][] = [[1 / 4, '1/4'], [1 / 3, '1/3'], [1 / 2, '1/2'], [2 / 3, '2/3'], [3 / 4, '3/4']]
+// Un poids ou un volume se lit mieux en décimales : « 1,5 kg ».
+const LEADING_DECIMAL = /^(\d+)[.,](\d+)(?![\d.,])(?!\s*(?:kg|g|ml|cl|dl|l)(?![\p{L}\p{N}'’]))/iu
+
+/** « 0,5 oignon » → « 1/2 oignon », « 1,5 citron » → « 1 1/2 citron ». Pour l'affichage seulement. */
+export function displayFractions(text: string): string {
+  return text.replace(LEADING_DECIMAL, (written: string, whole: string, decimals: string) => {
+    const fraction = FRACTIONS.find(([size]) => Math.abs(Number(`0.${decimals}`) - size) < 0.01)?.[1]
+    if (!fraction) return written
+    return Number(whole) > 0 ? `${whole} ${fraction}` : fraction
+  })
+}

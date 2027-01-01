@@ -39,6 +39,12 @@ describe('buildShoppingLines', () => {
     expect(lines[0].displayText).toContain('300')
   })
 
+  it('écrit une demie en fraction, même après une addition', () => {
+    const texts = (list: string[]) => buildShoppingLines(list.map((text, id) => makeItem(id, text))).map((line) => line.displayText)
+    expect(texts(['0,5 oignon'])).toEqual(['1/2 oignon'])
+    expect(texts(['0,5 oignon', '1 oignon'])).toEqual(['1 1/2 oignon'])
+  })
+
   it('sépare des ingrédients différents sur des lignes distinctes', () => {
     const lines = buildShoppingLines([
       makeItem(1, '200 g de farine'),
