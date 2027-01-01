@@ -22,7 +22,7 @@ import { useDialogs } from '../../context/dialogContext'
 import Input from '../ui/Input'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
-import { useEscapeKey } from '../../lib/useEscapeKey'
+import DialogShell from '../ui/DialogShell'
 
 const PAGE_SIZE = 20
 
@@ -550,14 +550,16 @@ function RowEditor({
     }
   }
 
-  useEscapeKey(onClose)
-
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-4">
-      <div className="my-8 w-full max-w-2xl rounded-3xl bg-white p-6 shadow-lg">
+    <DialogShell
+      onClose={onClose}
+      titleId="resource-edit-title"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-4"
+      panelClassName="my-8 w-full max-w-2xl rounded-3xl bg-white p-6 shadow-lg"
+    >
         <div className="flex items-start justify-between gap-4">
-          <h3 className="text-xl text-stone-950">
-            Éditer — {resource.label}
+          <h3 id="resource-edit-title" className="text-xl text-stone-950">
+            Modifier&nbsp;: {resource.label}
           </h3>
 
           <button
@@ -634,7 +636,6 @@ function RowEditor({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </DialogShell>
   )
 }

@@ -3,6 +3,7 @@ import type { RefObject } from 'react'
 import type { StepTimer } from '../../lib/stepTimers'
 import type { CookingTimersControls } from '../../lib/useCookingTimers'
 import type { Recipe } from '../../types/recipe'
+import DialogShell from '../ui/DialogShell'
 import { CookingTimerList, StepTimerLauncher } from './CookingTimers'
 
 type GuidedCookingModeProps = {
@@ -48,10 +49,14 @@ export function GuidedCookingMode({
   goToNextStep,
 }: GuidedCookingModeProps) {
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-cream-50 px-4 py-4 print:hidden sm:px-5 sm:py-6">
-      <div className="mx-auto flex min-h-full max-w-5xl flex-col">
+    <DialogShell
+      onClose={closeGuidedCooking}
+      titleId="guided-cooking-title"
+      className="fixed inset-0 z-[100] overflow-y-auto bg-cream-50 px-4 py-4 print:hidden sm:px-5 sm:py-6"
+      panelClassName="mx-auto flex min-h-full max-w-5xl flex-col"
+    >
         <div className="mb-5 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
+          <div id="guided-cooking-title" className="min-w-0">
             <p className="pop-eyebrow">
               Mode cuisson guidée
             </p>
@@ -226,7 +231,6 @@ export function GuidedCookingMode({
             </div>
           </main>
         </div>
-      </div>
-    </div>
+    </DialogShell>
   )
 }

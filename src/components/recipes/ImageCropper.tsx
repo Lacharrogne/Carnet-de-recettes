@@ -7,6 +7,8 @@ import {
 } from 'react'
 
 /** Largeur maximale de l'image exportée (px). Au-delà, on redimensionne. */
+import DialogShell from '../ui/DialogShell'
+
 const OUTPUT_MAX_WIDTH = 1280
 
 interface ImageCropperProps {
@@ -74,20 +76,6 @@ export default function ImageCropper({
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
-
-  // Fermeture au clavier (Échap).
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-        onCancel()
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown, true)
-    return () => document.removeEventListener('keydown', handleKeyDown, true)
-  }, [onCancel])
 
   const ready = natural !== null && frame.w > 0
 
@@ -228,14 +216,13 @@ export default function ImageCropper({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-espresso/60 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Recadrer la photo"
-        className="w-full max-w-lg rounded-3xl bg-card p-5 sm:p-6 shadow-lg"
-      >
-        <h2 className="text-xl text-stone-950">
+    <DialogShell
+      onClose={onCancel}
+      titleId="image-cropper-title"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-espresso/60 p-4"
+      panelClassName="w-full max-w-lg rounded-3xl bg-card p-5 sm:p-6 shadow-lg"
+    >
+        <h2 id="image-cropper-title" className="text-xl text-stone-950">
           Cadrer la photo
         </h2>
 
@@ -287,6 +274,7 @@ export default function ImageCropper({
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
+            data-dialog-focus
             onClick={onCancel}
             className="pop-btn pop-btn-secondary"
           >
@@ -302,7 +290,6 @@ export default function ImageCropper({
             {processing ? 'Traitement…' : 'Valider le cadrage'}
           </button>
         </div>
-      </div>
-    </div>
+    </DialogShell>
   )
 }

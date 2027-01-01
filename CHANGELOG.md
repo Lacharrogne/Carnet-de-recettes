@@ -12,6 +12,13 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Les fenêtres s'utilisent entièrement au clavier (#122)
+
+- **Ce qui change** : chaque fenêtre (confirmations, choix d'une recette du planning, recette au hasard, cadrage de photo, mode cuisine, menu du téléphone, console d'administration) s'ouvre avec le focus à l'intérieur, sur « Annuler » ou « Fermer » (ou sur le champ à remplir), garde Tab à l'intérieur, se ferme avec Échap et rend le focus au bouton d'origine. Son titre est lu par les lecteurs d'écran. Toutes passent par `components/ui/DialogShell.tsx`.
+- **Pourquoi** : sur « Vider la liste » et « Vider le planning », le focus restait sur le bouton situé derrière la fenêtre.
+- **À savoir** : si le bouton d'origine disparaît (ligne supprimée, liste vidée), le focus va sur le titre de la page, sans faire défiler. Il attend la réponse de la base, et s'arrête dès que la personne touche l'écran ou le clavier. Le fond grisé ferme toujours la fenêtre à la souris, mais n'est plus un bouton au clavier.
+  Échap quitte aussi le mode cuisine ; la recette en cours reste gardée et se reprend par la barre habituelle.
+
 ### Avant de partager : étiquette « Healthy » au-delà de 700 kcal par personne (#121)
 
 - **Ce qui change** : au moment de partager une recette étiquetée « Healthy », le carnet prévient si elle compte plus de 700 kcal par personne. On peut toujours enregistrer.

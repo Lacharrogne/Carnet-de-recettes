@@ -587,7 +587,7 @@ export default function HomePage() {
         {!user && <LandingValue />}
       </section>
 
-      <Modal open={randomModalOpen} onClose={closeRandomModal}>
+      <Modal open={randomModalOpen} onClose={closeRandomModal} label="Recette au hasard">
         {randomizing ? (
           <div className="flex min-h-[300px] flex-col items-center justify-center text-center sm:min-h-[340px]">
             <div className="mb-7 flex h-24 w-24 items-center justify-center rounded-3xl bg-terracotta text-5xl shadow-card sm:mb-8 sm:h-28 sm:w-28 sm:rounded-3xl sm:text-6xl">

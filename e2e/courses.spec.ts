@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { expect, expectPageOk, setOffline, test, waitForOfflineCopy, USER_ID } from './fakeAccount'
+import { expect, expectKeyboardDialog, expectPageOk, setOffline, test, waitForOfflineCopy, USER_ID } from './fakeAccount'
 
 test.beforeEach(({ account }) => {
   account.tables = {
@@ -888,4 +888,67 @@ test('« Communauté » et ses compteurs ne comptent que les recettes partagées
   // L'accueil suit l'onglet choisi.
   await page.goto('/')
   await expect(family).toContainText('3 recettes')
+})
+
+test('« Vider la liste » s’utilise entièrement au clavier', async ({ page, account }) => {
+  await page.goto('/shopping-list')
+  await addItem(page, 'lait')
+  await expect.poll(() => account.rows('shopping_list_items').length).toBe(1)
+  const opener = page.getByRole('button', { name: 'Vider la liste' })
+  await opener.press('Enter')
+  await expectKeyboardDialog(page, 'Vider la liste', 'Annuler')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(opener).toBeFocused()
+
+  // Entrée sur « Annuler » ne vide rien.
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Annuler' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(opener).toBeFocused()
+  expect(account.rows('shopping_list_items')).toHaveLength(1)
+
+  // Liste vidée : le bouton a disparu, le titre reprend le focus.
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => account.rows('shopping_list_items').length).toBe(0)
+  await expect(opener).toHaveCount(0)
+  await expect(page.locator('h1').filter({ visible: true }).first()).toBeFocused()
+})
+
+test('planning : choix d’une recette et « Vider le planning » au clavier', async ({ page, account }) => {
+  await page.goto('/planning')
+  const add = page.getByRole('button', { name: '+ Ajouter' }).first()
+  await add.press('Enter')
+  const picker = page.getByRole('dialog', { name: /Ajouter une recette/ })
+  await expect(picker.getByLabel('Rechercher une recette')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(add).toBeFocused()
+  await page.keyboard.press('Enter')
+  await picker.getByRole('button', { name: /Risotto/ }).first().press('Enter')
+  await expect.poll(() => account.rows('meal_plan_entries').length).toBe(1)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  const opener = page.getByRole('button', { name: 'Vider le planning' })
+  await opener.press('Enter')
+  await expectKeyboardDialog(page, 'Vider le planning', 'Annuler')
+  await page.keyboard.press('Escape')
+  await expect(opener).toBeFocused()
+})
+
+test('le mode cuisine et le menu gardent le focus, et le rendent', async ({ page }) => {
+  await page.goto('/recipes/7')
+  const start = page.getByRole('button', { name: /Lancer la recette/ }).filter({ visible: true }).first()
+  await start.press('Enter')
+  await expectKeyboardDialog(page, /Risotto aux champignons/, 'Quitter')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(start).toBeFocused()
+
+  const menu = page.getByRole('button', { name: /menu/i }).filter({ visible: true }).first()
+  await menu.press('Enter')
+  await expectKeyboardDialog(page, 'Menu', 'Fermer le menu')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
 })
