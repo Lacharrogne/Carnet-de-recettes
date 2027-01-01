@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Un article à acheter montre un rond vide (#128)
+
+- **Ce qui change** : sur la liste de courses, le bouton à gauche d'un article pas encore pris est un rond vide.
+- **Pourquoi** : il montrait déjà une coche : on pouvait croire l'article pris.
+
 ### « 1 ligne », « 1 rayon » : le singulier est accordé (#128)
 
 - **Ce qui change** : les trois compteurs de la liste de courses, à l'écran et à l'impression, s'accordent avec leur nombre.
