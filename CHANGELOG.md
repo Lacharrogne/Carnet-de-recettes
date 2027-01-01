@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Retirer un article ne demande plus confirmation (#128)
+
+- **Ce qui change** : l'article part tout de suite et un message « Article retiré » propose « Annuler » pendant 8 secondes. « Vider la liste » et « Supprimer les cochés » demandent toujours.
+- **Pourquoi** : une question à chaque article ralentissait le tri de la liste.
+- **À savoir** : « Annuler » crée une nouvelle ligne avec le même texte, la même recette et la même coche, à la même place (`restoreShoppingItem`). `showToast` accepte maintenant une action.
+
 ### Un article à acheter montre un rond vide (#128)
 
 - **Ce qui change** : sur la liste de courses, le bouton à gauche d'un article pas encore pris est un rond vide.

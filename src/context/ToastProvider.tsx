@@ -7,6 +7,7 @@ type Toast = {
   id: number
   message: string
   tone: ToastTone
+  action?: ToastInput['action']
 }
 
 const TONE_STYLE: Record<
@@ -36,10 +37,10 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const showToast = useCallback(
-    ({ message, tone = 'success', duration = 3200 }: ToastInput) => {
+    ({ message, tone = 'success', duration = 3200, action }: ToastInput) => {
       const id = nextId.current++
 
-      setToasts((current) => [...current, { id, message, tone }])
+      setToasts((current) => [...current, { id, message, tone, action }])
 
       window.setTimeout(() => dismiss(id), duration)
     },
@@ -67,6 +68,19 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
               {style.icon}
 
               <span className="flex-1">{toast.message}</span>
+
+              {toast.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismiss(toast.id)
+                    toast.action?.onClick()
+                  }}
+                  className="shrink-0 rounded-full bg-white px-4 py-2 font-black text-espresso transition hover:bg-cream-50"
+                >
+                  {toast.action.label}
+                </button>
+              )}
 
               <button
                 type="button"

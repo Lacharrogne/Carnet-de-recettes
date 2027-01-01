@@ -100,6 +100,7 @@ export async function sendShoppingChanges(
         .insert({
           // La base range l'article dans la liste commune s'il y en a une.
           user_id: userId,
+          recipe_id: item.recipeId,
           text: item.text,
           checked: item.checked,
           created_at: item.createdAt,
