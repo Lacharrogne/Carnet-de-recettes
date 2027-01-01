@@ -139,7 +139,7 @@ function toGrams(quantity: QuantityInfo, facts: NutritionFacts, token: string | 
   }
 }
 
-export function getRecipeNutrition(recipe: Recipe): RecipeNutrition {
+export function getRecipeNutrition(recipe: Pick<Recipe, 'ingredients' | 'servings'>): RecipeNutrition {
   const ingredients = recipe.ingredients.filter(
     // Sel, poivre, eau : rien à compter, donc rien « d'inconnu » non plus.
     (ingredient) => ingredient.trim().length > 0 && !isBasicIngredient(ingredient),

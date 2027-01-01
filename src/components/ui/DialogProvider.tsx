@@ -155,7 +155,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
               </h2>
             )}
 
-            <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-stone-600">
               {active.options.message}
             </p>
 

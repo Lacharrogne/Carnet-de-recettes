@@ -1,4 +1,6 @@
-import { foodTokens, foodWords, genericFood } from './foodWords'
+import { foodTokens, foodWords, genericFood, normalizeFood } from './foodWords'
+import { formatMinutes } from './kitchenDuration'
+import { getRecipeNutrition } from './recipeNutrition'
 
 /**
  * À relire avant de partager une recette. Ces remarques n'empêchent jamais
@@ -87,10 +89,65 @@ export function missingStepIngredients(ingredients: string[], steps: string[]): 
   return [...missing.values()]
 }
 
-type Checked = { hasPhoto: boolean; ingredients: string[]; steps: string[] }
+// Ce qui se pèse ou se mesure, jamais à la pièce. « 12 carrés de chocolat » commence par
+// « carrés » : rien à signaler. Pas d'aliment qui se compte (« 12 crevettes », « 10 sucres »).
+const WEIGHED = new Set(
+  `farine, sucre, beurre, riz, quinoa, boulgour, semoule, lentilles, cacao, chocolat, miel, maizena, fecule, levure,
+  parmesan, emmental, gruyere, mascarpone, ricotta, viande`.split(',').map((name) => name.trim()),
+)
+const POURED = new Set(['lait', 'creme', 'eau', 'huile', 'vin', 'vinaigre', 'bouillon', 'coulis', 'jus'])
+
+/** « 80 de beurre » → « 80 de beurre : voulez-vous dire 80 g ? » */
+export function missingUnits(ingredients: string[]): string[] {
+  return ingredients.flatMap((ingredient) => {
+    const text = ingredient.trim()
+    // « 80 de beurre », « 80 à 100 de beurre », « 80 beurre » ; l'espace écarte « 80g » et « 1/2 ».
+    const match = text.match(/^((?:\d+(?:[.,]\d+)?\s*(?:à|-)\s*)?(\d+(?:[.,]\d+)?))\s+(d(?:e|u)\s+|d['’]\s?)?(.+)$/i)
+    if (!match) return []
+    const [, quantity, last, link, name] = match
+    // En dessous de 10, on ne devine pas : « 1 de chaque », « 2 farines ».
+    if (Number(last.replace(',', '.')) < 10) return []
+
+    const food = normalizeFood(name).split(' ')[0]
+    if (POURED.has(food)) return [`${text}\u00a0: voulez-vous dire ${quantity} ml, ou ${quantity} cl\u00a0?`]
+    if (link || WEIGHED.has(food)) return [`${text}\u00a0: voulez-vous dire ${quantity} g\u00a0?`]
+    return []
+  })
+}
+
+/** Au-delà, une recette n'est plus « Rapide » (préparation et cuisson). */
+export const QUICK_MAX_MINUTES = 30
+
+/** Calories par personne au-delà desquelles « Healthy » étonne. `null` : seuil pas encore choisi, rien n'est signalé. */
+export const HEALTHY_MAX_KCAL: number | null = null
+
+type Tagged = { tags: string[]; minutes: number; servings: number; ingredients: string[] }
+
+/** Étiquettes que la recette contredit. */
+export function tagWarnings({ tags, minutes, servings, ingredients }: Tagged, maxKcal = HEALTHY_MAX_KCAL): string[] {
+  const warnings: string[] = []
+  if (tags.includes('Rapide') && minutes > QUICK_MAX_MINUTES) {
+    warnings.push(
+      `L’étiquette « Rapide » est cochée, mais la recette demande ${formatMinutes(minutes)}. Elle convient jusqu’à ${QUICK_MAX_MINUTES} min.`,
+    )
+  }
+  if (tags.includes('Healthy') && maxKcal !== null) {
+    // Un aliment non reconnu compte pour zéro : le vrai total est plutôt au-dessus.
+    const { kcal } = getRecipeNutrition({ ingredients, servings }).perServing
+    if (kcal > maxKcal) {
+      warnings.push(
+        `L’étiquette « Healthy » est cochée, mais la recette compte environ ${kcal} kcal par personne (estimation). Vérifiez l’étiquette, ou le nombre de personnes.`,
+      )
+    }
+  }
+  return warnings
+}
+
+type Checked = Tagged & { hasPhoto: boolean; steps: string[] }
 
 /** Phrases à montrer au moment de partager. Vide : rien à signaler. */
-export function publishWarnings({ hasPhoto, ingredients, steps }: Checked): string[] {
+export function publishWarnings({ hasPhoto, steps, ...recipe }: Checked): string[] {
+  const { ingredients } = recipe
   const warnings: string[] = []
   if (!hasPhoto) {
     warnings.push('Il n’y a pas de photo. Les recettes avec photo sont montrées en premier.')
@@ -105,5 +162,5 @@ export function publishWarnings({ hasPhoto, ingredients, steps }: Checked): stri
         : `Cet ingrédient est cité dans les étapes, mais pas dans la liste : ${names}.`,
     )
   }
-  return warnings
+  return [...warnings, ...missingUnits(ingredients), ...tagWarnings(recipe)]
 }

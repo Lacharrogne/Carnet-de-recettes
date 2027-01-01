@@ -672,13 +672,13 @@ export default function RecipeDetailsPage() {
     if (!recipe) return null
     if (!isOwner || recipe.status !== 'draft') return recipe.status
 
-    const warnings = publishWarnings({ hasPhoto: true, ingredients: recipe.ingredients, steps: recipe.steps })
+    const warnings = publishWarnings({ ...recipe, hasPhoto: true, minutes: recipe.prepTime + recipe.cookTime })
     const status = (await choose({
       title: 'Avec qui la partager ?',
       message: [
         'Cette recette est privée : le lien ne marche que pour vous. Vos amis sont les personnes que vous suivez et qui vous suivent.',
         ...warnings,
-      ].join(' '),
+      ].join('\n\n'),
       choices: [
         { value: 'friends', label: 'Mes amis seulement' },
         { value: 'published', label: 'Tout le monde' },
