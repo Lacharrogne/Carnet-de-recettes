@@ -1050,6 +1050,27 @@ test('planning : choix d’une recette et « Vider le planning » au clavier', a
   await expect(opener).toBeFocused()
 })
 
+test('modifier une recette en pleine cuisson ramène à la fiche, sans perdre l’étape', async ({ page, account }) => {
+  await page.goto('/recipes/7')
+  await page.getByRole('button', { name: /Lancer la recette/ }).filter({ visible: true }).first().click()
+  const kitchen = page.getByRole('dialog', { name: /Risotto aux champignons/ })
+  await kitchen.getByRole('button', { name: /Étape suivante|Suivant/ }).first().click()
+  await expect(kitchen.getByText('Servir.').first()).toBeVisible()
+
+  await page.goto('/recipes/7/edit')
+  await page.getByPlaceholder(/Lasagnes/).fill('Risotto aux cèpes')
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click()
+  await expect.poll(() => account.rows('recipes')[0]?.title).toBe('Risotto aux cèpes')
+  await expect(page.getByRole('heading', { name: 'Risotto aux cèpes' }).first()).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // La cuisson attend à la même étape.
+  await page.getByRole('button', { name: /Étape 2 sur 2 · revenir en cuisine/ }).click()
+  await expect(page.getByRole('dialog').getByText('Servir.').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Quitter' }).click()
+  await expect(page.getByRole('button', { name: /revenir en cuisine/ })).toHaveCount(0)
+})
+
 test('le mode cuisine et le menu gardent le focus, et le rendent', async ({ page }) => {
   await page.goto('/recipes/7')
   const start = page.getByRole('button', { name: /Lancer la recette/ }).filter({ visible: true }).first()

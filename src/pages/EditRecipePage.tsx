@@ -108,7 +108,7 @@ export default function EditRecipePage() {
         return
       }
 
-      navigate(`/recipes/${updatedRecipe.id}`)
+      navigate(`/recipes/${updatedRecipe.id}`, { state: { isJustEdited: true } })
     } catch (error) {
       console.error(error)
       setErrorMessage(`La recette n'a pas pu être modifiée. ${saveAdvice(error)}`)

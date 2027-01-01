@@ -79,7 +79,9 @@ export default function RecipeDetailsPage() {
   const { showToast } = useToast()
   const { id } = useParams()
   const navigate = useNavigate()
-  const { pathname, search } = useLocation()
+  const { pathname, search, state: linkState } = useLocation()
+  // On vient d'enregistrer la recette : on montre la fiche, même si on la cuisinait.
+  const isJustEdited = Boolean((linkState as { isJustEdited?: boolean } | null)?.isJustEdited)
   const { user } = useAuth()
   const { hasAccess } = useEntitlement()
   const { history: cookingHistory, recordCooked, undoCooked } =
@@ -128,6 +130,8 @@ export default function RecipeDetailsPage() {
   const servingsTouched = useRef(false)
 
   const [guidedCookingOpen, setGuidedCookingOpen] = useState(false)
+  /** Recette modifiée en pleine cuisson : l'étape et les ingrédients prêts attendent sur la fiche. */
+  const [isCookingPaused, setIsCookingPaused] = useState(false)
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
 
   // Maintient l'écran allumé pendant la cuisine guidée.
@@ -256,7 +260,8 @@ export default function RecipeDetailsPage() {
             Math.min(cooking?.stepIndex ?? 0, Math.max(0, data.steps.length - 1)),
           )
           setPreparedIngredients(cooking?.prepared ?? [])
-          setGuidedCookingOpen(cooking?.isOpen ?? false)
+          setGuidedCookingOpen(Boolean(cooking?.isOpen) && !isJustEdited)
+          setIsCookingPaused(Boolean(cooking?.isOpen) && isJustEdited)
           setIsCooked(false)
           restoreTimers(cooking?.timers ?? [])
           hideSuccessMessage()
@@ -277,12 +282,12 @@ export default function RecipeDetailsPage() {
     return () => {
       ignore = true
     }
-  }, [invalidRecipeId, recipeId, viewerId, restoreTimers])
+  }, [invalidRecipeId, recipeId, viewerId, restoreTimers, isJustEdited])
 
   // Garde la recette en cours sur l'appareil. Un minuteur en marche est décrit par
   // son heure de fin : le temps restant ne compte pas, sinon on écrirait chaque seconde.
   const cookingSnapshot =
-    recipe && ((guidedCookingOpen && !isCooked) || timers.timers.length > 0)
+    recipe && (((guidedCookingOpen || isCookingPaused) && !isCooked) || timers.timers.length > 0)
       ? JSON.stringify({
           recipeId: String(recipe.id),
           title: recipe.title,
@@ -293,7 +298,7 @@ export default function RecipeDetailsPage() {
           timers: timers.timers.map((timer) =>
             timer.endsAt === null ? timer : { ...timer, remaining: timer.duration },
           ),
-          isOpen: guidedCookingOpen,
+          isOpen: guidedCookingOpen || isCookingPaused,
         })
       : null
   const loadedRecipeId = recipe ? String(recipe.id) : null
@@ -648,12 +653,13 @@ export default function RecipeDetailsPage() {
   function openGuidedCooking() {
     if (!recipe || recipe.steps.length === 0) return
 
-    // Des minuteurs tournent encore : on reprend là où on s'était arrêté.
-    if (timers.timers.length === 0) {
+    // Des minuteurs tournent encore, ou la recette vient d'être modifiée : on reprend là où on s'était arrêté.
+    if (timers.timers.length === 0 && !isCookingPaused) {
       setPreparedIngredients([])
       setCurrentStepIndex(0)
       setIsCooked(false)
     }
+    setIsCookingPaused(false)
     setGuidedCookingOpen(true)
   }
 
@@ -897,7 +903,7 @@ export default function RecipeDetailsPage() {
           </Link>
         </div>
 
-        {timers.timers.length > 0 && !guidedCookingOpen && (
+        {(timers.timers.length > 0 || isCookingPaused) && !guidedCookingOpen && (
           <button
             type="button"
             onClick={openGuidedCooking}
@@ -905,7 +911,9 @@ export default function RecipeDetailsPage() {
           >
             {nextTimer
               ? `⏱️ Reste ${formatTimerTime(nextTimer.remaining)} · revenir en cuisine`
-              : '⏱️ Minuteur terminé · revenir en cuisine'}
+              : timers.timers.length > 0
+                ? '⏱️ Minuteur terminé · revenir en cuisine'
+                : `Étape ${currentStepIndex + 1} sur ${recipe.steps.length} · revenir en cuisine`}
           </button>
         )}
 

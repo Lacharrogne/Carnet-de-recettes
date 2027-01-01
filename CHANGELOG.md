@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Une recette modifiée en pleine cuisson revient à sa fiche (#128)
+
+- **Ce qui change** : après l'enregistrement, la fiche s'affiche avec un bouton « Étape 2 sur 5 · revenir en cuisine » qui reprend au même endroit.
+- **Pourquoi** : le mode cuisine s'ouvrait en plein écran dès l'enregistrement : impossible de relire la recette corrigée.
+- **À savoir** : ouvrir la recette depuis la barre « Reprendre », ou recharger la page, ramène toujours directement en cuisine.
+
 ### Retirer un article ne demande plus confirmation (#128)
 
 - **Ce qui change** : l'article part tout de suite et un message « Article retiré » propose « Annuler » pendant 8 secondes. « Vider la liste » et « Supprimer les cochés » demandent toujours.
