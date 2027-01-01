@@ -409,7 +409,9 @@ export default function RecipeForm({
 
   // Sauvegarde automatique (débounce) du formulaire tant qu'on saisit.
   useEffect(() => {
-    if (!autosaveEnabled) return
+    // Pendant l'envoi, rien : la recette enregistrée reviendrait dans le prochain formulaire.
+    // Après un échec, `isSubmitting` retombe et la saisie est gardée de nouveau.
+    if (!autosaveEnabled || isSubmitting) return
 
     const timeoutId = setTimeout(() => {
       saveRecipeDraftSnapshot({
@@ -432,6 +434,7 @@ export default function RecipeForm({
     return () => clearTimeout(timeoutId)
   }, [
     autosaveEnabled,
+    isSubmitting,
     title,
     category,
     difficulty,

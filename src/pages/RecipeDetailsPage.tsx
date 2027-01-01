@@ -5,6 +5,7 @@ import { askAccount } from '../lib/accountReasons'
 import PrintableRecipeSheet from '../components/recipes/PrintableRecipeSheet'
 import RecipeCard from '../components/recipes/RecipeCard'
 import RecipeReviews from '../components/reviews/RecipeReviews'
+import { useTitleName } from '../lib/pageTitle'
 import RecipeSeo from '../components/recipes/RecipeSeo'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
@@ -98,6 +99,8 @@ export default function RecipeDetailsPage() {
 
   const [loading, setLoading] = useState(!invalidRecipeId)
   const [errorMessage, setErrorMessage] = useState('')
+  // Seulement celle de l'adresse : en passant à une autre recette, l'ancienne reste un instant.
+  useTitleName(recipe?.id === recipeId ? recipe?.title : null)
   const [successMessage, setSuccessMessage] = useState('')
 
   const [isDeleting, setIsDeleting] = useState(false)

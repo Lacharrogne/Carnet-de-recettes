@@ -357,6 +357,27 @@ test('une nouvelle recette est privée, sauf si on choisit de la partager', asyn
   await expect(page.locator('article h3')).toHaveText(['Tarte secrète'])
 })
 
+test('la saisie n’est plus gardée pendant l’enregistrement, sinon elle reviendrait ensuite', async ({ page }) => {
+  await page.route('**/rest/v1/recipes*', async (route) => {
+    if (route.request().method() === 'POST') await new Promise((resolve) => setTimeout(resolve, 2000))
+    await route.fallback()
+  })
+  await page.goto('/add-recipe')
+  await page.getByPlaceholder(/Lasagnes/).fill('Tarte partagée')
+  // Enregistrer juste après un changement : la sauvegarde automatique (600 ms) est encore en attente.
+  await page.getByText('Partagée', { exact: true }).evaluate((choice: HTMLElement) => {
+    choice.click()
+    setTimeout(() => choice.closest('form')?.requestSubmit(), 50)
+  })
+  await expect(page.getByRole('button', { name: 'Enregistrement...' })).toBeVisible()
+  await page.waitForTimeout(1000)
+  expect(await page.evaluate(() => window.localStorage.getItem('recettes-add-autosave') ?? '')).not.toContain('published')
+  await expect(page.getByRole('heading', { level: 1, name: 'Tarte partagée' })).toBeVisible()
+  await page.goto('/add-recipe')
+  await expect(page.getByPlaceholder(/Lasagnes/)).toHaveValue('')
+  await expect(page.getByRole('radio', { name: /^Privée/ })).toBeChecked()
+})
+
 test('partager le lien d’une recette privée demande d’abord de la rendre visible', async ({ page, account }) => {
   Object.assign(account.rows('recipes')[0]!, { status: 'draft', servings: 1, ingredients: ['80 de beurre', '400 g de pâtes crues'], tags: ['Rapide', 'Healthy'], prep_time: 15, cook_time: 40 })
   await page.goto('/recipes/7')

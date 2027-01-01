@@ -6,7 +6,6 @@ import Button from '../components/ui/Button'
 import { useDialogs } from '../context/dialogContext'
 import EmptyState from '../components/ui/EmptyState'
 import { RecipeCardGridSkeleton } from '../components/ui/Skeleton'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 import {
   createCollection,
   deleteCollection,
@@ -16,8 +15,6 @@ import {
 
 export default function CollectionsPage() {
   const { confirm } = useDialogs()
-  useDocumentTitle('Mes collections')
-
   const [collections, setCollections] = useState<RecipeCollection[]>([])
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')

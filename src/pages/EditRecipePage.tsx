@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+
+import { useTitleName } from '../lib/pageTitle'
 import RecipeForm from '../components/recipes/RecipeForm'
 import { saveAdvice } from '../lib/saveAdvice'
 import type { RecipeFormValues } from '../components/recipes/RecipeForm'
@@ -27,6 +29,7 @@ export default function EditRecipePage() {
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  useTitleName(recipe?.title)
 
   useEffect(() => {
     async function loadRecipe() {

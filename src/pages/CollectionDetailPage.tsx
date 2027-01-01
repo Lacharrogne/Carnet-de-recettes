@@ -7,7 +7,7 @@ import Button from '../components/ui/Button'
 import { useDialogs } from '../context/dialogContext'
 import EmptyState from '../components/ui/EmptyState'
 import { RecipeCardGridSkeleton } from '../components/ui/Skeleton'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { useTitleName } from '../lib/pageTitle'
 import {
   deleteCollection,
   getCollection,
@@ -28,7 +28,7 @@ export default function CollectionDetailPage() {
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
 
-  useDocumentTitle(collection ? collection.name : 'Collection')
+  useTitleName(collection?.id === id ? collection?.name : null)
 
   useEffect(() => {
     if (!id) return

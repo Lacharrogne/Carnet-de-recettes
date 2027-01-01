@@ -33,7 +33,6 @@ import { ALLERGY_NOTICE, describeToCheck, DIET_OPTIONS, needsAllergyNotice, type
 import { matchesCategory } from '../lib/recipeFilter'
 import { formatMinutes } from '../lib/kitchenDuration'
 import { useDebounce } from '../lib/useDebounce'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useCookingHistory } from '../lib/cookingHistory'
 import { buildTasteProfile, recommendRecipes } from '../lib/recommendations'
 import { useFavorites } from '../context/useFavorites'
@@ -50,7 +49,6 @@ import type { Difficulty, Recipe, RecipeCategory } from '../types/recipe'
 const PAGE_SIZE = 12
 
 export default function RecipesPage() {
-  useDocumentTitle('Toutes les recettes')
   const [searchParams, setSearchParams] = useSearchParams()
   const { history: cookingHistory } = useCookingHistory()
   const { isFavorite } = useFavorites()

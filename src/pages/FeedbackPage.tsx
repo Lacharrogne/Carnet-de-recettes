@@ -77,10 +77,6 @@ export default function FeedbackPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    document.title = 'Votre avis · Carnet de recettes'
-  }, [])
-
-  useEffect(() => {
     saveDraft(message)
   }, [message])
 
