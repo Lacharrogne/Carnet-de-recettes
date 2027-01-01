@@ -985,6 +985,9 @@ for (const width of [375, 1440]) {
     await page.goto('/social#relations')
     await checkShared()
     await expect(relations).toBeInViewport()
+    // « Abonnements » tient sur une ligne, comme « Amis ».
+    const heights = await main.locator('#relations button > span:first-child').evaluateAll((labels) => labels.map((label) => label.clientHeight))
+    expect(new Set(heights).size).toBe(1)
     await expect(main.getByRole('link', { name: /Marc/ })).toBeVisible()
     await expect(share).toHaveAttribute('href', '/my-recipes')
 

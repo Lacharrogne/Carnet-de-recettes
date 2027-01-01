@@ -53,7 +53,7 @@ export default function RelationsSection({ relations }: { relations: Relations }
             onClick={() => setActiveKey(key)}
             className={`pop-choice min-w-0 p-2.5 text-left [overflow-wrap:anywhere] sm:p-3 md:p-5 ${key === active.key ? 'is-active' : ''}`}
           >
-            <span className="block text-sm font-bold">{label}</span>
+            <span className="block text-xs font-bold sm:text-sm">{label}</span>
             <span className="mt-1 block text-2xl font-black md:text-3xl">{relations[key].length}</span>
           </button>
         ))}
