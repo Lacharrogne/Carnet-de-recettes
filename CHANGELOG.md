@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### « Mes relations » : « Abonnements » tient sur une ligne au téléphone (#124)
+
+- **Ce qui change** : les trois intitulés (Amis, Abonnés, Abonnements) sont un peu plus petits sur téléphone.
+- **Pourquoi** : à 375 px, « Abonnements » se coupait avant son « s ».
+
 ### « Découvrir » montre des recettes et leurs auteurs, même sans compte (#123)
 
 - **Ce qui change** : la page affiche les six dernières recettes partagées, puis les auteurs avec un bouton « Voir le profil ». « Mes relations » passe en dessous et disparaît si les trois listes sont vides. Sous six recettes ou trois auteurs, un bloc propose « Partager une de mes recettes ». Un visiteur voit la même page, sans les relations.
