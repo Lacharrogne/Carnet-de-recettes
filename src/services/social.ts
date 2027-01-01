@@ -1,3 +1,4 @@
+import { publicBio, publicName } from '../lib/discover'
 import { supabase } from '../lib/supabase'
 
 export type SocialProfile = {
@@ -8,6 +9,9 @@ export type SocialProfile = {
   bio?: string | null
   created_at?: string | null
 }
+
+/** Ceux que la personne suit, ceux qui la suivent, et les deux à la fois. */
+export type Relations = Record<'friends' | 'followers' | 'following', SocialProfile[]>
 
 export type FollowStats = {
   followersCount: number
@@ -28,14 +32,18 @@ export async function getProfilesByUserIds(userIds: string[]) {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('*')
+    .select('user_id,username,avatar_url,bio,created_at')
     .in('user_id', uniqueUserIds)
 
   if (error) {
     throw error
   }
 
-  const profiles = (data ?? []) as SocialProfile[]
+  const profiles: SocialProfile[] = (data ?? []).map((profile) => ({
+    ...profile,
+    username: publicName(profile.username),
+    bio: publicBio(profile.bio),
+  }))
 
   return uniqueUserIds
     .map((userId) => profiles.find((profile) => profile.user_id === userId))

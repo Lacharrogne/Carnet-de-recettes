@@ -33,7 +33,7 @@ const personalLinks: NavLinkItem[] = [
   {
     label: 'Mes relations',
     description: 'Amis, abonnés et abonnements',
-    to: '/social',
+    to: '/social#relations',
     emoji: '👥',
   },
   {

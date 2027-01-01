@@ -952,3 +952,79 @@ test('le mode cuisine et le menu gardent le focus, et le rendent', async ({ page
   await page.keyboard.press('Escape')
   await expect(menu).toBeFocused()
 })
+
+for (const width of [375, 1440]) {
+  test(`« Découvrir » montre recettes et auteurs, avec ou sans compte (${width} px)`, async ({ page, account }) => {
+    await page.setViewportSize({ width, height: 844 })
+    const [PAUL, LEA, MARC] = ['3', '4', '5'].map((n) => `${n.repeat(8)}-3333-4333-8333-333333333333`)
+    const [risotto] = account.rows('recipes')
+    account.tables.recipes = [
+      { ...risotto, id: 11, title: 'Tarte de Paul', user_id: PAUL },
+      { ...risotto, id: 10, title: 'Soupe de Léa', user_id: LEA },
+      { ...risotto, id: 9, title: 'Gratin gardé pour lui', user_id: MARC, status: 'draft' },
+      { ...risotto, id: 8, title: 'Ma recette privée', status: 'draft' },
+    ]
+    account.tables.profiles = [
+      { user_id: PAUL, username: 'Paul', bio: 'Du pain tous les dimanches.' },
+      { user_id: LEA, username: 'lea@exemple.fr', bio: 'Me joindre : lea@exemple.fr' },
+      { user_id: MARC, username: 'Marc', bio: '' },
+    ]
+    account.tables.user_follows = [{ follower_id: USER_ID, following_id: MARC, created_at: new Date().toISOString() }]
+    const main = page.locator('main')
+    const relations = main.getByRole('heading', { name: 'Mes relations' })
+    const share = main.getByRole('link', { name: 'Partager une de mes recettes' })
+    const checkShared = async () => {
+      await expect(main.locator('article h3')).toHaveText(['Tarte de Paul', 'Soupe de Léa'])
+      await expect(main.getByRole('link', { name: /^Voir le profil de/ })).toHaveCount(2)
+      await expect(main.getByRole('link', { name: 'Voir le profil de Un gourmand' })).toBeVisible()
+      await expect(main).not.toContainText('@')
+      await expect(main).not.toContainText(/Gratin|Ma recette privée/)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+
+    await page.goto('/social#relations')
+    await checkShared()
+    await expect(relations).toBeInViewport()
+    await expect(main.getByRole('link', { name: /Marc/ })).toBeVisible()
+    await expect(share).toHaveAttribute('href', '/my-recipes')
+
+    // Sans aucune relation, le bloc disparaît.
+    account.tables.user_follows = []
+    await page.goto('/')
+    await page.locator('footer').getByRole('link', { name: 'Découvrir' }).click()
+    await checkShared()
+    await expect(share).toHaveAttribute('href', '/my-recipes')
+    await expect(relations).toHaveCount(0)
+
+    // Visiteur : même contenu, et un profil ouvert sans compte.
+    await page.addInitScript(() => window.localStorage.clear())
+    await page.goto('/social')
+    await checkShared()
+    await expect(relations).toHaveCount(0)
+    await main.getByRole('link', { name: 'Voir le profil de Paul' }).click()
+    await expect(main.locator('h1')).toHaveText('Paul')
+    await main.getByRole('button', { name: /abonner/i }).click()
+    await expect(page.getByRole('heading', { name: 'Créez votre carnet pour suivre ceux des autres' })).toBeVisible()
+    await page.goBack()
+    await page.goBack()
+    await share.click()
+    await expect(page.getByRole('heading', { name: 'Créez votre carnet pour noter vos recettes' })).toBeVisible()
+  })
+}
+
+test('« Découvrir » sans recette invite à partager, et propose de réessayer en cas de panne', async ({ page, account }) => {
+  account.tables.recipes = []
+  let isDown = true
+  await page.route('**/rest/v1/recipes?*', (route) =>
+    isDown
+      ? route.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"message":"panne"}' })
+      : route.fallback(),
+  )
+  await page.goto('/social')
+  const retry = page.getByRole('button', { name: 'Réessayer' })
+  await expect(retry).toBeVisible()
+  isDown = false
+  await retry.click()
+  await expect(page.getByText(/la vôtre serait la première ici/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Partager une de mes recettes' })).toHaveAttribute('href', '/add-recipe')
+})

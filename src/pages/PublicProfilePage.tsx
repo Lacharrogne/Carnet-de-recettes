@@ -6,6 +6,7 @@ import FollowButton from '../components/social/FollowButton'
 import Alert from '../components/ui/Alert'
 import { ProfileSkeleton } from '../components/ui/Skeleton'
 import { useAuth } from '../context/useAuth'
+import { publicBio, publicName } from '../lib/discover'
 import { isUuid } from '../lib/linkIds'
 import { getProfile, type UserProfile } from '../services/profiles'
 import { getRecipesWithMine } from '../services/recipes'
@@ -250,7 +251,7 @@ export default function PublicProfilePage() {
     )
   }
 
-  const displayedName = profile?.username || 'Utilisateur'
+  const displayedName = publicName(profile?.username)
   const displayedAvatarUrl = profile?.avatarUrl ?? ''
   const avatarLetter = displayedName.charAt(0).toUpperCase() || 'U'
 
@@ -329,9 +330,9 @@ export default function PublicProfilePage() {
               )}
             </div>
 
-            {profile?.bio ? (
+            {publicBio(profile?.bio) ? (
               <p className="mt-5 max-w-sm leading-7 text-stone-600">
-                {profile.bio}
+                {publicBio(profile?.bio)}
               </p>
             ) : (
               <p className="mt-5 max-w-sm leading-7 text-stone-500">

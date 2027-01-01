@@ -29,7 +29,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const ShoppingListPage = lazy(() => import('./pages/ShoppingListPage'))
 const FridgePage = lazy(() => import('./pages/FridgePage'))
 const MealPlannerPage = lazy(() => import('./pages/MealPlannerPage'))
-const SocialPage = lazy(() => import('./pages/SocialPage'))
+const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const IdeasPage = lazy(() => import('./pages/IdeasPage'))
 const ToolsPage = lazy(() => import('./pages/ToolsPage'))
@@ -214,14 +214,7 @@ export default function App() {
             }
           />
 
-          <Route
-            path="/social"
-            element={
-              <ProtectedRoute>
-                <SocialPage />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/social" element={<DiscoverPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

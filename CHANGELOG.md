@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### « Découvrir » montre des recettes et leurs auteurs, même sans compte (#123)
+
+- **Ce qui change** : la page affiche les six dernières recettes partagées, puis les auteurs avec un bouton « Voir le profil ». « Mes relations » passe en dessous et disparaît si les trois listes sont vides. Sous six recettes ou trois auteurs, un bloc propose « Partager une de mes recettes ». Un visiteur voit la même page, sans les relations.
+- **Pourquoi** : le lien « Découvrir » du pied de page menait à « Mes relations », vide pour presque tout le monde et réservée aux personnes connectées.
+- **À savoir** : seuls les auteurs d'une recette partagée avec tout le monde apparaissent. Les relations restent toutes visibles, même sans recette partagée, car la personne est seule à les voir et doit pouvoir se désabonner. Un pseudo qui contient une adresse e-mail devient « Un gourmand », ici et sur les fiches, et une présentation qui en contient une est masquée. « Mes relations » du menu descend au bloc ; sans relation, il ouvre le haut de Découvrir. « S'abonner » sans compte mène maintenant à l'écran de création du carnet.
+
 ### Les fenêtres s'utilisent entièrement au clavier (#122)
 
 - **Ce qui change** : chaque fenêtre (confirmations, choix d'une recette du planning, recette au hasard, cadrage de photo, mode cuisine, menu du téléphone, console d'administration) s'ouvre avec le focus à l'intérieur, sur « Annuler » ou « Fermer » (ou sur le champ à remplir), garde Tab à l'intérieur, se ferme avec Échap et rend le focus au bouton d'origine. Son titre est lu par les lecteurs d'écran. Toutes passent par `components/ui/DialogShell.tsx`.

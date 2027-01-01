@@ -7,11 +7,11 @@ const REASONS: [prefix: string, reason: string][] = [
   ['/my-recipes', 'Créez votre carnet pour noter vos recettes'],
   ['/favorites', 'Créez votre carnet pour garder vos recettes favorites'],
   ['/collections', 'Créez votre carnet pour ranger vos recettes par collections'],
-  ['/social', 'Créez votre carnet pour suivre ceux de vos amis'],
   ['/profile', 'Créez votre carnet pour choisir votre pseudo et votre photo'],
   // Gestes faits sur une fiche de recette.
   ['/note', 'Créez votre carnet pour écrire une note sur cette recette'],
   ['/copie', 'Créez votre carnet pour copier cette recette et l’adapter'],
+  ['/abonnement-profil', 'Créez votre carnet pour suivre ceux des autres'],
   ['/avis-recette', 'Créez votre carnet pour donner votre avis sur cette recette'],
 ]
 
