@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### La liste de courses arrondit ce qu'il faut acheter (#130)
+
+- **Ce qui change** : pour ce que demandent les recettes, ce qui s'achète entier passe à l'unité supérieure (« 1 oignon (il en faut 1/2) ») ; les poids et volumes montent aux 5 suivants sous 100, aux 10 jusqu'à 1 kg ou 1 l, puis aux 50. Cuillères, pincées, gousses et doses (« 1/2 jus de citron ») ne changent pas.
+- **Pourquoi** : on n'achète ni un demi-oignon ni 133 g de farine. Règle validée avant d'être appliquée.
+- **À savoir** : l'arrondi porte sur le total de la ligne et ne change rien en base. Restent exacts : un article tapé à la main, moins de 10 g ou 10 ml, et les multiples de 25 (125 g de mozzarella).
+
 ### « Vos habituels » écrit aussi « 1/2 oignon » (#129)
 
 - **Ce qui change** : les articles habituels de la liste de courses s'affichent avec la même fraction que la liste.

@@ -2,6 +2,7 @@ import type { ShoppingListItem } from '../services/shoppingList'
 import { displayFractions, displayUnits } from './displayUnits'
 import { foodPhrase, foodTokens, foodWords, genericFood, singularWord } from './foodWords'
 import { adjustIngredientAgreement } from './ingredientScaling'
+import { amountToBuy, describeUsed } from './purchaseRounding'
 
 /**
  * « 6 œufs, 500 g pâtes, lait » : trois articles. La virgule d'un nombre
@@ -556,9 +557,52 @@ function formatQuantityLabel(totalBaseValue: number, quantityInfo: QuantityInfo)
   return formatNumber(totalBaseValue)
 }
 
+/** Accorde « courgette », « poireau » ou « pavé de saumon » quand `adjustIngredientAgreement` ne connaît pas le mot. */
+function agreeName(count: number, name: string) {
+  const known = adjustIngredientAgreement(count, ` ${name}`).slice(1)
+  const [, word = '', rest = ''] = /^(\p{L}+)($| (?:de|du|d['’]|à|au|aux)[ \p{L}].*)/u.exec(known) ?? []
+  if (known !== name || !word) return known
+  const [single] = foodWords(word)
+  const isPlural = single !== normalizeText(word)
+  if (count < 2) return isPlural ? word.slice(0, -1) + rest : known
+  return isPlural || /[sxz]$/i.test(word) ? known : `${word}${/eau$|eu$/i.test(word) ? 'x' : 's'}${rest}`
+}
+
+/** Ce qu'il faut acheter quand une recette demande un demi-oignon ou 133 g ; `null` si la quantité convient déjà. */
+function getPurchaseText(items: ParsedShoppingItem[]): string | null {
+  const info = items[0].quantityInfo
+  // Un article tapé à la main est déjà la quantité voulue.
+  if (!info || items.every((item) => item.recipeId === null)) return null
+
+  const total = items.reduce((sum, item) => sum + (item.quantityInfo?.baseValue ?? 0), 0)
+  const { unitKind, baseUnit, writtenName: name } = info
+  const isKnown = foodTokens(name).some(isKnownFood)
+  const count = amountToBuy({ total, unitKind, baseUnit, name, isKnownFood: isKnown })
+  if (Math.abs(count - total) < 0.001) return null
+
+  const link = !name || /^d(?:e |u |es |['’])/i.test(name) ? '' : /^[aeiouyhéèêœ]/i.test(name) ? 'd’' : 'de '
+  if (unitKind === 'weight' || unitKind === 'volume') {
+    // Une seule ligne garde son unité : « 7 cl », pas « 70 ml ».
+    const size = info.baseValue / info.writtenValue
+    const label =
+      items.length === 1 && count / size < 1000
+        ? `${formatNumber(count / size)}\u00a0${info.singularUnit}`
+        : formatQuantityLabel(count, info)
+    return `${label} ${link}${name}`.trim()
+  }
+
+  const used = describeUsed(total)
+  const bought =
+    unitKind === 'piece' ? `${count} ${agreeName(count, name)}` : `${formatQuantityLabel(count, info)} ${link}${name}`.trim()
+  return used ? `${bought} (il en faut ${used})` : bought
+}
+
 /** Une seule ligne : le texte d'origine. Plusieurs : on additionne. */
 function getLineDisplayText(items: ParsedShoppingItem[]) {
   const [first] = items
+  const purchase = getPurchaseText(items)
+  if (purchase) return purchase
+
   const text = capitalize(displayUnits(first.text.trim()))
   if (items.length === 1) return text
 

@@ -80,6 +80,20 @@ test('un article se retire sans question, et « Annuler » le remet comme avant'
   expect(list()).toEqual(before)
 })
 
+test('ce qu’une recette demande est arrondi à l’achat, sans changer la ligne enregistrée', async ({ page, account }) => {
+  const row = (id: number, text: string, recipe_id: number | null) => ({
+    id, user_id: USER_ID, recipe_id, text, checked: false, created_at: '2026-12-20T10:00:00.000Z',
+  })
+  account.tables.shopping_list_items = [row(1, '0,5 oignon', 7), row(2, '133 g de farine', 7), row(3, '0,5 pastèque', null)]
+  await page.goto('/shopping-list')
+  await tick(page, /^Cocher 1 oignon \(il en faut 1\/2\)/).click()
+  await expect(tick(page, /^Cocher 140.g de farine/)).toBeVisible()
+  await expect(tick(page, /^Cocher 1\/2 pastèque/)).toBeVisible()
+  await expect.poll(() => account.rows('shopping_list_items').map((item) => `${item.text} ${item.checked}`)).toEqual([
+    '0,5 oignon true', '133 g de farine false', '0,5 pastèque false',
+  ])
+})
+
 test('au magasin sans réseau : ajouter et cocher, envoyé au retour', async ({
   page,
   account,
