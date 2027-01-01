@@ -6,6 +6,7 @@ import PrintableRecipeSheet from '../components/recipes/PrintableRecipeSheet'
 import RecipeCard from '../components/recipes/RecipeCard'
 import RecipeReviews from '../components/reviews/RecipeReviews'
 import { useTitleName } from '../lib/pageTitle'
+import { useToday } from '../lib/useToday'
 import RecipeSeo from '../components/recipes/RecipeSeo'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
@@ -115,8 +116,10 @@ export default function RecipeDetailsPage() {
     number | null
   >(null)
 
-  const [selectedPlanningDay, setSelectedPlanningDay] =
-    useState<DayKey>('monday')
+  // Sans choix de la personne, le jour proposé est aujourd'hui.
+  const today = useToday()
+  const [chosenPlanningDay, setChosenPlanningDay] = useState<DayKey | null>(null)
+  const selectedPlanningDay = chosenPlanningDay ?? today
   const [selectedPlanningMeal, setSelectedPlanningMeal] =
     useState<MealKey>('dinner')
 
@@ -1047,13 +1050,13 @@ export default function RecipeDetailsPage() {
     <Select
       value={selectedPlanningDay}
       onChange={(event) =>
-        setSelectedPlanningDay(event.target.value as DayKey)
+        setChosenPlanningDay(event.target.value as DayKey)
       }
       aria-label="Jour du planning"
     >
       {DAYS.map((day) => (
         <option key={day.key} value={day.key}>
-          {day.label}
+          {day.key === today ? `${day.label} (aujourd’hui)` : day.label}
         </option>
       ))}
     </Select>

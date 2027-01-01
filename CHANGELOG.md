@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Le planning commence aujourd'hui, et un plat n'y revient qu'une fois (#127)
+
+- **Ce qui change** : sur une fiche recette, le jour proposé est le jour même. Dans le planning, le jour même est entouré et porte « Aujourd'hui ». « Remplir la semaine » commence aujourd'hui et demande avant de remplir aussi les jours passés. Avec « Éviter les répétitions », une recette n'apparaît qu'une fois dans la semaine ; s'il en manque, les cases restent vides et « Compléter en répétant des plats » les remplit.
+- **Pourquoi** : le jour proposé était toujours lundi, le remplissage commençait par des jours déjà passés, et le même plat était placé trois déjeuners de suite.
+- **À savoir** : les repas gardés des jours passés comptent, et une copie portant le même nom compte comme le même plat. L'option vaut aussi pour les petits déjeuners, goûters et desserts. Sans l'option, un plat revient trois fois au plus, comme avant. Compléter ne change aucun repas déjà posé, garde les régimes choisis et ne sert jamais deux fois le même plat dans une journée. L'avertissement sur les allergies et la liste des recettes à vérifier n'ont pas changé.
+
 ### Une recette enregistrée ne revient plus dans le formulaire suivant (#126)
 
 - **Ce qui change** : la sauvegarde automatique de la saisie s'arrête pendant l'enregistrement.

@@ -1,7 +1,12 @@
 import {
   DAYS,
   MAIN_MEALS,
+  MEALS,
   createEmptyPlanner,
+  getAllPlannedRecipeIds,
+  placeRecipe,
+  type DayKey,
+  type MealKey,
   type MealPlannerState,
 } from './weeklyPlanner'
 import { checkRecipe, type DietKey } from './dietFilters'
@@ -18,13 +23,22 @@ import type { Recipe } from '../types/recipe'
  * - `diets` : ne garder que les recettes qui respectent ces régimes sans réserve
  *   (celles « à vérifier » sont données par `recipesToCheck`, jamais placées),
  * - `economical` : privilégier les recettes les moins chères (mode éco),
- * - `avoidRecipeIds` : éviter ces recettes (ex. celles de la semaine passée).
+ * - `avoidRecipeIds` : éviter ces recettes (ex. celles de la semaine passée),
+ * - `repeat` : `never` une seule fois par semaine, les cases qui manquent restent
+ *   vides ; `some` trois fois au plus ; `asNeeded` autant qu'il faut pour remplir
+ *   les déjeuners et les dîners, jamais deux fois le même jour,
+ * - `days` : les jours à remplir, les autres gardent les repas de `base`,
+ * - `keepMeals` : ne remplir que les cases vides de ces jours.
  */
 
 export type GenerateOptions = {
   diets?: DietKey[]
   economical?: boolean
   avoidRecipeIds?: Set<number>
+  repeat?: 'never' | 'some' | 'asNeeded'
+  days?: DayKey[]
+  base?: MealPlannerState
+  keepMeals?: boolean
 }
 
 // Catégories peu adaptées à un déjeuner/dîner principal.
@@ -69,9 +83,12 @@ function orderPool(pool: Recipe[], economical: boolean): Recipe[] {
     .map((entry) => entry.recipe)
 }
 
+/** Une copie porte le nom de l'originale : à table, c'est le même plat. */
+const dishOf = (recipe: Recipe) => recipe.title.trim().toLowerCase()
+
 type PickContext = {
-  /** Recettes déjà servies dans la journée. */
-  today: Set<number>
+  /** Plats déjà servis dans la journée. */
+  today: Set<string>
   /** Catégories à éviter si possible (déjeuner et dîner variés). */
   categories?: Set<string>
 }
@@ -83,18 +100,18 @@ type PickContext = {
  */
 function createPicker(
   items: Recipe[],
-  { economical, avoid, maxUses = Infinity }: { economical: boolean; avoid?: Set<number>; maxUses?: number },
+  uses: Map<string, number>,
+  { economical, avoid, maxUses }: { economical: boolean; avoid?: Set<number>; maxUses: number },
 ) {
   const bag = orderPool(items, economical)
-  const uses = new Map<number, number>()
 
   return function pick({ today, categories }: PickContext): Recipe | null {
     let best: Recipe | null = null
     let bestScore = Infinity
 
     for (const recipe of bag) {
-      const used = uses.get(recipe.id) ?? 0
-      if (used >= maxUses || today.has(recipe.id)) continue
+      const used = uses.get(dishOf(recipe)) ?? 0
+      if (used >= maxUses || today.has(dishOf(recipe))) continue
       const score =
         used * 100 + (avoid?.has(recipe.id) ? 10 : 0) + (categories?.has(recipe.category) ? 1 : 0)
       if (score < bestScore) {
@@ -104,64 +121,89 @@ function createPicker(
     }
 
     if (!best) return null
-    uses.set(best.id, (uses.get(best.id) ?? 0) + 1)
-    today.add(best.id)
+    uses.set(dishOf(best), (uses.get(dishOf(best)) ?? 0) + 1)
+    today.add(dishOf(best))
     return best
   }
+}
+
+const MAX_USES = {
+  never: { mains: 1, breakfasts: 1, sweets: 1 },
+  // Au-delà de trois fois, mieux vaut une case vide que le même plat tous les jours.
+  // Avec deux gâteaux au carnet, on ne remplit pas quatorze goûters et desserts.
+  some: { mains: 3, breakfasts: Infinity, sweets: 2 },
+  asNeeded: { mains: Infinity, breakfasts: Infinity, sweets: 2 },
 }
 
 export function generateWeeklyPlan(
   pool: Recipe[],
   options: GenerateOptions = {},
 ): MealPlannerState {
-  const planner = createEmptyPlanner()
+  const {
+    diets = [],
+    economical = false,
+    avoidRecipeIds,
+    repeat = 'some',
+    days = DAYS.map((day) => day.key),
+    base = createEmptyPlanner(),
+    keepMeals = false,
+  } = options
 
-  if (pool.length === 0) {
-    return planner
-  }
-
-  const { diets = [], economical = false, avoidRecipeIds } = options
+  let planner = { ...base }
+  if (!keepMeals) for (const day of days) planner[day] = createEmptyPlanner()[day]
 
   const dietPool = filterByDiets(pool, diets)
+  const inCategory = (category: string) => dietPool.filter((recipe) => recipe.category === category)
+  const mains = dietPool.filter((recipe) => !NON_MAIN_CATEGORIES.includes(recipe.category))
 
-  const mains = dietPool.filter(
-    (recipe) => !NON_MAIN_CATEGORIES.includes(recipe.category),
-  )
-  const breakfastPool = dietPool.filter(
-    (recipe) => recipe.category === 'Petit-déjeuner',
-  )
-  const sweetPool = dietPool.filter((recipe) => recipe.category === 'Sucré')
+  // Les repas gardés comptent : un plat servi lundi ne revient pas jeudi.
+  const dishes = new Map(pool.map((recipe) => [String(recipe.id), dishOf(recipe)]))
+  const uses = new Map<string, number>()
+  for (const id of getAllPlannedRecipeIds(planner)) {
+    const dish = dishes.get(id)
+    if (dish) uses.set(dish, (uses.get(dish) ?? 0) + 1)
+  }
 
-  const pickerOptions = { economical, avoid: avoidRecipeIds }
-  // Au-delà de trois fois, mieux vaut une case vide que le même plat tous les jours.
-  const pickMain = createPicker(mains, { ...pickerOptions, maxUses: 3 })
-  const pickBreakfast = createPicker(breakfastPool, pickerOptions)
-  // Avec deux gâteaux au carnet, on ne remplit pas quatorze goûters et desserts.
-  const pickSweet = createPicker(sweetPool, { ...pickerOptions, maxUses: 2 })
+  const limits = MAX_USES[repeat]
+  const picker = (items: Recipe[], maxUses: number) =>
+    createPicker(items, uses, { economical, avoid: avoidRecipeIds, maxUses })
+  const pickMain = picker(mains, limits.mains)
+  const pickBreakfast = picker(inCategory('Petit-déjeuner'), limits.breakfasts)
+  const pickSweet = picker(inCategory('Sucré'), limits.sweets)
 
-  const set = (recipe: Recipe | null) => (recipe ? String(recipe.id) : '')
-
-  for (const day of DAYS) {
-    const today = new Set<number>()
+  for (const day of days) {
+    const kept = MEALS.map((meal) => dishes.get(planner[day][meal.key])).filter((dish) => dish !== undefined)
+    const today = new Set<string>(kept)
     const categories = new Set<string>()
 
-    const breakfast = pickBreakfast({ today })
-    const lunch = pickMain({ today, categories })
-    if (lunch) categories.add(lunch.category)
-    const dinner = pickMain({ today, categories })
-    const snack = pickSweet({ today })
-    const dessert = pickSweet({ today })
-
-    planner[day.key] = {
-      breakfast: set(breakfast),
-      lunch: set(lunch),
-      snack: set(snack),
-      dinner: set(dinner),
-      dessert: set(dessert),
+    const fill = (meal: MealKey, pick: () => Recipe | null) => {
+      if (planner[day][meal]) return null
+      const recipe = pick()
+      if (recipe) planner = placeRecipe(planner, day, meal, String(recipe.id))
+      return recipe
     }
+
+    fill('breakfast', () => pickBreakfast({ today }))
+    const lunch = fill('lunch', () => pickMain({ today, categories }))
+    if (lunch) categories.add(lunch.category)
+    fill('dinner', () => pickMain({ today, categories }))
+    fill('snack', () => pickSweet({ today }))
+    fill('dessert', () => pickSweet({ today }))
   }
 
   return planner
+}
+
+/** Déjeuners et dîners encore vides parmi ces jours. */
+export const countEmptyMains = (planner: MealPlannerState, days: DayKey[]) =>
+  days.reduce((total, day) => total + MAIN_MEALS.filter((meal) => !planner[day][meal.key]).length, 0)
+
+/** Recettes posées par le remplissage : celles des cases qui ont été écrites. */
+export function placedRecipeIds(before: MealPlannerState, after: MealPlannerState, days: DayKey[], keepMeals = false) {
+  const ids = days.flatMap((day) =>
+    MEALS.filter((meal) => !keepMeals || !before[day][meal.key]).map((meal) => after[day][meal.key]),
+  )
+  return [...new Set(ids.filter(Boolean))]
 }
 
 /** IDs des recettes principales (déjeuner/dîner) — pour l'évitement inter-semaines. */

@@ -34,11 +34,14 @@ import {
   getSavedPlanner,
   getAllPlannedRecipeIds,
   isRecipeInPlanner,
+  daysFrom,
+  describeDays,
   getDayLabel,
   getMealLabel,
   type MealKey,
   type MealPlannerState,
 } from '../lib/weeklyPlanner'
+import { useToday } from '../lib/useToday'
 import { useStoredValue } from '../lib/useStoredValue'
 import { getRecipesWithMine } from '../services/recipes'
 import {
@@ -51,8 +54,10 @@ import {
   syncPlannedRecipes,
 } from '../services/shoppingList'
 import {
+  countEmptyMains,
   generateWeeklyPlan,
   getMainRecipeIds,
+  placedRecipeIds,
   recipesToCheck,
 } from '../lib/weeklyPlanGenerator'
 import { getRecipeNutrition, formatEuro } from '../lib/recipeNutrition'
@@ -84,6 +89,9 @@ type DayKey =
   | 'saturday'
   | 'sunday'
 
+/** Dernier remplissage, pour compléter avec les mêmes recettes et les mêmes régimes. */
+type LastFill = { pool: Recipe[]; days: DayKey[]; diets: DietKey[]; economical: boolean }
+
 type OpenPickerSlot = { day: DayKey; meal: MealKey }
 
 const ALL_CATEGORIES_VALUE = 'all'
@@ -110,7 +118,8 @@ function getRecipeImage(recipe: Recipe) {
 
 export default function MealPlannerPage() {
   const { user } = useAuth()
-  const { confirm } = useDialogs()
+  const { choose, confirm } = useDialogs()
+  const today = useToday()
 
   const [recipes, setRecipes] = useState<Recipe[]>([])
   // Le planning du compte arrive pendant ou après l'ouverture de la page. S'il
@@ -146,11 +155,13 @@ export default function MealPlannerPage() {
   const [genDiets, setGenDiets] = useState<DietKey[]>([])
   // Recettes laissées de côté au dernier remplissage : un ingrédient est à vérifier.
   const [leftAside, setLeftAside] = useState<ReturnType<typeof recipesToCheck>>([])
+  const [lastFill, setLastFill] = useState<LastFill | null>(null)
   const [genEconomical, setGenEconomical] = useState(false)
   const [genAvoidRepeats, setGenAvoidRepeats] = useState(true)
 
   function toggleGenDiet(diet: DietKey) {
     setLeftAside([])
+    setLastFill(null)
     setGenDiets((current) =>
       current.includes(diet)
         ? current.filter((value) => value !== diet)
@@ -241,6 +252,16 @@ export default function MealPlannerPage() {
   const weekCompletion = Math.round((mainPlannedMealsCount / MAIN_MEALS_PER_WEEK) * 100)
 
   const [tableSize, setTableSize] = useState(getTableSize)
+
+  // Ce que donnerait « Compléter en répétant des plats » : proposé seulement s'il reste de quoi remplir.
+  const completed = useMemo(
+    () => (lastFill ? generateWeeklyPlan(lastFill.pool, { ...lastFill, base: planner, keepMeals: true, repeat: 'asNeeded' }) : null),
+    [lastFill, planner],
+  )
+  const canComplete =
+    lastFill !== null &&
+    completed !== null &&
+    placedRecipeIds(planner, completed, lastFill.days, true).length > 0
   const peopleFor = (day: DayKey, meal: MealKey, recipe: Recipe) =>
     mealPeople(planner, day, meal, recipe, tableSize)
 
@@ -488,20 +509,92 @@ export default function MealPlannerPage() {
     }, 3000)
   }
 
-  async function handleGenerate() {
-    if (
-      plannedRecipeIds.length > 0 &&
-      !(await confirm({
-        title: 'Générer une semaine',
-        message:
-          'Remplacer le planning actuel par une semaine générée automatiquement ?',
-        confirmLabel: 'Générer',
-      }))
-    ) {
-      return
+  /** Enregistre le planning rempli, puis met la liste de courses au même niveau. */
+  async function applyFilledPlanner(
+    nextPlanner: MealPlannerState,
+    { pool, days }: Pick<LastFill, 'pool' | 'days'>,
+    keepMeals: boolean,
+  ) {
+    const placedIds = new Set(placedRecipeIds(planner, nextPlanner, days, keepMeals))
+    savePlanner(nextPlanner)
+
+    // Mémorise les recettes de cette semaine pour la prochaine génération.
+    try {
+      window.localStorage.setItem(
+        LAST_PLAN_IDS_KEY,
+        JSON.stringify(getMainRecipeIds(nextPlanner)),
+      )
+    } catch {
+      // Stockage indisponible → l'évitement sera simplement sans effet.
     }
 
+    if (!user) return
+
+    // Repas remplacés : leurs courses n'ont plus lieu d'être, ou il en faut moins.
+    for (const recipeId of new Set(getAllPlannedRecipeIds(planner))) {
+      if (placedIds.has(recipeId)) continue
+      const recipe = recipesById.get(recipeId)
+      const isUnchanged =
+        recipe &&
+        plannedServings(planner, recipe, tableSize) === plannedServings(nextPlanner, recipe, tableSize)
+      if (!isUnchanged) await removeRecipeIngredientsIfUnused(nextPlanner, Number(recipeId))
+    }
+
+    await syncPlannedRecipes(
+      pool
+        .filter((recipe) => placedIds.has(String(recipe.id)))
+        .map((recipe) => ({ recipe, servings: plannedServings(nextPlanner, recipe, tableSize) })),
+    )
+  }
+
+  /** Les jours à remplir, ou `null` si la personne renonce. Jamais un jour passé sans demander. */
+  async function askDaysToFill(): Promise<DayKey[] | null> {
+    const fromToday = daysFrom(today)
+    const hasMeals = (days: DayKey[]) =>
+      days.some((day) => MEALS.some(({ key }) => recipesById.has(planner[day][key])))
+
+    if (today === 'monday') {
+      const isSure =
+        !hasMeals(fromToday) ||
+        (await confirm({
+          title: 'Remplir la semaine',
+          message: 'Les repas déjà prévus cette semaine seront remplacés.',
+          confirmLabel: 'Remplir',
+        }))
+      return isSure ? fromToday : null
+    }
+
+    const pastDays = DAYS.map(({ key }) => key).filter((day) => !fromToday.includes(day))
+    const answer = await choose({
+      title: 'Remplir la semaine',
+      message: [
+        hasMeals(fromToday)
+          ? `Le remplissage commence aujourd’hui. Les repas déjà prévus ${describeDays(fromToday)} seront remplacés.`
+          : 'Le remplissage commence aujourd’hui.',
+        hasMeals(pastDays)
+          ? 'Les jours passés gardent leurs repas, sauf si vous choisissez toute la semaine.'
+          : 'Voulez-vous remplir aussi les jours passés\u00a0?',
+      ].join('\n\n'),
+      choices: [
+        { value: 'today', label: `À partir d’aujourd’hui (${getDayLabel(today).toLowerCase()})` },
+        { value: 'week', label: 'Toute la semaine, jours passés compris' },
+      ],
+    })
+    if (!answer) return null
+    return answer === 'week' ? DAYS.map(({ key }) => key) : fromToday
+  }
+
+  const describeEmpty = (count: number, days: DayKey[], reason: string) =>
+    count === 1
+      ? `1 déjeuner ou dîner est resté vide ${describeDays(days)}, ${reason}.`
+      : `${count} déjeuners et dîners sont restés vides ${describeDays(days)}, ${reason}.`
+
+  async function handleGenerate() {
+    const days = await askDaysToFill()
+    if (!days) return
+
     clearMessages()
+    setLastFill(null)
     setGenerating(true)
 
     try {
@@ -540,13 +633,22 @@ export default function MealPlannerPage() {
       const aside = recipesToCheck(pool, genDiets)
       setLeftAside(aside)
 
+      const fill: LastFill = { pool, days, diets: genDiets, economical: genEconomical }
       const nextPlanner = generateWeeklyPlan(pool, {
-        diets: genDiets,
-        economical: genEconomical,
+        ...fill,
         avoidRecipeIds,
+        base: planner,
+        repeat: genAvoidRepeats ? 'never' : 'some',
       })
-      const plannedIds = getAllPlannedRecipeIds(nextPlanner)
-      if (plannedIds.length === 0) {
+      if (placedRecipeIds(planner, nextPlanner, days).length === 0) {
+        // Rien à poser : soit aucune recette ne convient, soit elles sont déjà toutes servies avant.
+        if (placedRecipeIds(planner, generateWeeklyPlan(pool, fill), days).length > 0) {
+          setLastFill(fill)
+          setErrorMessage(
+            'Les recettes qui conviennent sont déjà toutes prévues plus tôt dans la semaine. Le planning n’a pas été changé.',
+          )
+          return
+        }
         setErrorMessage(
           aside.length > 0
             ? 'Aucune recette de cette source ne respecte les régimes choisis sans réserve. Le planning n’a pas été changé.'
@@ -555,57 +657,50 @@ export default function MealPlannerPage() {
         return
       }
 
-      const emptyMealsCount = MAIN_MEALS_PER_WEEK - countPlanned(nextPlanner).mainMeals
+      const emptyMealsCount = countEmptyMains(nextPlanner, days)
       const emptyMealsNote =
         emptyMealsCount > 0
-          ? emptyMealsCount === 1
-            ? '1 déjeuner ou dîner est resté vide, faute de recette qui convienne.'
-            : `${emptyMealsCount} déjeuners et dîners sont restés vides, faute de recettes qui conviennent.`
+          ? describeEmpty(
+              emptyMealsCount,
+              days,
+              genAvoidRepeats ? 'faute d’assez de recettes différentes' : 'faute de recettes qui conviennent',
+            )
           : 'Ajustez ce que vous voulez.'
 
-      const replacedIds = new Set(getAllPlannedRecipeIds(planner))
-      savePlanner(nextPlanner)
+      setLastFill(fill)
+      await applyFilledPlanner(nextPlanner, fill, false)
 
-      // Mémorise les recettes de cette semaine pour la prochaine génération.
-      try {
-        window.localStorage.setItem(
-          LAST_PLAN_IDS_KEY,
-          JSON.stringify(getMainRecipeIds(nextPlanner)),
-        )
-      } catch {
-        // Stockage indisponible → l'évitement sera simplement sans effet.
-      }
-
-      // On remplit la liste de courses depuis la semaine générée (si connecté).
-      if (user) {
-        // Les courses des repas remplacés n'ont plus lieu d'être.
-        for (const recipeId of replacedIds) {
-          if (isRecipeInPlanner(nextPlanner, Number(recipeId))) continue
-          await removeRecipeIngredientsIfUnused(nextPlanner, Number(recipeId))
-        }
-
-        const plannedRecipes = Array.from(new Set(plannedIds))
-          .map((id) => pool.find((recipe) => String(recipe.id) === id))
-          .filter((recipe): recipe is Recipe => Boolean(recipe))
-
-        await syncPlannedRecipes(
-          plannedRecipes.map((recipe) => ({
-            recipe,
-            servings: plannedServings(nextPlanner, recipe, tableSize),
-          })),
-        )
-
-        setSuccessMessage(
-          `Nouvelle semaine générée et liste de courses mise à jour ! ${emptyMealsNote}`,
-        )
-      } else {
-        setSuccessMessage(
-          `Nouvelle semaine générée ! ${emptyMealsNote} Connectez-vous pour remplir automatiquement la liste de courses.`,
-        )
-      }
+      setSuccessMessage(
+        user
+          ? `Repas ajoutés au planning et liste de courses mise à jour. ${emptyMealsNote}`
+          : `Repas ajoutés au planning. ${emptyMealsNote} Connectez-vous pour remplir automatiquement la liste de courses.`,
+      )
     } catch (error) {
       console.error(error)
       setErrorMessage(`La semaine n’a pas pu être préparée jusqu’au bout. ${saveAdvice(error)}`)
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  /** Remplit les seules cases vides, avec les mêmes recettes et les mêmes régimes. */
+  async function handleCompleteByRepeating() {
+    if (!lastFill || !completed) return
+    clearMessages()
+    setGenerating(true)
+    try {
+      await applyFilledPlanner(completed, lastFill, true)
+      const emptyMealsCount = countEmptyMains(completed, lastFill.days)
+      setSuccessMessage(
+        `Cases complétées avec des plats répétés. ${
+          emptyMealsCount > 0
+            ? describeEmpty(emptyMealsCount, lastFill.days, 'car un plat n’est jamais servi deux fois le même jour')
+            : 'Ajustez ce que vous voulez.'
+        }`,
+      )
+    } catch (error) {
+      console.error(error)
+      setErrorMessage(`La semaine n’a pas pu être complétée jusqu’au bout. ${saveAdvice(error)}`)
     } finally {
       setGenerating(false)
     }
@@ -631,6 +726,7 @@ export default function MealPlannerPage() {
     const emptyPlanner = createEmptyPlanner()
 
     savePlanner(emptyPlanner)
+    setLastFill(null)
 
     clearMessages()
 
@@ -952,8 +1048,8 @@ export default function MealPlannerPage() {
               <div className="pop-card">
                 <p className="font-black text-stone-950">🎲 Surprenez-moi</p>
                 <p className="mt-1 text-sm leading-6 text-stone-600">
-                  Génère une semaine équilibrée et remplit votre liste de
-                  courses. Vous ajustez ensuite ce que vous voulez.
+                  Remplit les repas à partir d’aujourd’hui, ainsi que votre liste
+                  de courses. Vous ajustez ensuite ce que vous voulez.
                 </p>
 
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -962,6 +1058,7 @@ export default function MealPlannerPage() {
                     onChange={(event) => {
                       setPlanSource(event.target.value)
                       setLeftAside([])
+                      setLastFill(null)
                     }}
                     aria-label="Source des recettes"
                     wrapperClassName="min-w-0 flex-1"
@@ -984,6 +1081,21 @@ export default function MealPlannerPage() {
                     {generating ? 'Remplissage…' : '🎲 Remplir la semaine'}
                   </Button>
                 </div>
+
+                {canComplete && (
+                  <Alert tone="info" className="mt-3">
+                    <p>Il reste des cases vides {describeDays(lastFill.days)}.</p>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="mt-3"
+                      onClick={() => void handleCompleteByRepeating()}
+                      disabled={generating}
+                    >
+                      Compléter en répétant des plats
+                    </Button>
+                  </Alert>
+                )}
 
                 <div className="mt-4 space-y-3 border-t border-bark pt-4">
                   <div>
@@ -1123,6 +1235,7 @@ export default function MealPlannerPage() {
 
         <PlannerWeekGrid
           loading={loading}
+          today={today}
           days={DAYS}
           meals={MEALS}
           planner={planner}

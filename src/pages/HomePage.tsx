@@ -25,7 +25,7 @@ import { getMyRecipes, getRecipesWithMine } from '../services/recipes'
 import { getRecipeRatings } from '../services/reviews'
 import type { RecipeRating } from '../lib/recipeRatings'
 import { refreshShopping, shoppingList } from '../lib/shoppingSync'
-import { PLANNER_STORAGE_KEY, getSavedPlanner } from '../lib/weeklyPlanner'
+import { PLANNER_STORAGE_KEY, dayKeyOf, getSavedPlanner } from '../lib/weeklyPlanner'
 import { buildKitchenReminders } from '../lib/kitchenReminders'
 import { buildTrialReminder } from '../lib/reminders'
 import { useEntitlement } from '../lib/useEntitlement'
@@ -34,16 +34,6 @@ import DailyReminder from '../components/playful/DailyReminder'
 import type { Recipe } from '../types/recipe'
 
 const ONBOARDING_DISMISS_KEY = 'cdr-onboarding-dismissed'
-
-const WEEK_DAY_KEYS = [
-  'sunday',
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-] as const
 
 // Lit le planning local pour proposer le repas du jour sur le dashboard.
 function getTodayPlan(): { mealLabel: string; recipeId: string | null } {
@@ -58,7 +48,7 @@ function getTodayPlan(): { mealLabel: string; recipeId: string | null } {
       string,
       { lunch?: string; dinner?: string }
     >
-    const day = planner[WEEK_DAY_KEYS[new Date().getDay()]] ?? {}
+    const day = planner[dayKeyOf(new Date())] ?? {}
 
     if (hour < 14 && day.lunch) {
       return { mealLabel: 'Au déjeuner', recipeId: day.lunch }
