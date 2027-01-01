@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### « Vos habituels » écrit aussi « 1/2 oignon » (#129)
+
+- **Ce qui change** : les articles habituels de la liste de courses s'affichent avec la même fraction que la liste.
+- **Pourquoi** : la vérification en ligne montrait encore « + 0,5 oignon » sous le champ d'ajout.
+
 ### Une recette modifiée en pleine cuisson revient à sa fiche (#128)
 
 - **Ce qui change** : après l'enregistrement, la fiche s'affiche avec un bouton « Étape 2 sur 5 · revenir en cuisine » qui reprend au même endroit.
