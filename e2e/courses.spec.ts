@@ -746,6 +746,7 @@ test('une recette à vérifier n’est jamais donnée pour sans gluten, ni plac�
     title: 'Lentilles saucisses',
     ingredients: ['4 saucisses de Toulouse', '250 g de lentilles', '1 cube de bouillon volaille'],
   })
+  await page.clock.setFixedTime(new Date(2026, 11, 24, 10))
   const notice = page.getByText('En cas d’allergie ou d’intolérance, vérifiez toujours les étiquettes.')
   const reason = 'À vérifier\u00a0: 4 saucisses de Toulouse, 1 cube de bouillon volaille'
 
@@ -764,13 +765,69 @@ test('une recette à vérifier n’est jamais donnée pour sans gluten, ni plac�
   await page.getByRole('button', { name: 'Sans gluten' }).click()
   await expect(notice).toBeVisible()
   await page.getByRole('button', { name: /Remplir la semaine/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^(À partir d’aujourd’hui|Toute la semaine)/ }).first().click()
   await expect(page.getByText('Une recette à vérifier n’a pas été ajoutée')).toBeVisible()
   await expect(page.getByText(reason)).toBeVisible()
   const planned = await page.evaluate(() => localStorage.getItem('carnet-recettes-weekly-planner') ?? '')
-  // Trois risottos au plus, et les autres repas vides plutôt qu'une recette incertaine.
+  // Un seul risotto, et les autres repas vides plutôt qu'une recette incertaine.
   expect(planned).toContain('"7"')
   expect(planned).not.toContain('"13"')
 })
+
+const WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+for (const { label, key, date } of [
+  { label: 'Lundi', key: 'monday', date: 21 },
+  { label: 'Jeudi', key: 'thursday', date: 24 },
+  { label: 'Dimanche', key: 'sunday', date: 27 },
+]) {
+  test(`le planning part du jour même : ${label.toLowerCase()}`, async ({ page, account }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, date, 10))
+    const isMonday = key === 'monday'
+    const ahead = WEEK.slice(WEEK.indexOf(key))
+    const meals = () => account.rows('meal_plan_entries').map((row) => `${row.day_key} ${row.meal_key} ${row.recipe_id}`)
+    if (!isMonday) account.tables.meal_plan_entries = [{ user_id: USER_ID, day_key: 'monday', meal_key: 'lunch', recipe_id: 7 }]
+
+    // Fiche recette : le jour proposé est aujourd'hui.
+    await page.goto('/recipes/7')
+    const day = page.getByLabel('Jour du planning')
+    await expect(day).toHaveValue(key)
+    await expect(day.locator('option:checked')).toHaveText(`${label} (aujourd’hui)`)
+
+    await page.goto('/planning')
+    const marked = page.locator('[aria-current="date"]')
+    await expect(marked).toHaveCount(1)
+    await expect(marked.getByRole('heading', { name: label })).toBeVisible()
+    await expect(marked.getByText('Aujourd’hui')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Retirer Déjeuner' })).toHaveCount(isMonday ? 0 : 1)
+
+    const fill = page.getByRole('button', { name: /Remplir la semaine/ })
+    await fill.click()
+    if (isMonday) {
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect.poll(meals).toEqual(['monday lunch 7'])
+    } else {
+      // Le risotto de lundi est gardé : il ne revient pas, et on propose de le répéter.
+      await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click()
+      await fill.click()
+      await page.getByRole('dialog').getByRole('button', { name: /^À partir d’aujourd’hui/ }).click()
+      await expect(page.getByText(/sont déjà toutes prévues plus tôt dans la semaine/)).toBeVisible()
+      expect(meals()).toEqual(['monday lunch 7'])
+    }
+
+    await page.getByRole('button', { name: 'Compléter en répétant des plats' }).click()
+    await expect(page.getByText(/Cases complétées avec des plats répétés/)).toBeVisible()
+    const expected = [...new Set(['monday', ...ahead])].map((name) => `${name} lunch 7`).sort()
+    await expect.poll(() => meals().sort()).toEqual(expected)
+    await expect(page.getByRole('button', { name: 'Compléter en répétant des plats' })).toHaveCount(0)
+
+    if (!isMonday) {
+      // Les jours passés, seulement si on le demande : le risotto est posé une fois, lundi.
+      await fill.click()
+      await page.getByRole('dialog').getByRole('button', { name: /^Toute la semaine/ }).click()
+      await expect.poll(meals).toEqual(['monday lunch 7'])
+    }
+  })
+}
 
 test('le frigo ne prend pas le lait concentré pour du lait', async ({ page, account }) => {
   account.rows('recipes')[0].ingredients = ['250 g de lait concentré sucré', '2 pâte feuilletée pur beurre', '50 g d’oignon rouge', '2 œufs']

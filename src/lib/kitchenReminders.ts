@@ -1,14 +1,5 @@
 import type { Reminder } from './reminders'
-
-const WEEK_DAY_KEYS = [
-  'sunday',
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-] as const
+import { dayKeyOf } from './weeklyPlanner'
 
 type PlannerDays = Record<string, { lunch?: string; dinner?: string } | undefined>
 
@@ -23,8 +14,8 @@ export function buildKitchenReminders(
   now: Date = new Date(),
 ): Reminder[] {
   const reminders: Reminder[] = []
-  const today = planner[WEEK_DAY_KEYS[now.getDay()]] ?? {}
-  const tomorrow = planner[WEEK_DAY_KEYS[(now.getDay() + 1) % 7]] ?? {}
+  const today = planner[dayKeyOf(now)] ?? {}
+  const tomorrow = planner[dayKeyOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))] ?? {}
 
   const meal = (id: string | undefined, emoji: string, label: string) => {
     if (!id) return

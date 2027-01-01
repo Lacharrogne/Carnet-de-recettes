@@ -4,6 +4,7 @@ import type { Recipe } from '../../types/recipe'
 
 type PlannerWeekGridProps = {
   loading: boolean
+  today: DayKey
   days: { key: DayKey; label: string; shortLabel: string; emoji: string }[]
   meals: { key: MealKey; label: string; emoji: string }[]
   planner: MealPlannerState
@@ -22,6 +23,7 @@ function isImageUrl(value: string) {
 // entière (petit déjeuner, déjeuner, goûter, dîner, dessert).
 export default function PlannerWeekGrid({
   loading,
+  today,
   days,
   meals,
   planner,
@@ -57,18 +59,20 @@ export default function PlannerWeekGrid({
         const filledCount = meals.filter(
           (meal) => planner[day.key][meal.key],
         ).length
+        const isToday = day.key === today
 
         return (
           <section
             key={day.key}
-            className="overflow-hidden bg-white rounded-3xl shadow-sm"
+            aria-current={isToday ? 'date' : undefined}
+            className={`overflow-hidden bg-white rounded-3xl shadow-sm ${isToday ? 'ring-4 ring-orange-500' : ''}`}
           >
             <div className="flex items-center justify-between gap-3 border-b border-bark bg-cream-50 px-5 py-4">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{day.emoji}</span>
                 <div>
                   <p className="pop-eyebrow">
-                    {day.shortLabel}
+                    {isToday ? 'Aujourd’hui' : day.shortLabel}
                   </p>
                   <h2 className="text-stone-950 text-2xl">
                     {day.label}

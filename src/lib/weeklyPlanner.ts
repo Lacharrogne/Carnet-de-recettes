@@ -68,6 +68,19 @@ export const DAYS: { key: DayKey; label: string }[] = [
   { key: 'sunday', label: 'Dimanche' },
 ]
 
+/** Jour de la semaine d'une date, à l'heure de l'appareil. */
+export const dayKeyOf = (date: Date): DayKey => DAYS[(date.getDay() + 6) % 7].key
+
+/** Ce jour et les suivants, jusqu'au dimanche : le planning va du lundi au dimanche. */
+export const daysFrom = (day: DayKey): DayKey[] =>
+  DAYS.slice(DAYS.findIndex((item) => item.key === day)).map((item) => item.key)
+
+/** « de jeudi à dimanche », ou « dimanche » pour un seul jour. */
+export function describeDays(days: DayKey[]): string {
+  const [first, last] = [days[0], days[days.length - 1]].map((day) => getDayLabel(day).toLowerCase())
+  return first === last ? first : `de ${first} à ${last}`
+}
+
 export const MEALS: { key: MealKey; label: string; emoji: string }[] = [
   { key: 'breakfast', label: 'Petit déjeuner', emoji: '☕' },
   { key: 'lunch', label: 'Déjeuner', emoji: '☀️' },
