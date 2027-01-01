@@ -118,23 +118,23 @@ export function missingUnits(ingredients: string[]): string[] {
 /** Au-delà, une recette n'est plus « Rapide » (préparation et cuisson). */
 export const QUICK_MAX_MINUTES = 30
 
-/** Calories par personne au-delà desquelles « Healthy » étonne. `null` : seuil pas encore choisi, rien n'est signalé. */
-export const HEALTHY_MAX_KCAL: number | null = null
+/** Calories par personne au-delà desquelles « Healthy » étonne : environ un tiers des 2 000 kcal d'une journée. */
+export const HEALTHY_MAX_KCAL = 700
 
 type Tagged = { tags: string[]; minutes: number; servings: number; ingredients: string[] }
 
 /** Étiquettes que la recette contredit. */
-export function tagWarnings({ tags, minutes, servings, ingredients }: Tagged, maxKcal = HEALTHY_MAX_KCAL): string[] {
+export function tagWarnings({ tags, minutes, servings, ingredients }: Tagged): string[] {
   const warnings: string[] = []
   if (tags.includes('Rapide') && minutes > QUICK_MAX_MINUTES) {
     warnings.push(
       `L’étiquette « Rapide » est cochée, mais la recette demande ${formatMinutes(minutes)}. Elle convient jusqu’à ${QUICK_MAX_MINUTES} min.`,
     )
   }
-  if (tags.includes('Healthy') && maxKcal !== null) {
+  if (tags.includes('Healthy')) {
     // Un aliment non reconnu compte pour zéro : le vrai total est plutôt au-dessus.
     const { kcal } = getRecipeNutrition({ ingredients, servings }).perServing
-    if (kcal > maxKcal) {
+    if (kcal > HEALTHY_MAX_KCAL) {
       warnings.push(
         `L’étiquette « Healthy » est cochée, mais la recette compte environ ${kcal} kcal par personne (estimation). Vérifiez l’étiquette, ou le nombre de personnes.`,
       )
