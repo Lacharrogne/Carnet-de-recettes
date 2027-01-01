@@ -1,10 +1,11 @@
+import { useId } from 'react'
 import { RECIPE_CATEGORIES } from '../../data/recipeOptions'
 import type { Recipe } from '../../types/recipe'
 import Input from '../ui/Input'
 import Select from '../ui/Select'
 import { formatMinutes } from '../../lib/kitchenDuration'
 import { totalTime } from '../../lib/recipeFilter'
-import { useEscapeKey } from '../../lib/useEscapeKey'
+import DialogShell from '../ui/DialogShell'
 
 type RecipePickerModalProps = {
   // Titre déjà formaté par la page (ex : « Lundi — Déjeuner »).
@@ -35,18 +36,24 @@ export default function RecipePickerModal({
   onClose,
   onChooseRecipe,
 }: RecipePickerModalProps) {
-  useEscapeKey(onClose)
+  const titleId = useId()
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Choisir une recette" className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 px-4 py-6">
-      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-3xl bg-cream-50 p-4 md:p-8 shadow-lg">
+    <DialogShell
+      onClose={onClose}
+      titleId={titleId}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/40 px-4 py-6"
+      panelClassName="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-3xl bg-cream-50 p-4 md:p-8 shadow-lg"
+    >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="pop-eyebrow">
-              Ajouter une recette
-            </p>
+            <div id={titleId}>
+              <p className="pop-eyebrow">
+                Ajouter une recette
+              </p>
 
-            <h2 className="mt-2 text-stone-950 text-2xl">{title}</h2>
+              <h2 className="mt-2 text-stone-950 text-2xl">{title}</h2>
+            </div>
 
             <p className="mt-2 hidden max-w-2xl font-semibold leading-7 text-stone-500 sm:block">
               Recherchez une recette, filtrez par catégorie, puis ajoutez-la au
@@ -69,7 +76,7 @@ export default function RecipePickerModal({
             onChange={(event) => onSearchChange(event.target.value)}
             aria-label="Rechercher une recette"
             placeholder="Rechercher : pâtes, gâteau, poulet..."
-            autoFocus
+            data-dialog-focus
           />
 
           <Select
@@ -153,7 +160,6 @@ export default function RecipePickerModal({
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </DialogShell>
   )
 }

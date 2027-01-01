@@ -1,12 +1,12 @@
 import {
   useCallback,
-  useEffect,
+  useId,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react'
 
+import DialogShell from './DialogShell'
 import {
   DialogContext,
   type AlertOptions,
@@ -45,32 +45,40 @@ type ActiveDialog =
 export default function DialogProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<ActiveDialog | null>(null)
   const [inputValue, setInputValue] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
+  // Une fenêtre qui en suit une autre reprend le focus à zéro.
+  const [opening, setOpening] = useState(0)
+  const titleId = useId()
+  const messageId = useId()
+
+  const open = useCallback((dialog: ActiveDialog) => {
+    setOpening((current) => current + 1)
+    setActive(dialog)
+  }, [])
 
   const confirm = useCallback((options: ConfirmOptions) => {
     return new Promise<boolean>((resolve) => {
-      setActive({ kind: 'confirm', options, resolve })
+      open({ kind: 'confirm', options, resolve })
     })
-  }, [])
+  }, [open])
 
   const prompt = useCallback((options: PromptOptions) => {
     return new Promise<string | null>((resolve) => {
       setInputValue(options.defaultValue ?? '')
-      setActive({ kind: 'prompt', options, resolve })
+      open({ kind: 'prompt', options, resolve })
     })
-  }, [])
+  }, [open])
 
   const alert = useCallback((options: AlertOptions) => {
     return new Promise<void>((resolve) => {
-      setActive({ kind: 'alert', options, resolve })
+      open({ kind: 'alert', options, resolve })
     })
-  }, [])
+  }, [open])
 
   const choose = useCallback((options: ChooseOptions) => {
     return new Promise<string | null>((resolve) => {
-      setActive({ kind: 'choose', options, resolve })
+      open({ kind: 'choose', options, resolve })
     })
-  }, [])
+  }, [open])
 
   const api = useMemo<DialogApi>(
     () => ({ confirm, prompt, alert, choose }),
@@ -102,28 +110,6 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
     close(active?.kind === 'prompt' ? inputValue.trim() : true)
   }, [active, close, inputValue])
 
-  useEffect(() => {
-    if (!active) return
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        cancel()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-
-    if (active.kind === 'prompt') {
-      const id = window.setTimeout(() => inputRef.current?.focus(), 40)
-      return () => {
-        document.removeEventListener('keydown', onKeyDown)
-        window.clearTimeout(id)
-      }
-    }
-
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [active, cancel])
-
   const isDanger =
     active?.kind === 'confirm' && active.options.tone === 'danger'
 
@@ -136,32 +122,29 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
       {children}
 
       {active && (
-        <div
+        <DialogShell
+          key={opening}
+          onClose={cancel}
+          titleId={active.options.title ? titleId : messageId}
+          descriptionId={active.options.title ? messageId : undefined}
           className="fixed inset-0 z-[120] flex items-end justify-center p-4 sm:items-center"
-          role="dialog"
-          aria-modal="true"
+          backdropClassName="bg-stone-900/40"
+          panelClassName="relative w-full max-w-md rounded-3xl border-bark bg-cream-50 p-6 text-left shadow-lg"
         >
-          <button
-            type="button"
-            aria-label="Fermer"
-            onClick={cancel}
-            className="absolute inset-0 bg-stone-900/40"
-          />
-
-          <div className="relative w-full max-w-md rounded-3xl border-bark bg-cream-50 p-6 text-left shadow-lg">
             {active.options.title && (
-              <h2 className="text-xl text-stone-950">
+              <h2 id={titleId} className="text-xl text-stone-950">
                 {active.options.title}
               </h2>
             )}
 
-            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-stone-600">
+            <p id={messageId} className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-stone-600">
               {active.options.message}
             </p>
 
             {active.kind === 'prompt' && (
               <input
-                ref={inputRef}
+                data-dialog-focus
+                aria-labelledby={messageId}
                 type="text"
                 value={inputValue}
                 placeholder={active.options.placeholder}
@@ -188,7 +171,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
                     {choice.label}
                   </button>
                 ))}
-                <button type="button" onClick={cancel} className="pop-btn pop-btn-secondary">
+                <button type="button" data-dialog-focus onClick={cancel} className="pop-btn pop-btn-secondary">
                   Annuler
                 </button>
               </div>
@@ -197,6 +180,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
               {active.kind !== 'alert' && (
                 <button
                   type="button"
+                  data-dialog-focus={active.kind === 'confirm' ? true : undefined}
                   onClick={cancel}
                   className="pop-btn pop-btn-secondary"
                 >
@@ -219,8 +203,7 @@ export default function DialogProvider({ children }: { children: ReactNode }) {
               </button>
             </div>
             )}
-          </div>
-        </div>
+        </DialogShell>
       )}
     </DialogContext.Provider>
   )
