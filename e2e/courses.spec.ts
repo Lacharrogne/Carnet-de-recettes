@@ -358,9 +358,12 @@ test('une nouvelle recette est privée, sauf si on choisit de la partager', asyn
 })
 
 test('partager le lien d’une recette privée demande d’abord de la rendre visible', async ({ page, account }) => {
-  account.rows('recipes')[0]!.status = 'draft'
+  Object.assign(account.rows('recipes')[0]!, { status: 'draft', ingredients: ['80 de beurre'], tags: ['Rapide'], prep_time: 15, cook_time: 40 })
   await page.goto('/recipes/7')
   await page.getByRole('button', { name: /Copier$/ }).click()
+  // Une unité oubliée et une étiquette contredite préviennent, sans rien bloquer.
+  await expect(page.getByText(/80 de beurre.: voulez-vous dire 80 g.\?/)).toBeVisible()
+  await expect(page.getByText(/« Rapide » est cochée, mais la recette demande 55 min/)).toBeVisible()
   await page.getByRole('button', { name: 'Annuler' }).click()
   expect(account.rows('recipes')[0]?.status).toBe('draft')
   await page.getByRole('button', { name: /Copier$/ }).click()

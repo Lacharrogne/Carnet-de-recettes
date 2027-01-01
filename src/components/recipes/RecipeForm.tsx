@@ -477,8 +477,11 @@ export default function RecipeForm({
             hasPhoto: status === 'friends' || Boolean(imageFile || initialValues?.imageUrl),
             ingredients,
             steps,
+            tags: selectedTags,
+            minutes: wholeNumber(prepTime, 0) + wholeNumber(cookTime, 0),
+            servings: wholeNumber(servings, 1),
           }),
-    [status, imageFile, initialValues?.imageUrl, ingredients, steps],
+    [status, imageFile, initialValues?.imageUrl, ingredients, steps, selectedTags, prepTime, cookTime, servings],
   )
 
   function collectValues(): RecipeFormValues {

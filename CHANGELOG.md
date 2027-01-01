@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2027-01-01
+
+### Avant de partager : unité oubliée et étiquette « Rapide » trop longue (#120)
+
+- **Ce qui change** : au moment de partager, le carnet signale une quantité sans unité (« 80 de beurre : voulez-vous dire 80 g ? ») et une recette étiquetée « Rapide » qui demande plus de 30 minutes, préparation et cuisson comprises. On peut toujours enregistrer.
+- **Pourquoi** : des recettes partagées portent « 80 de beurre », ou « Rapide » pour 55 minutes, et rien ne prévenait la personne.
+- **À savoir** : pour un liquide, les deux unités sont proposées (ml ou cl). En dessous de 10, rien n'est signalé. Le contrôle de « Healthy » selon les calories est écrit et testé, mais éteint (`HEALTHY_MAX_KCAL` à `null`) : son seuil reste à valider. Aucune recette en base n'a été modifiée.
+
 ## 2026-12-31
 
 ### « Communauté » ne montre plus que les recettes partagées, compteurs compris (#119)

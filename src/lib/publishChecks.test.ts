@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { missingStepIngredients, publishWarnings } from './publishChecks'
+import { missingStepIngredients, missingUnits, publishWarnings, tagWarnings } from './publishChecks'
 
 const missing = (ingredients: string[], ...steps: string[]) =>
   missingStepIngredients(ingredients, steps).map(({ name, step }) => `${name} ${step}`)
@@ -49,10 +49,60 @@ describe('missingStepIngredients', () => {
 
 describe('publishWarnings', () => {
   it('signale la photo et les ingrédients, ou rien du tout', () => {
-    const base = { ingredients: ['3 œufs'], steps: ['Battre les œufs.'] }
+    const base = { ingredients: ['3 œufs'], steps: ['Battre les œufs.'], tags: ['Rapide', 'Healthy'], minutes: 30, servings: 4 }
     expect(publishWarnings({ ...base, hasPhoto: true })).toEqual([])
     expect(publishWarnings({ ...base, hasPhoto: false })).toHaveLength(1)
     const [warning] = publishWarnings({ ...base, steps: ['Battre les œufs et le lait.'], hasPhoto: true })
     expect(warning).toContain('lait (étape 1)')
+  })
+  it('ajoute les unités oubliées et les étiquettes', () => {
+    const warnings = publishWarnings({
+      hasPhoto: true, ingredients: ['80 de farine'], steps: ['Verser la farine.'], tags: ['Rapide'], minutes: 55, servings: 4,
+    })
+    expect(warnings).toHaveLength(2)
+  })
+})
+
+describe('missingUnits', () => {
+  const plain = (...ingredients: string[]) => missingUnits(ingredients).map((text) => text.replace(/\u00a0/g, ' '))
+
+  it('propose les grammes', () => {
+    expect(plain('80 de beurre')).toEqual(['80 de beurre : voulez-vous dire 80 g ?'])
+    expect(plain('80 de farine')).toEqual(['80 de farine : voulez-vous dire 80 g ?'])
+    expect(plain(' 250 farine ')).toEqual(['250 farine : voulez-vous dire 250 g ?'])
+    expect(plain('80 à 100 d’emmental râpé')).toEqual(['80 à 100 d’emmental râpé : voulez-vous dire 80 à 100 g ?'])
+  })
+
+  it('ne choisit pas entre ml et cl pour un liquide', () => {
+    expect(plain('25 de crème liquide')).toEqual(['25 de crème liquide : voulez-vous dire 25 ml, ou 25 cl ?'])
+  })
+
+  it.each([
+    '80 g de beurre', '80g de beurre', '50gr d’oignon rouge', '25 cl crème fraiche', '1,5 litre d’eau', '3 œufs', '12 crevettes',
+    '30 olives', '10 sucres', '12 carrés de chocolat', '12 feuilles de menthe', '1/2 concombre', '2/3 d’un bocal de tomates séchées',
+    '2 cuillères à café de levure', '1 de chaque', '70 % de cacao', '200 g de farine type 55', 'sel', 'Farine', '',
+  ])('ne dit rien de « %s »', (ingredient) => {
+    expect(missingUnits([ingredient])).toEqual([])
+  })
+})
+
+describe('tagWarnings', () => {
+  const pasta = { tags: ['Healthy', 'Rapide'], minutes: 30, servings: 1, ingredients: ['200 g de pâtes crues', '180 g de thon'] }
+
+  it('« Rapide » tient jusqu’à 30 minutes comprises', () => {
+    expect(tagWarnings(pasta, null)).toEqual([])
+    expect(tagWarnings({ ...pasta, minutes: 31 }, null)).toHaveLength(1)
+    expect(tagWarnings({ ...pasta, minutes: 55 }, null)[0]).toContain('55 min')
+    expect(tagWarnings({ ...pasta, tags: [], minutes: 55 }, null)).toEqual([])
+  })
+
+  it('« Healthy » se juge par personne, au-delà du seuil seulement', () => {
+    expect(tagWarnings(pasta, 700)[0]).toMatch(/environ \d+ kcal par personne/)
+    expect(tagWarnings({ ...pasta, servings: 2 }, 700)).toEqual([])
+    expect(tagWarnings({ ...pasta, tags: [] }, 700)).toEqual([])
+  })
+
+  it('ne dit rien de « Healthy » tant que le seuil n’est pas choisi', () => {
+    expect(tagWarnings(pasta, null)).toEqual([])
   })
 })
