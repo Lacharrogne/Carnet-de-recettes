@@ -38,6 +38,8 @@ const tick = (page: Page, name: RegExp) => page.getByRole('button', { name })
 test('un article ajouté puis coché le reste après rechargement', async ({ page, account }) => {
   await page.goto('/shopping-list')
   await addItem(page, 'lait')
+  // Pas encore pris : un rond vide, sans coche.
+  await expect(tick(page, /^Cocher .*lait/i)).toHaveText('')
   await expect(page.getByText('ligne', { exact: true })).toBeVisible()
   await expect(page.getByText('rayon', { exact: true })).toBeVisible()
   await tick(page, /^Cocher .*lait/i).click()

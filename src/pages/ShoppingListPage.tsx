@@ -522,11 +522,9 @@ export default function ShoppingListPage() {
                             <button
                               type="button"
                               onClick={() => handleToggleLine(line)}
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-bark text-sm font-black text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              className="h-8 w-8 shrink-0 rounded-full border-2 border-espresso bg-white transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
                               aria-label={`Cocher ${line.displayText}`}
-                            >
-                              ✓
-                            </button>
+                            />
 
                             <div className="min-w-0 flex-1">
                               <p className="font-black text-stone-900">
