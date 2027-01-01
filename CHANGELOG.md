@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Nouvelle version des conditions envoyée à l'inscription (#125)
+
+- **Ce qui change** : un nouveau compte accepte la version du 1er janvier 2027 (`TERMS_VERSION`).
+- **Pourquoi** : la politique de confidentialité cite maintenant la formule de calcul des calories, facultative, du Carnet de sport (vitrine-carnet #82).
+- **À savoir** : rien à faire pour les comptes existants. `src/lib/terms.ts` est identique dans les 4 dépôts.
+
 ### « Mes relations » : « Abonnements » tient sur une ligne au téléphone (#124)
 
 - **Ce qui change** : les trois intitulés (Amis, Abonnés, Abonnements) sont un peu plus petits sur téléphone.
