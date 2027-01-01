@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+
+import { askAccount } from '../../lib/accountReasons'
 import { getStoredUser, supabase } from '../../lib/supabase'
 
 type FollowButtonProps = {
@@ -11,6 +14,8 @@ export default function FollowButton({
   onChanged,
 }: FollowButtonProps) {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [isFollowing, setIsFollowing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState(false)
@@ -56,7 +61,7 @@ export default function FollowButton({
 
   async function handleFollowToggle() {
     if (!currentUserId) {
-      setErrorMessage('Connectez-vous pour vous abonner à ce profil.')
+      navigate(askAccount('/abonnement-profil', pathname))
       return
     }
 

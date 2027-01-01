@@ -8,6 +8,7 @@ import RecipeReviews from '../components/reviews/RecipeReviews'
 import RecipeSeo from '../components/recipes/RecipeSeo'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
+import { publicBio, publicName } from '../lib/discover'
 import { isRowId } from '../lib/linkIds'
 import { saveAdvice } from '../lib/saveAdvice'
 import { useDialogs } from '../context/dialogContext'
@@ -808,8 +809,8 @@ export default function RecipeDetailsPage() {
     .map((relatedId) => allRecipes.find((item) => item.id === relatedId))
     .filter((item): item is Recipe => Boolean(item))
 
-  const authorName = authorProfile?.username || 'Utilisateur'
-  const authorBio = authorProfile?.bio ?? ''
+  const authorName = publicName(authorProfile?.username)
+  const authorBio = publicBio(authorProfile?.bio)
   const authorAvatarUrl = authorProfile?.avatarUrl ?? ''
   const authorLetter = authorName.charAt(0).toUpperCase() || 'U'
 
@@ -849,7 +850,7 @@ export default function RecipeDetailsPage() {
 
   return (
     <>
-    <RecipeSeo recipe={recipe} authorName={authorProfile?.username || undefined} />
+    <RecipeSeo recipe={recipe} authorName={authorProfile ? authorName : undefined} />
     <PrintableRecipeSheet
       recipe={recipe}
       imageToDisplay={typeof imageToDisplay === 'string' ? imageToDisplay : undefined}
