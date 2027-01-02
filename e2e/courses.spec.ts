@@ -1085,6 +1085,93 @@ test('modifier une recette en pleine cuisson ramène à la fiche, sans perdre l�
   await expect(page.getByRole('button', { name: /revenir en cuisine/ })).toHaveCount(0)
 })
 
+/** Lance la recette 7 et passe à l'étape 2, avec un minuteur si demandé, puis part sur une autre page. */
+async function leaveWhileCooking(page: Page, { withTimer = false } = {}) {
+  await page.goto('/recipes/7')
+  await page.getByRole('button', { name: /Lancer la recette/ }).filter({ visible: true }).first().click()
+  const kitchen = page.getByRole('dialog', { name: /Risotto aux champignons/ })
+  if (withTimer) await kitchen.getByRole('button', { name: /10 min/ }).first().click()
+  await kitchen.getByRole('button', { name: /Suivant/ }).click()
+  await expect(kitchen.getByText('Étape 2 sur')).toBeVisible()
+  // Le bandeau a fini de vérifier la recette : la suite du test peut la faire disparaître.
+  const checked = page.waitForResponse(/\/recipes\?select=id(,|%2C)steps/)
+  await page.goto('/shopping-list')
+  await checked
+  await expect(page.getByRole('link', { name: 'Reprendre' })).toBeVisible()
+}
+const savedSession = (page: Page) => page.evaluate(() => localStorage.getItem('cr-cooking-session'))
+const GONE = 'Cette recette n’est plus disponible.'
+
+test('supprimer une recette en cours efface son bandeau et ses minuteurs', async ({ page, account }) => {
+  account.tables.recipes[0].steps = ['Cuire 10 min.', 'Servir.']
+  await leaveWhileCooking(page, { withTimer: true })
+  await page.getByRole('link', { name: 'Reprendre' }).click()
+  await page.getByRole('button', { name: 'Quitter' }).click()
+  await page.getByRole('button', { name: /Supprimer/ }).filter({ visible: true }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click()
+  await expect(page).toHaveURL(/\/recipes$/)
+  expect(account.rows('recipes')).toEqual([])
+  expect(await savedSession(page)).toBeNull()
+  await page.goto('/planning')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Reprendre' })).toHaveCount(0)
+  await expect(page.getByText(GONE)).toHaveCount(0)
+})
+
+test('recette perdue ailleurs : le bandeau part et le dit une seule fois', async ({ page, account }) => {
+  await leaveWhileCooking(page)
+  // Supprimée sur un autre appareil, ou redevenue privée : la base ne la rend plus.
+  account.tables.recipes = []
+  await page.goto('/planning')
+  await expect(page.getByText(GONE)).toHaveCount(1)
+  await expect(page.getByRole('link', { name: 'Reprendre' })).toHaveCount(0)
+  expect(await savedSession(page)).toBeNull()
+  await page.goto('/shopping-list')
+  await expect(page.getByLabel('Ajouter un article à la liste')).toBeVisible()
+  await expect(page.getByText(GONE)).toHaveCount(0)
+})
+
+test('recette perdue juste avant « Reprendre » : la page le dit, et la session est effacée', async ({ page, account }) => {
+  await leaveWhileCooking(page)
+  account.tables.recipes = []
+  await page.getByRole('link', { name: 'Reprendre' }).click()
+  await expect(page.getByText(GONE)).toHaveCount(1)
+  expect(await savedSession(page)).toBeNull()
+  await page.getByRole('link', { name: /Retour aux recettes/ }).click()
+  await expect(page.getByRole('link', { name: 'Reprendre' })).toHaveCount(0)
+})
+
+test('sans réseau, la reprise reste proposée', async ({ page, account }) => {
+  await leaveWhileCooking(page)
+  await waitForOfflineCopy(page, 'ShoppingListPage')
+  await setOffline(page, account, true)
+  await page.reload()
+  await expect(page.getByLabel('Ajouter un article à la liste')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Reprendre' })).toBeVisible()
+  await expect(page.getByText(GONE)).toHaveCount(0)
+})
+
+test('moins d’étapes : on reprend à la dernière, puis la fin normale ferme tout', async ({ page, account }) => {
+  account.tables.recipes[0].steps = ['Cuire 10 min.', 'Mélanger.', 'Servir.']
+  await leaveWhileCooking(page, { withTimer: true })
+  await page.getByRole('link', { name: 'Reprendre' }).click()
+  await page.getByRole('button', { name: /Suivant/ }).click()
+  await expect(page.getByText('Étape 3 sur 3')).toBeVisible()
+  account.tables.recipes[0].steps = ['Cuire 10 min.', 'Servir vite.']
+  await page.goto('/shopping-list')
+  await expect.poll(async () => JSON.parse((await savedSession(page)) ?? '{}').stepCount).toBe(2)
+  await page.getByRole('link', { name: 'Reprendre' }).click()
+  const kitchen = page.getByRole('dialog', { name: /Risotto aux champignons/ })
+  await expect(kitchen.getByText('Étape 2 sur 2')).toBeVisible()
+  await expect(kitchen.getByText('Servir vite.')).toBeVisible()
+
+  await kitchen.getByRole('button', { name: 'Terminer la recette' }).click()
+  await expect.poll(() => savedSession(page)).toBeNull()
+  await page.goto('/planning')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Reprendre' })).toHaveCount(0)
+})
+
 test('le mode cuisine et le menu gardent le focus, et le rendent', async ({ page }) => {
   await page.goto('/recipes/7')
   const start = page.getByRole('button', { name: /Lancer la recette/ }).filter({ visible: true }).first()

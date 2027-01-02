@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2027-01-02
+
+### Le bandeau « Reprendre » ne propose plus une recette disparue (#131)
+
+- **Ce qui change** : supprimer une recette efface sa cuisson en cours et ses minuteurs. Si elle a été supprimée ailleurs ou n'est plus accessible, le bandeau disparaît et dit une seule fois « Cette recette n'est plus disponible ». Si des étapes ont été retirées, on reprend à la dernière qui existe. Une recette marquée comme cuisinée ne fait plus revenir le bandeau.
+- **Pourquoi** : le bandeau proposait de reprendre une recette supprimée, et menait à une page « n'existe pas ».
+- **À savoir** : le bandeau vérifie la recette à chaque changement de page. Sans réseau, rien n'est effacé. Marquer une recette comme cuisinée depuis sa fiche arrête aussi ses minuteurs, comme « Terminer la recette ».
+
 ## 2027-01-01
 
 ### La liste de courses arrondit ce qu'il faut acheter (#130)

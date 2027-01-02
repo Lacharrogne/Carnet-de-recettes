@@ -24,7 +24,7 @@ import { displayUnits } from '../lib/displayUnits'
 import { publishWarnings } from '../lib/publishChecks'
 import { scaleIngredientText } from '../lib/ingredientScaling'
 import { useWakeLock } from '../lib/useWakeLock'
-import { loadCookingSession, saveCookingSession } from '../lib/cookingSession'
+import { fitSession, forgetCookingSession, loadCookingSession, saveCookingSession } from '../lib/cookingSession'
 import { useCookingTimers } from '../lib/useCookingTimers'
 import { getStepIngredientIndexes } from '../lib/stepIngredients'
 import {
@@ -139,10 +139,12 @@ export default function RecipeDetailsPage() {
 
   const timers = useCookingTimers()
   const restoreTimers = timers.restore
-  // Plat marqué comme cuisiné : plus rien à reprendre, sauf un minuteur qui tourne.
+  // Plat marqué comme cuisiné : plus rien à reprendre.
   const [isCooked, setIsCooked] = useState(false)
   // Mise en place : ingrédients cochés « prêts » pendant le mode cuisine.
   const [preparedIngredients, setPreparedIngredients] = useState<number[]>([])
+  /** Recette perdue en pleine cuisson : le message reste le même si la page la relit. */
+  const lostWhileCooking = useRef<number | null>(null)
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const stepCount = recipe?.steps.length ?? 0
 
@@ -177,6 +179,8 @@ export default function RecipeDetailsPage() {
     const before = getCookingHistory()
     recordCooked(recipe.id)
     setIsCooked(true)
+    // Plat fini : un minuteur oublié ne doit pas faire revenir le bandeau.
+    timers.restore([])
     showSuccessMessage('Bravo ! Recette marquée comme cuisinée 🎉')
     // Un palier franchi (premier plat, 10 recettes différentes…) : Chloé le fête.
     const achievement = pickCookingCelebration(before, getCookingHistory())
@@ -219,7 +223,12 @@ export default function RecipeDetailsPage() {
           // Recette supprimée, privée ou lien erroné : ce n'est pas une panne.
           if (!ignore) {
             setRecipe(null)
-            setErrorMessage('Cette recette n’existe pas ou n’est plus disponible.')
+            if (forgetCookingSession(recipeId)) lostWhileCooking.current = recipeId
+            setErrorMessage(
+              lostWhileCooking.current === recipeId
+                ? 'Cette recette n’est plus disponible.'
+                : 'Cette recette n’existe pas ou n’est plus disponible.',
+            )
           }
           return
         }
@@ -245,7 +254,7 @@ export default function RecipeDetailsPage() {
           setRecipe(data)
           // Recette laissée en cours (page rechargée, autre page ouverte) : on y revient.
           const saved = loadCookingSession()
-          const cooking = saved?.recipeId === String(data.id) ? saved : null
+          const cooking = saved?.recipeId === String(data.id) ? fitSession(saved, data.steps.length) : null
           // Prévue au planning : on la montre pour le nombre de personnes prévu.
           // Prévue pour des nombres différents : celui à table.
           const [people, ...others] = new Set(peopleOf(getSavedPlanner(), data))
@@ -256,10 +265,8 @@ export default function RecipeDetailsPage() {
           setAuthorProfile(loadedAuthorProfile)
           setSimilarRecipes(findSimilarRecipes(data, allRecipes))
           setAllRecipes(allRecipes)
-          setCurrentStepIndex(
-            Math.min(cooking?.stepIndex ?? 0, Math.max(0, data.steps.length - 1)),
-          )
-          setPreparedIngredients(cooking?.prepared ?? [])
+          setCurrentStepIndex(cooking?.stepIndex ?? 0)
+          setPreparedIngredients((cooking?.prepared ?? []).filter((index) => index < data.ingredients.length))
           setGuidedCookingOpen(Boolean(cooking?.isOpen) && !isJustEdited)
           setIsCookingPaused(Boolean(cooking?.isOpen) && isJustEdited)
           setIsCooked(false)
@@ -352,6 +359,11 @@ export default function RecipeDetailsPage() {
       await refreshShopping()
       const removeLines = await prepareRecipeRemoval(recipe.id)
       await deleteRecipe(recipe.id)
+      // Ni bandeau ni minuteur pour une recette qui n'existe plus.
+      setGuidedCookingOpen(false)
+      setIsCookingPaused(false)
+      timers.restore([])
+      forgetCookingSession(recipe.id)
       persistPlanner(forgetRecipe(getSavedPlanner(), recipe.id))
       try {
         await removeLines().catch(removeLines)

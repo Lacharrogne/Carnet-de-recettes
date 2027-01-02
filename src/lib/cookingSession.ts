@@ -37,6 +37,25 @@ export function isSessionFresh(session: CookingSession, now: number): boolean {
   )
 }
 
+/**
+ * Accorde la session à la recette telle qu'elle est maintenant : des étapes
+ * retirées ramènent à la dernière qui existe. `null` s'il n'y a plus rien à suivre.
+ */
+export function fitSession(session: CookingSession, stepCount: number): CookingSession | null {
+  if (stepCount === session.stepCount && session.stepIndex < stepCount) return session
+  if (stepCount === 0 && session.timers.length === 0) return null
+  return {
+    ...session,
+    stepCount,
+    stepIndex: Math.max(0, Math.min(session.stepIndex, stepCount - 1)),
+    isOpen: session.isOpen && stepCount > 0,
+    // Le minuteur continue, sans citer une étape qui n'existe plus.
+    timers: session.timers.map((timer) =>
+      timer.stepIndex !== null && timer.stepIndex >= stepCount ? { ...timer, stepIndex: null } : timer,
+    ),
+  }
+}
+
 /** Le minuteur à montrer : `done` s'il y en a un de terminé, sinon le prochain à sonner. */
 export function timerToShow(timers: CookingTimer[]): CookingTimer | null {
   if (timers.length === 0) return null
@@ -62,4 +81,11 @@ export function saveCookingSession(session: CookingSession | null) {
   } catch {
     /* stockage indisponible : la recette reste en mémoire */
   }
+}
+
+/** Recette supprimée ou plus accessible : oublie sa session et ses minuteurs. `true` s'il y en avait une. */
+export function forgetCookingSession(recipeId: number | string): boolean {
+  if (loadCookingSession()?.recipeId !== String(recipeId)) return false
+  saveCookingSession(null)
+  return true
 }
