@@ -148,6 +148,15 @@ export async function getRecipeById(id: number): Promise<Recipe | null> {
   return row ? mapRecipe(row as RecipeRow) : null
 }
 
+/** Nombre d'étapes d'une recette ; `null` si elle est supprimée ou n'est plus accessible. Échoue sans réseau. */
+export async function getStepCount(id: number): Promise<number | null> {
+  if (!isRowId(id)) return null
+  const { data, error } = await supabase.from('recipes').select('id,steps').eq('id', id).limit(1)
+  if (error) throw error
+  const row = data?.[0] as { steps: string[] | null } | undefined
+  return row ? (row.steps?.length ?? 0) : null
+}
+
 export async function uploadRecipeImage(file: File): Promise<string> {
   const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
   const path = `public/${crypto.randomUUID()}.${extension}`

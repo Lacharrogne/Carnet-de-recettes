@@ -3,9 +3,11 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { useDialogs } from '../../context/dialogContext'
 import { signalAlarm } from '../../lib/alarm'
-import { loadCookingSession, saveCookingSession, timerToShow } from '../../lib/cookingSession'
+import { fitSession, forgetCookingSession, loadCookingSession, saveCookingSession, timerToShow } from '../../lib/cookingSession'
 import { tickTimers } from '../../lib/cookingTimers'
 import { formatTimerTime } from '../../lib/stepTimers'
+import { useToast } from '../../context/useToast'
+import { getStepCount } from '../../services/recipes'
 
 /**
  * Recette en cours, visible depuis les autres pages : temps restant, sonnerie,
@@ -14,6 +16,7 @@ import { formatTimerTime } from '../../lib/stepTimers'
 export default function CookingResumeBar() {
   const { pathname } = useLocation()
   const { confirm } = useDialogs()
+  const { showToast } = useToast()
   const [session, setSession] = useState(() => loadCookingSession())
   const [path, setPath] = useState(pathname)
 
@@ -46,7 +49,35 @@ export default function CookingResumeBar() {
     return () => window.clearInterval(intervalId)
   }, [isRunning])
 
-  if (!session || isRecipePage || pathname === '/auth') return null
+  // Supprimée ou redevenue privée ailleurs : on ne propose pas de la reprendre.
+  const shownId = session && !isRecipePage && pathname !== '/auth' ? session.recipeId : null
+  useEffect(() => {
+    if (shownId === null) return
+    let ignore = false
+    getStepCount(Number(shownId))
+      .then((stepCount) => {
+        const current = loadCookingSession()
+        if (ignore || current?.recipeId !== shownId) return
+        if (stepCount === null) {
+          forgetCookingSession(shownId)
+          setSession(null)
+          showToast({ message: 'Cette recette n’est plus disponible.', tone: 'info' })
+          return
+        }
+        const fitted = fitSession(current, stepCount)
+        if (fitted === current) return
+        saveCookingSession(fitted)
+        setSession(fitted)
+      })
+      .catch(() => {
+        // Compte injoignable : on ne sait pas, la reprise reste proposée.
+      })
+    return () => {
+      ignore = true
+    }
+  }, [shownId, pathname, showToast])
+
+  if (!session || shownId === null) return null
 
   const timer = timerToShow(session.timers)
   const status = !timer
